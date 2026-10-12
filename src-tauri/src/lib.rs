@@ -105,6 +105,15 @@ fn command_for(app: &AppHandle, name: &str) -> Command {
         None => Command::new(name),
     };
 
+    // Tauri is a GUI application; never flash a separate console for yt-dlp.
+    // CREATE_NO_WINDOW also keeps progress and metadata inspection subprocesses quiet.
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+
     // Bundle Deno so YouTube extraction has a JS runtime even when the user
     // has not installed a separate runtime on Windows.
     if name == "yt-dlp" {
@@ -523,11 +532,17 @@ fn cancel_download(state: State<'_, DownloadState>, job_id: String) -> Result<()
         .insert(job_id);
 
     #[cfg(windows)]
-    let result = Command::new("taskkill")
-        .args(["/PID", &pid.to_string(), "/T", "/F"])
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
+    let result = {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        let mut command = Command::new("taskkill");
+        command
+            .creation_flags(CREATE_NO_WINDOW)
+            .args(["/PID", &pid.to_string(), "/T", "/F"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+    };
     #[cfg(not(windows))]
     let result = Command::new("kill")
         .args(["-TERM", &pid.to_string()])

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -9,6 +9,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronUp,
   CircleHelp,
   Clapperboard,
   Copy,
@@ -26,7 +27,6 @@ import {
   ListChecks,
   LoaderCircle,
   Moon,
-  MoreHorizontal,
   Music2,
   Play,
   Plus,
@@ -43,6 +43,7 @@ import {
 
 type Page = "home" | "music" | "video" | "queue" | "library" | "settings";
 type Mode = "audio" | "video";
+type Palette = "ocean" | "lavender" | "forest" | "sunset";
 type JobStatus = "queued" | "downloading" | "completed" | "failed" | "cancelled";
 type PlaylistEntry = {
   index: number;
@@ -96,6 +97,13 @@ const navItems: { id: Page; label: string; icon: typeof House }[] = [
   { id: "library", label: "Library", icon: HardDrive },
 ];
 
+const paletteOptions: { id: Palette; label: string; description: string }[] = [
+  { id: "ocean", label: "Ocean blue", description: "Cool and focused" },
+  { id: "lavender", label: "Lavender", description: "Soft violet accents" },
+  { id: "forest", label: "Forest", description: "Natural green tones" },
+  { id: "sunset", label: "Sunset", description: "Warm coral accents" },
+];
+
 const initialJobs: DownloadJob[] = [];
 
 function formatDuration(seconds?: number | null) {
@@ -119,6 +127,10 @@ function App() {
   const [url, setUrl] = useState("");
   const [outputDir, setOutputDir] = useState("Downloads");
   const [isDark, setIsDark] = useState(false);
+  const [palette, setPalette] = useState<Palette>("ocean");
+  const pageContentRef = useRef<HTMLDivElement>(null);
+  const [scrollControlVisible, setScrollControlVisible] = useState(false);
+  const [scrollAtBottom, setScrollAtBottom] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<MediaInfo | null>(null);
   const [selectedPlaylistItems, setSelectedPlaylistItems] = useState<number[]>([]);
@@ -146,6 +158,10 @@ function App() {
     try {
       const savedTheme = localStorage.getItem("auralis-theme");
       if (savedTheme === "dark") setIsDark(true);
+      const savedPalette = localStorage.getItem("auralis-palette");
+      if (savedPalette && ["ocean", "lavender", "forest", "sunset"].includes(savedPalette)) {
+        setPalette(savedPalette as Palette);
+      }
       const savedJobs = localStorage.getItem("auralis-jobs");
       if (savedJobs) {
         const parsed = JSON.parse(savedJobs) as DownloadJob[];
@@ -185,12 +201,40 @@ function App() {
   useEffect(() => {
     try {
       localStorage.setItem("auralis-theme", isDark ? "dark" : "light");
+      localStorage.setItem("auralis-palette", palette);
       localStorage.setItem("auralis-jobs", JSON.stringify(jobs.slice(0, 80)));
       localStorage.setItem("auralis-output-dir", outputDir);
     } catch {
       // Preferences will be kept for this session even when persistence is unavailable.
     }
-  }, [isDark, jobs, outputDir]);
+  }, [isDark, palette, jobs, outputDir]);
+
+  useEffect(() => {
+    const element = pageContentRef.current;
+    if (!element) return;
+    const refresh = () => {
+      setScrollControlVisible(element.scrollHeight > element.clientHeight + 24);
+      setScrollAtBottom(element.scrollTop + element.clientHeight >= element.scrollHeight - 100);
+    };
+    refresh();
+    const observer = new ResizeObserver(refresh);
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    return () => observer.disconnect();
+  }, [page, jobs.length, preview, showAdvanced, inspectError]);
+
+  const handlePageScroll = () => {
+    const element = pageContentRef.current;
+    if (!element) return;
+    setScrollControlVisible(element.scrollHeight > element.clientHeight + 24);
+    setScrollAtBottom(element.scrollTop + element.clientHeight >= element.scrollHeight - 100);
+  };
+
+  const movePageScroll = () => {
+    const element = pageContentRef.current;
+    if (!element) return;
+    element.scrollTo({ top: scrollAtBottom ? 0 : element.scrollHeight, behavior: "smooth" });
+  };
 
   const validateUrl = () => {
     const trimmed = url.trim();
@@ -318,12 +362,12 @@ function App() {
   };
 
   return (
-    <div className={`app-shell ${isDark ? "theme-dark" : "theme-light"}`}>
+    <div className={`app-shell ${isDark ? "theme-dark" : "theme-light"} palette-${palette}`}>
       <aside className="sidebar">
         <div className="brand-lockup">
           <div className="brand-mark"><AudioLines size={21} strokeWidth={2.1} /></div>
           <div className="brand-copy"><span>AURALIS</span><small>MEDIA STUDIO</small></div>
-          <button className="icon-button sidebar-more" aria-label="More options" onClick={() => setPage("settings")}><MoreHorizontal size={18} /></button>
+          <button className="icon-button sidebar-more" aria-label="Open settings" title="Settings" onClick={() => setPage("settings")}><Settings2 size={18} /></button>
         </div>
         <div className="sidebar-divider" />
         <p className="nav-caption">WORKSPACE</p>
@@ -343,10 +387,10 @@ function App() {
             <div><strong>Made for your library</strong><p>Save media you're allowed to keep.</p></div>
           </div>
           <button className={`nav-item ${page === "settings" ? "active" : ""}`} onClick={() => setPage("settings")}><Settings2 size={18} strokeWidth={1.8} /><span>Settings</span></button>
-          <div className="sidebar-user">
-            <div className="avatar">A</div>
-            <div className="user-copy"><strong>Local workspace</strong><small>Personal library</small></div>
-            <button className="icon-button" onClick={() => setIsDark((v) => !v)} aria-label="Toggle theme">{isDark ? <Sun size={17} /> : <Moon size={17} />}</button>
+          <div className="sidebar-user creator-card">
+            <div className="avatar credit-avatar">SC</div>
+            <div className="user-copy creator-copy"><strong>Shevon Charles</strong><a className="creator-email" href="mailto:shevoncharles01@gmail.com" title="Email Shevon Charles">shevoncharles01@gmail.com</a></div>
+            <button className="icon-button" onClick={() => setIsDark((v) => !v)} aria-label="Toggle light or dark appearance" title={isDark ? "Switch to light" : "Switch to dark"}>{isDark ? <Sun size={17} /> : <Moon size={17} />}</button>
           </div>
         </div>
       </aside>
@@ -357,11 +401,11 @@ function App() {
           <div className="topbar-right">
             <div className="engine-status"><span className="status-dot" /> Local engine</div>
             <button className="icon-button top-help" title="About Auralis" onClick={() => notify("Auralis is a local-first media workspace. See README.md for setup and supported uses.")}><CircleHelp size={18} /></button>
-            <button className="avatar avatar-small" onClick={() => setPage("settings")} aria-label="Open settings">A</button>
+            <button className="icon-button settings-shortcut" onClick={() => setPage("settings")} aria-label="Open settings" title="Settings"><Settings2 size={18}/></button>
           </div>
         </header>
 
-        <div className="page-content">
+        <div className="page-content" ref={pageContentRef} onScroll={handlePageScroll}>
           <AnimatePresence mode="wait">
             <motion.section key={page} className="page-view" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
               <div className="page-heading">
@@ -371,7 +415,7 @@ function App() {
 
               {page === "home" && <>
                 <div className="welcome-banner">
-                  <div className="welcome-content"><div className="pill-label"><Sparkles size={13} /> A LITTLE MORE ORGANIZED</div><h2>Your media.<br /><em>Your way.</em></h2><p>Bring a link. Choose your format. Let Auralis do the busy work.</p><button className="button button-primary" onClick={() => { setPage("music"); setMode("audio"); }}><ArrowDownToLine size={17} /> Start a download <ArrowRight size={15} /></button></div>
+                  <div className="welcome-content"><h2>Your media.<br /><em>Your way.</em></h2><p>Bring a link. Choose your format. Let Auralis do the busy work.</p><button className="button button-primary" onClick={() => { setPage("music"); setMode("audio"); }}><ArrowDownToLine size={17} /> Start a download <ArrowRight size={15} /></button></div>
                   <div className="banner-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="art-disc"><div className="disc-label"><AudioLines size={30}/></div></div><div className="float-card float-card-top"><Music2 size={15}/><span>Music</span><CheckCircle2 size={14}/></div><div className="float-card float-card-bottom"><Clapperboard size={15}/><span>Video</span><span className="tiny-wave"><i/><i/><i/><i/><i/></span></div><div className="spark spark-a">✳</div><div className="spark spark-b">✦</div></div>
                 </div>
 
@@ -433,10 +477,29 @@ function App() {
 
               {page === "library" && <div className="library-view"><div className="library-intro"><div className="library-orb"><HardDrive size={25}/></div><div><h2>Your media library</h2><p>Items appear here when a download finishes successfully.</p></div></div><div className="library-filter-row"><div className="search-field"><Search size={16}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search your library"/></div><span>{visibleJobs.filter((j) => j.status === "completed").length} ITEMS</span></div>{visibleJobs.filter((j) => j.status === "completed").length === 0 ? <EmptyState icon={<FolderOpen size={25}/>} title="Your library is ready" text="Once you complete a download, it will appear here with its source details and saved file path." action="Download media" onAction={() => { setPage("music"); setMode("audio"); }} /> : <div className="library-grid">{visibleJobs.filter((j) => j.status === "completed").map((job) => <motion.article layout key={job.id} className="library-card"><div className="library-thumbnail">{job.thumbnail ? <img src={job.thumbnail} alt=""/> : job.mode === "audio" ? <FileAudio2 size={28}/> : <FileVideo2 size={28}/>}<span className="format-chip">{job.isPlaylist && job.itemCount ? `${job.itemCount} ITEMS` : job.mode === "audio" ? "MP3" : videoContainer.toUpperCase()}</span></div><div className="library-card-copy"><strong>{job.title}</strong><p>{job.uploader || "Unknown creator"}</p><span><CheckCircle2 size={13}/> Completed</span>{job.filePath && <button className="text-button" onClick={() => void copyPath(job.filePath)}><Copy size={13}/> Copy path</button>}</div></motion.article>)}</div>}</div>}
 
-              {page === "settings" && <div className="settings-view"><div className="settings-section"><div className="settings-section-heading"><div className="settings-icon"><FolderOpen size={18}/></div><div><h3>Storage</h3><p>Choose where new files should be saved.</p></div></div><div className="settings-field"><label htmlFor="settings-output">Download folder</label><div className="path-input-wrap"><FolderOpen size={16}/><input id="settings-output" value={outputDir} onChange={(e) => setOutputDir(e.target.value)} placeholder="C:\Users\You\Downloads"/><button className="text-button" onClick={() => notify("Paste the full destination path here. A folder picker can be added next.")}>Help</button></div><small>Use an existing folder or a path where your Windows account can create files.</small></div></div><div className="settings-section"><div className="settings-section-heading"><div className="settings-icon"><Sun size={18}/></div><div><h3>Appearance</h3><p>A soft light theme or a focused dark workspace.</p></div></div><div className="setting-row"><div><strong>Dark appearance</strong><p>Switch the workspace to charcoal and slate.</p></div><button className={`toggle ${isDark ? "on" : ""}`} aria-label="Toggle dark appearance" aria-pressed={isDark} onClick={() => setIsDark((v) => !v)}><span/></button></div></div><div className="settings-section"><div className="settings-section-heading"><div className="settings-icon"><Gauge size={18}/></div><div><h3>Download engine</h3><p>Media extraction and post-processing are handled locally.</p></div></div><div className="engine-info-card"><div className="engine-info-icon"><AudioLines size={19}/></div><div><strong>yt-dlp</strong><p>Site support can change as platform extractors change. Update the executable regularly.</p></div><span className="engine-badge">EXTERNAL TOOL</span></div><div className="engine-info-card"><div className="engine-info-icon ffmpeg-icon"><Zap size={19}/></div><div><strong>FFmpeg</strong><p>Required for MP3 conversion and merging separate video/audio streams.</p></div><span className="engine-badge">POST-PROCESSING</span></div></div><div className="settings-section about-section"><div><h3>About Auralis</h3><p>A local-first media workspace. Use it only for material you own, have permission to download, or that the source explicitly makes available for download. It does not bypass DRM, private access, or other access controls.</p></div><span className="version-label">VERSION 0.2.0 · EARLY PREVIEW</span></div></div>}
+              {page === "settings" && <div className="settings-view">
+                <section className="settings-section">
+                  <div className="settings-section-heading"><div className="settings-icon"><FolderOpen size={18}/></div><div><h3>Storage</h3><p>Choose where new files should be saved.</p></div></div>
+                  <div className="settings-field"><label htmlFor="settings-output">Download folder</label><div className="path-input-wrap"><FolderOpen size={16}/><input id="settings-output" value={outputDir} onChange={(e) => setOutputDir(e.target.value)} placeholder="C:\Users\You\Downloads"/><button className="text-button" onClick={() => notify("Paste the full destination path here. A folder picker can be added next.")}>Help</button></div><small>Use an existing folder or a path where your Windows account can create files.</small></div>
+                </section>
+                <section className="settings-section">
+                  <div className="settings-section-heading"><div className="settings-icon"><Sun size={18}/></div><div><h3>Appearance</h3><p>Personalize the workspace with a light or dark finish and a color palette.</p></div></div>
+                  <div className="setting-row"><div><strong>Dark appearance</strong><p>Switch the workspace to charcoal and slate.</p></div><button className={`toggle ${isDark ? "on" : ""}`} aria-label="Toggle dark appearance" aria-pressed={isDark} onClick={() => setIsDark((v) => !v)}><span/></button></div>
+                  <div className="palette-setting"><div className="palette-setting-label"><strong>Accent palette</strong><span>Choose a color mood</span></div><div className="palette-picker" role="group" aria-label="Accent color palette">{paletteOptions.map((option) => <button key={option.id} type="button" className={`palette-option ${palette === option.id ? "selected" : ""}`} onClick={() => setPalette(option.id)} aria-pressed={palette === option.id}><span className={`palette-swatch swatch-${option.id}`} aria-hidden="true"/><span className="palette-option-copy"><strong>{option.label}</strong><small>{option.description}</small></span>{palette === option.id && <Check size={15} className="palette-check"/>}</button>)}</div></div>
+                </section>
+                <section className="settings-section">
+                  <div className="settings-section-heading"><div className="settings-icon"><Gauge size={18}/></div><div><h3>Download engine</h3><p>Media extraction and post-processing are handled locally.</p></div></div>
+                  <div className="engine-info-card"><div className="engine-info-icon"><AudioLines size={19}/></div><div><strong>yt-dlp</strong><p>Site support can change as platform extractors change. Update the executable regularly.</p></div><span className="engine-badge">EXTERNAL TOOL</span></div>
+                  <div className="engine-info-card"><div className="engine-info-icon ffmpeg-icon"><Zap size={19}/></div><div><strong>FFmpeg</strong><p>Required for MP3 conversion and merging separate video/audio streams.</p></div><span className="engine-badge">POST-PROCESSING</span></div>
+                </section>
+                <section className="settings-section about-section"><div><h3>About Auralis</h3><p>A local-first media workspace. Use it only for material you own, have permission to download, or that the source explicitly makes available for download. It does not bypass DRM, private access, or other access controls.</p></div><span className="version-label">VERSION 0.3.0 · EARLY PREVIEW</span></section>
+              </div>}
             </motion.section>
           </AnimatePresence>
           <footer className="app-footer"><span>© Auralis Media Studio</span><span className="footer-sep">·</span><span>Keep what you're allowed to keep.</span><span className="footer-spacer"/><span className="footer-status"><span className="status-dot"/> All systems ready</span></footer>
+          <AnimatePresence>
+            {scrollControlVisible && <motion.button className="scroll-navigator" type="button" onClick={movePageScroll} initial={{ opacity: 0, y: 12, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.92 }} transition={{ type: "spring", stiffness: 360, damping: 26 }} aria-label={scrollAtBottom ? "Scroll to top" : "Scroll to bottom"} title={scrollAtBottom ? "Back to top" : "Scroll down"}>{scrollAtBottom ? <ChevronUp size={17}/> : <ChevronDown size={17}/>}<span>{scrollAtBottom ? "Back to top" : "Scroll down"}</span></motion.button>}
+          </AnimatePresence>
         </div>
       </main>
 

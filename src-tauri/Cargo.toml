@@ -1,6 +1,6 @@
 [package]
 name = "auralis"
-version = "0.2.0"
+version = "0.3.0"
 description = "A local-first media workspace"
 authors = ["Auralis Contributors"]
 edition = "2021"

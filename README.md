@@ -6,8 +6,8 @@ A polished Windows-first desktop starter for a local media workflow. The UI is R
 
 ## Features in this starter
 
-- ArtCraft-inspired warm-light / charcoal-dark visual direction, with an original Auralis identity.
-- Animated page transitions, hover/tap motion, progress bars, toasts, and expandable format controls.
+- ArtCraft-inspired warm-light / charcoal-dark visual direction, with an original Auralis identity and Ocean, Lavender, Forest, and Sunset accent palettes.
+- Animated page transitions, hover/tap motion, progress bars, toasts, a compact scroll-jump control, and expandable format controls.
 - Separate music and video workflows.
 - Source inspection (title, creator, thumbnail, duration) before download.
 - Playlist recognition with a scrollable item preview, select-all / clear-selection controls, and whole-playlist or selected-item batch downloads.
@@ -15,7 +15,7 @@ A polished Windows-first desktop starter for a local media workflow. The UI is R
 - MP3 workflow using best available audio, MP3 VBR quality 0 by default, optional 320K/192K CBR, and requests to embed thumbnail and available metadata.
 - Video workflow requesting the best available video/audio streams and merging to MKV by default, with MP4 and WebM options.
 - Queue state, real progress/speed/ETA events, cancel control, local preferences, and completed-library view.
-- Shell-safe subprocess invocation: URLs and paths are supplied as individual arguments rather than interpolated into a shell command.
+- Shell-safe subprocess invocation: URLs and paths are supplied as individual arguments rather than interpolated into a shell command. Windows subprocesses are launched without opening separate console windows.
 
 This is a **source starter**, not a signed installer. Native compilation is not run in this environment, and the external media executables are intentionally not shipped in this archive.
 
