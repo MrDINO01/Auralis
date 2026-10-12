@@ -1,105 +1,122 @@
-# Auralis — Media Studio v0.5.0
+<div align="center">
+  <img src="assets/auralis-icon.png" width="112" alt="Auralis app icon" />
+  <h1>Auralis</h1>
+  <p><strong>Your media workflow, beautifully organized.</strong></p>
+  <p>A Windows-first desktop workspace for organizing authorized media downloads, playlists, metadata, and artwork — wrapped in a fluid, liquid-glass-inspired interface.</p>
+  <p>
+    <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-4C78C2?style=flat-square&logo=windows&logoColor=white" />
+    <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white" />
+    <img alt="React 19" src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white" />
+    <img alt="Version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-7C75D8?style=flat-square" />
+    <img alt="Status: Preview" src="https://img.shields.io/badge/status-early%20preview-D49A38?style=flat-square" />
+  </p>
+  <p>
+    <a href="https://github.com/MrDINO01/Auralis/actions">Builds</a> ·
+    <a href="https://github.com/MrDINO01/Auralis/issues">Report an issue</a> ·
+    <a href="https://github.com/MrDINO01/Auralis/blob/main/CHANGELOG.md">Changelog</a>
+  </p>
+</div>
 
-A polished Windows-first desktop app for a local media workflow. The UI is React + TypeScript + Motion, with Archivo and Instrument Serif fonts bundled locally; the desktop shell is Tauri 2; the download engine calls `yt-dlp` as a child process and listens to its real progress output. FFmpeg is used by `yt-dlp` for audio conversion and for merging separate video/audio streams.
+---
 
-> **Use responsibly:** only save media you own, are licensed to download, or that the source explicitly makes available for download. This project does not implement DRM removal, private-content scraping, paywall bypass, or other access-control circumvention. No application can promise support for every website: extractor support changes over time and depends on the source.
+## ✦ What is Auralis?
 
-## Features in this starter
+Auralis is an experimental Windows desktop app built around a simple idea: media tasks should feel organized, clear, and pleasant to use. It combines a carefully animated interface with a local downloader workflow powered by **yt-dlp** and **FFmpeg**.
 
-- ArtCraft-inspired warm-light / charcoal-dark visual direction, with an original Auralis identity and Ocean, Lavender, Forest, and Sunset accent palettes.
-- Animated page transitions, hover/tap motion, progress bars, toasts, a compact scroll-jump control, and expandable format controls.
-- Separate music and video workflows.
-- Source inspection (title, creator, thumbnail, duration) before download.
-- Playlist recognition with a scrollable item preview, select-all / clear-selection controls, and whole-playlist or selected-item batch downloads.
-- Playlist files organized into a playlist-named folder with ordered filenames; metadata and per-item cover thumbnails are requested for each saved item where supported.
-- MP3 workflow using best available audio, MP3 VBR quality 0 by default, optional 320K/192K CBR, and requests to embed thumbnail and available metadata.
-- Video workflow with selectable maximum resolution (best available, 4K, 1440p, 1080p, 720p, 480p, or 360p) and MKV/MP4/WebM containers.
-- Searchable common download locations, a native folder picker, editable destination paths, queue state, real progress/speed/ETA events, cancel control, local preferences, and completed-library view.
-- A translucent liquid-glass-inspired surface system with soft reflections, blurred material layers, and fluid control transitions.
-- Shell-safe subprocess invocation: URLs and paths are supplied as individual arguments rather than interpolated into a shell command. Windows subprocesses are launched without opening separate console windows.
+> **Project status:** Early preview. Features and workflows are still being tested. A successful build does not guarantee that every site, playlist, codec, or updater configuration will work.
 
-This is a **source starter**, not a signed installer. Native compilation is not run in this environment, and the external media executables are intentionally not shipped in this archive.
+## Features
 
-## Build the Windows installer in the cloud (no local C++ Build Tools)
+| Area | What it does |
+| --- | --- |
+| **Music** | Requests MP3 conversion, available metadata, and embedded thumbnail artwork. |
+| **Video** | Offers a maximum-resolution preference, including Best Available, 4K, 1440p, 1080p, 720p, 480p, and 360p. |
+| **Playlists** | Inspects supported playlists and lets you select the whole list or individual entries. |
+| **Metadata & artwork** | Asks the extractor and FFmpeg to preserve the fields and thumbnail artwork exposed by the source. |
+| **Download locations** | Search common Windows locations or use the native folder picker to choose a destination. |
+| **Queue** | Displays progress, speed, ETA, and cancellation where supported. |
+| **Appearance** | Liquid-glass-inspired surfaces, fluid transitions, and selectable accent palettes. |
+| **Desktop integration** | Tauri 2 shell with a Rust backend; Windows downloader processes are configured not to open separate console windows. |
 
-This repository includes `.github/workflows/build-windows.yml`. It builds the NSIS setup `.exe` on a Windows GitHub Actions runner and downloads `yt-dlp`, Deno, and FFmpeg into the package. That means you do not need to compile the app on your own PC. The generated installer has not been built or verified in this environment; the cloud workflow must complete successfully first.
+Feature availability depends on the source, the installed/bundled media tools, and the current extractor version.
 
-1. Create a repository on GitHub (a private repository is fine).
-2. Upload/push the **contents** of this project into the repository's `main` branch. Keep the `.github/workflows/build-windows.yml` file.
-3. Open the repository's **Actions** tab. The workflow starts after a push to `main`; you can also select **Build Auralis for Windows** and choose **Run workflow**.
-4. Open the completed run and download the `Auralis-Windows-Installer` artifact near the bottom of the run summary. GitHub downloads the artifact as a ZIP; extract it to find the setup `.exe`.
+## Download Auralis
 
-GitHub-hosted runners provide the Windows build environment, so this route avoids installing the local Visual Studio C++ Build Tools. A GitHub account and internet access are still required. The artifact expires after 14 days, so download it once it is ready. See the [official Tauri Windows installer guide](https://v2.tauri.app/distribute/windows-installer/) for the build process.
+The project currently uses the **GitHub Actions artifact** for Windows builds:
 
+1. Open [Actions](https://github.com/MrDINO01/Auralis/actions).
+2. Select the latest successful **Build Auralis for Windows** run.
+3. Under **Artifacts**, download `Auralis-Windows-Installer`.
+4. Extract the artifact ZIP and run the installer inside it.
 
-## In-app updates (0.5.0+)
+Artifacts are temporary and may expire. A public, versioned Release is a better distribution option once release and updater signing are fully configured.
 
-Auralis 0.5.0 includes a Settings → Software updates panel using Tauri's signed updater. Key setup, public release hosting requirements, and release-by-tag steps are documented in [UPDATER-SETUP.md](UPDATER-SETUP.md). Do not share or commit the updater private signing key. Installations older than 0.5.0 must first install the 0.5.0 installer manually; later signed releases can install from inside the app.
-
-## 1. Install prerequisites on Windows
-
-1. Install Node.js 20 or newer.
-2. Install the current stable Rust toolchain (Rust 1.90 or newer) using the official Rust installer.
-3. Install Microsoft C++ Build Tools and ensure the WebView2 Runtime is present. These are required by Tauri on Windows.
-4. Install `yt-dlp` and FFmpeg, or place the binaries in the project resource folder as described below.
-
-## 2. Add the media executables
-
-For the easiest local development setup, make sure `yt-dlp.exe` and `ffmpeg.exe`/`ffprobe.exe` are available on your Windows `PATH`.
-
-For a self-contained packaged build, place these three files in:
+## How it works
 
 ```text
-src-tauri/resources/yt-dlp.exe
-src-tauri/resources/ffmpeg.exe
-src-tauri/resources/ffprobe.exe
+React + TypeScript + Motion
+            │
+            ▼
+        Tauri 2 shell
+            │
+            ▼
+       Rust command bridge
+            │
+            ├── yt-dlp  → source inspection and media download
+            └── FFmpeg  → audio conversion, stream merging, metadata/artwork processing
 ```
 
-The Tauri configuration bundles files in `src-tauri/resources/` and the backend checks that location before falling back to `PATH`. Download binaries only from their official project release pages and review their own notices/licensing before redistributing them. The binaries are not included here.
+### Main folders
 
-## 3. Run the desktop app
+```text
+src/                         UI, state, and interactions
+src-tauri/src/               Rust commands and downloader bridge
+src-tauri/tauri.conf.json    Window, bundle, and updater configuration
+.github/workflows/           Windows build and release automation
+CHANGELOG.md                 Version notes
+UPDATER-SETUP.md              Updater signing and release setup
+```
 
-Open a terminal in this folder:
+## Development
+
+A full local build requires Node.js, Rust, and the Windows prerequisites documented by Tauri. If you prefer not to install a local build toolchain, use the repository's GitHub Actions workflow.
 
 ```powershell
 npm install
 npm run tauri dev
 ```
 
-The first run compiles the Rust desktop shell, so it can take a bit. Once it opens, choose Music or Video, paste a URL for content you are allowed to save, inspect it, review a playlist or select items if one is detected, then start the download. The destination defaults to a folder named `Auralis` inside your Downloads folder. Use Settings → Storage to search common folders, or use Browse to open the native folder picker. Video quality is adjustable under Quality & output options.
-
-## 4. Build a Windows installer
+To make a Windows installer locally after installing the prerequisites:
 
 ```powershell
 npm run tauri build
 ```
 
-Tauri will create build output beneath `src-tauri/target/release/bundle/`. The exact installer type depends on the configured target and installed build prerequisites. For public distribution, add code signing, a privacy/usage page, update handling, and full third-party notices first.
+See the [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/) and the repository's [build workflow](.github/workflows/build-windows.yml).
 
-## Development-only browser preview
+## Updates
 
-```powershell
-npm run dev
-```
+The project contains an updater integration, but automatic updates are **not ready until the signing key, public key, and release endpoint are correctly configured and tested**. Read [UPDATER-SETUP.md](UPDATER-SETUP.md) before publishing an update. Never commit or share the private signing key.
 
-The interface can be previewed in the browser, but the downloader commands require the Tauri desktop host. In a browser, native download actions will report that the engine is unavailable rather than simulate a successful download.
+## Responsible use
 
-## Notes about quality and metadata
+Use Auralis only for media you own, have permission to download, are licensed to save, or that the source explicitly makes available. Respect the source site's terms, creator rights, and local law. Auralis does not promise support for every website and is not intended to bypass DRM, paywalls, private-content controls, or other access restrictions.
 
-- MP3 is lossy. `--audio-quality 0` requests FFmpeg's highest VBR quality for MP3 conversion; it does not create fidelity beyond the source stream. 320K CBR is also available in the UI.
-- `yt-dlp --embed-metadata` can only embed fields exposed by a source/extractor. A YouTube upload may not expose a reliable album, track number, or canonical artist field. Auralis does not invent those fields.
-- Playlist downloads use yt-dlp playlist positions for selection. Each successfully extracted item runs through the same metadata/artwork post-processing as a standalone item; entries unavailable to the current extractor may be skipped. Playlist support and exposed artwork/metadata depend on the source.
-- `--embed-thumbnail` requests embedded cover art, and the thumbnail is converted to JPEG first for broader MP3-player compatibility.
-- The queue is in-process. A finished download path is saved in local app history; unfinished jobs are marked interrupted if the app restarts. A future version should add a persistent Rust-backed job database and resume controls.
-- The current destination is editable by path. A native folder picker, background tray downloads, concurrency controls, retry actions, extractor diagnostics, and a first-run dependency setup screen are sensible next upgrades.
+## Roadmap
 
-## Stack and project structure
+- [ ] Validate clean installation and upgrade behavior on Windows 10/11.
+- [ ] Add real screenshots and a short demo GIF after UI behavior is verified.
+- [ ] Test playlists with missing or unavailable entries.
+- [ ] Complete and test signed updater releases.
+- [ ] Improve error messages, retry handling, and persistent queue history.
+- [ ] Choose and document a project license before inviting broad reuse or redistribution.
 
-```text
-src/                   React UI, state, styling, animations
-src-tauri/src/lib.rs   Rust commands and yt-dlp process/event bridge
-src-tauri/resources/   Optional local media executables for packaging
-src-tauri/tauri.conf.json
-```
+## Credits
 
-The visual direction is inspired by contemporary desktop-launcher design: warm paper surfaces, muted blue accents, serif display headings, clear navigation, and restrained motion. Auralis is an independent starter project, not affiliated with ArtCraft or yt-dlp.
+**Created by Shevon Charles.**
+
+Auralis uses open-source projects including Tauri, React, Motion, yt-dlp, and FFmpeg. See their respective repositories and license notices for details. Auralis is independent and is not affiliated with those projects or with Apple/ArtCraft.
+
+## License
+
+No license has been selected for this repository yet. Until a license is added, please don't assume that the source code may be redistributed or reused. The maintainer should select a license before inviting external contributions or broader redistribution.
