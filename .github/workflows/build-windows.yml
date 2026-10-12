@@ -1,0 +1,71 @@
+
+name: Build Auralis for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Download media tools for the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $resources = Join-Path $env:GITHUB_WORKSPACE 'src-tauri/resources'
+          New-Item -ItemType Directory -Force -Path $resources | Out-Null
+          $temp = Join-Path $env:RUNNER_TEMP 'auralis-media-tools'
+          New-Item -ItemType Directory -Force -Path $temp | Out-Null
+
+          Invoke-WebRequest -Uri 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe' -OutFile (Join-Path $resources 'yt-dlp.exe')
+
+          $denoZip = Join-Path $temp 'deno.zip'
+          Invoke-WebRequest -Uri 'https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip' -OutFile $denoZip
+          $denoDir = Join-Path $temp 'deno'
+          Expand-Archive -Path $denoZip -DestinationPath $denoDir -Force
+          $deno = Get-ChildItem -Path $denoDir -Filter 'deno.exe' -Recurse | Select-Object -First 1
+          if (-not $deno) { throw 'Could not locate deno.exe.' }
+          Copy-Item $deno.FullName (Join-Path $resources 'deno.exe') -Force
+
+          $ffmpegZip = Join-Path $temp 'ffmpeg.zip'
+          Invoke-WebRequest -Uri 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip' -OutFile $ffmpegZip
+          $ffmpegDir = Join-Path $temp 'ffmpeg'
+          Expand-Archive -Path $ffmpegZip -DestinationPath $ffmpegDir -Force
+          $ffmpeg = Get-ChildItem -Path $ffmpegDir -Filter 'ffmpeg.exe' -Recurse | Select-Object -First 1
+          if (-not $ffmpeg) { throw 'Could not locate ffmpeg.exe.' }
+          $bin = $ffmpeg.Directory.FullName
+          $ffprobe = Join-Path $bin 'ffprobe.exe'
+          if (-not (Test-Path $ffprobe)) { throw 'Could not locate ffprobe.exe.' }
+          Copy-Item $ffmpeg.FullName (Join-Path $resources 'ffmpeg.exe') -Force
+          Copy-Item $ffprobe (Join-Path $resources 'ffprobe.exe') -Force
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Build Windows setup executable
+        run: npx tauri build --bundles nsis
+
+      - name: Upload setup executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Auralis-Windows-Installer
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 14
