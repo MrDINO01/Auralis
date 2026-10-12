@@ -28,7 +28,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "category": "Multimedia",
+    "category": "video",
     "shortDescription": "A local-first media workspace",
     "longDescription": "A polished local desktop interface for saving media you are permitted to download.",
     "icon": [
