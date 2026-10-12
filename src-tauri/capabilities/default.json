@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default app capability set for the Auralis main window.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
