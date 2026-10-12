@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { invoke } from "@tauri-apps/api/core";
+import { getVersion } from "@tauri-apps/api/app";
+import { check } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import {
   ArrowDownToLine,
@@ -13,6 +17,7 @@ import {
   CircleHelp,
   Clapperboard,
   Copy,
+  Download,
   ExternalLink,
   FileAudio2,
   FileVideo2,
@@ -30,6 +35,7 @@ import {
   Music2,
   Play,
   Plus,
+  RefreshCw,
   Search,
   Settings2,
   ShieldCheck,
@@ -45,6 +51,8 @@ type Page = "home" | "music" | "video" | "queue" | "library" | "settings";
 type Mode = "audio" | "video";
 type Palette = "ocean" | "lavender" | "forest" | "sunset";
 type JobStatus = "queued" | "downloading" | "completed" | "failed" | "cancelled";
+type UpdaterStatus = "idle" | "checking" | "current" | "available" | "downloading" | "error";
+type KnownFolder = { name: string; path: string };
 type PlaylistEntry = {
   index: number;
   title: string;
@@ -138,9 +146,19 @@ function App() {
   const [toast, setToast] = useState("");
   const [inspectError, setInspectError] = useState("");
   const [quality, setQuality] = useState("best");
+  const [videoQuality, setVideoQuality] = useState("best");
   const [videoContainer, setVideoContainer] = useState("mkv");
+  const [knownFolders, setKnownFolders] = useState<KnownFolder[]>([]);
+  const [folderSearch, setFolderSearch] = useState("");
+  const [showFolderLocations, setShowFolderLocations] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [search, setSearch] = useState("");
+  const [appVersion, setAppVersion] = useState("0.5.0");
+  const [updaterStatus, setUpdaterStatus] = useState<UpdaterStatus>("idle");
+  const [updateMessage, setUpdateMessage] = useState("Check GitHub for the latest Auralis release.");
+  const [pendingUpdate, setPendingUpdate] = useState<Awaited<ReturnType<typeof check>>>(null);
+  const [updateDownloadedBytes, setUpdateDownloadedBytes] = useState(0);
+  const [updateContentLength, setUpdateContentLength] = useState<number | null>(null);
 
   const activeCount = jobs.filter((j) => j.status === "downloading" || j.status === "queued").length;
   const completeCount = jobs.filter((j) => j.status === "completed").length;
@@ -148,6 +166,10 @@ function App() {
     const q = search.trim().toLowerCase();
     return q ? jobs.filter((j) => `${j.title} ${j.uploader ?? ""}`.toLowerCase().includes(q)) : jobs;
   }, [jobs, search]);
+  const filteredFolders = useMemo(() => {
+    const q = folderSearch.trim().toLowerCase();
+    return q ? knownFolders.filter((folder) => `${folder.name} ${folder.path}`.toLowerCase().includes(q)) : knownFolders;
+  }, [knownFolders, folderSearch]);
 
   const notify = useCallback((message: string) => {
     setToast(message);
@@ -169,9 +191,12 @@ function App() {
       }
       const savedDir = localStorage.getItem("auralis-output-dir");
       if (savedDir) setOutputDir(savedDir);
+      const savedVideoQuality = localStorage.getItem("auralis-video-quality");
+      if (savedVideoQuality && ["best", "2160", "1440", "1080", "720", "480", "360"].includes(savedVideoQuality)) setVideoQuality(savedVideoQuality);
     } catch {
       // Local preferences are optional. The app remains usable if storage is unavailable.
     }
+    getVersion().then(setAppVersion).catch(() => undefined);
     let cleanup: UnlistenFn | undefined;
     listen<DownloadEvent>("download-event", (event) => {
       const e = event.payload;
@@ -194,7 +219,8 @@ function App() {
     });
     invoke<string>("get_default_output_dir").then((dir) => {
       setOutputDir((current) => current === "Downloads" ? dir : current);
-    }).catch(() => undefined);
+      return invoke<KnownFolder[]>("get_known_folders");
+    }).then(setKnownFolders).catch(() => undefined);
     return () => cleanup?.();
   }, [notify]);
 
@@ -204,10 +230,11 @@ function App() {
       localStorage.setItem("auralis-palette", palette);
       localStorage.setItem("auralis-jobs", JSON.stringify(jobs.slice(0, 80)));
       localStorage.setItem("auralis-output-dir", outputDir);
+      localStorage.setItem("auralis-video-quality", videoQuality);
     } catch {
       // Preferences will be kept for this session even when persistence is unavailable.
     }
-  }, [isDark, palette, jobs, outputDir]);
+  }, [isDark, palette, jobs, outputDir, videoQuality]);
 
   useEffect(() => {
     const element = pageContentRef.current;
@@ -312,6 +339,7 @@ function App() {
         mode,
         outputDir: outputDir.trim(),
         quality,
+        videoQuality,
         videoContainer,
         isPlaylist: preview.is_playlist,
         playlistItems,
@@ -328,6 +356,31 @@ function App() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const browseFolder = async () => {
+    try {
+      const selected = await openDialog({
+        directory: true,
+        multiple: false,
+        title: "Choose Auralis download folder",
+        ...(outputDir.trim() ? { defaultPath: outputDir.trim() } : {}),
+      });
+      if (typeof selected === "string" && selected.trim()) {
+        setOutputDir(selected);
+        setShowFolderLocations(false);
+        notify("Download folder updated");
+      }
+    } catch (error) {
+      notify(`Couldn't open the folder picker: ${String(error).replace(/^Error:\s*/, "")}`);
+    }
+  };
+
+  const chooseKnownFolder = (folder: KnownFolder) => {
+    setOutputDir(folder.path);
+    setFolderSearch("");
+    setShowFolderLocations(false);
+    notify(`Download location set to ${folder.name}`);
   };
 
   const cancelJob = async (jobId: string) => {
@@ -350,6 +403,54 @@ function App() {
     try { await navigator.clipboard.writeText(path); notify("File path copied"); }
     catch { notify("Couldn't copy the file path"); }
   };
+
+  const checkForUpdates = async () => {
+    setUpdaterStatus("checking");
+    setUpdateMessage("Checking the latest signed release…");
+    setPendingUpdate(null);
+    try {
+      const version = await getVersion().catch(() => appVersion);
+      setAppVersion(version);
+      const update = await check();
+      if (!update) {
+        setUpdaterStatus("current");
+        setUpdateMessage(`You're up to date — Auralis ${version}.`);
+        return;
+      }
+      setPendingUpdate(update);
+      setUpdaterStatus("available");
+      setUpdateMessage(`Auralis ${update.version} is available.${update.body ? ` ${update.body}` : ""}`);
+    } catch (error) {
+      setUpdaterStatus("error");
+      setUpdateMessage(`Couldn't check for updates. ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
+
+  const installUpdate = async () => {
+    if (!pendingUpdate) return;
+    setUpdaterStatus("downloading");
+    setUpdateDownloadedBytes(0);
+    setUpdateContentLength(null);
+    setUpdateMessage(`Downloading Auralis ${pendingUpdate.version}…`);
+    try {
+      await pendingUpdate.downloadAndInstall((event) => {
+        if (event.event === "Started") {
+          setUpdateContentLength(event.data.contentLength ?? null);
+        } else if (event.event === "Progress") {
+          setUpdateDownloadedBytes((total) => total + event.data.chunkLength);
+        }
+      });
+      setUpdateMessage("Update installed. Restarting Auralis…");
+      await relaunch();
+    } catch (error) {
+      setUpdaterStatus("error");
+      setUpdateMessage(`Update failed. ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
+
+  const updateProgress = updateContentLength && updateContentLength > 0
+    ? Math.min(100, Math.round((updateDownloadedBytes / updateContentLength) * 100))
+    : null;
 
   const pageTitle = page === "home" ? "Overview" : navItems.find((n) => n.id === page)?.label ?? "Settings";
   const pageSubtitle: Record<Page, string> = {
@@ -456,8 +557,9 @@ function App() {
                   <button className="advanced-toggle" onClick={() => setShowAdvanced((s) => !s)}><SlidersHorizontal size={15}/><span>Quality & output options</span><ChevronDown size={15} className={showAdvanced ? "rotated" : ""}/></button>
                   <AnimatePresence>{showAdvanced && <motion.div className="advanced-options" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
                     <div className="settings-field"><label htmlFor="quality">Audio quality</label><select id="quality" value={quality} onChange={(e) => setQuality(e.target.value)} disabled={mode === "video"}><option value="best">Best VBR quality (recommended)</option><option value="320k">320 kbps CBR</option><option value="192k">192 kbps CBR</option></select><small>MP3 is a lossy format; converting won't add detail missing from the source.</small></div>
+                    <div className="settings-field"><label htmlFor="video-quality">Maximum video quality</label><select id="video-quality" value={videoQuality} onChange={(e) => setVideoQuality(e.target.value)} disabled={mode === "audio"}><option value="best">Best available</option><option value="2160">Up to 4K · 2160p</option><option value="1440">Up to 1440p</option><option value="1080">Up to 1080p · Full HD</option><option value="720">Up to 720p · HD</option><option value="480">Up to 480p</option><option value="360">Up to 360p</option></select><small>Sets a maximum resolution. Auralis won't upscale a lower-quality source.</small></div>
                     <div className="settings-field"><label htmlFor="container">Video container</label><select id="container" value={videoContainer} onChange={(e) => setVideoContainer(e.target.value)} disabled={mode === "audio"}><option value="mkv">MKV · broad codec compatibility</option><option value="mp4">MP4 · widely supported</option><option value="webm">WebM · web codecs</option></select><small>Some format/container combinations may not be mergeable without re-encoding.</small></div>
-                    <div className="settings-field full-field"><label htmlFor="output">Save folder</label><div className="path-input-wrap"><FolderOpen size={16}/><input id="output" value={outputDir} onChange={(e) => setOutputDir(e.target.value)} /></div><small>Choose a writable local folder. You can edit this path in Settings too.</small></div>
+                    <div className="settings-field full-field"><label htmlFor="output">Save location</label><div className="path-input-wrap"><FolderOpen size={16}/><input id="output" value={outputDir} onChange={(e) => setOutputDir(e.target.value)} placeholder="Search or enter a folder path"/><button type="button" className="button button-secondary button-compact browse-folder-button" onClick={() => void browseFolder()}><FolderOpen size={14}/> Browse</button></div><small>Browse to any folder, or search common locations in Settings.</small></div>
                   </motion.div>}</AnimatePresence>
                   <div className="source-note"><ShieldCheck size={16}/><p><strong>Local by design.</strong> Links are processed by the local downloader engine; Auralis doesn't upload your files to a cloud service.</p></div>
                 </div>
@@ -480,7 +582,7 @@ function App() {
               {page === "settings" && <div className="settings-view">
                 <section className="settings-section">
                   <div className="settings-section-heading"><div className="settings-icon"><FolderOpen size={18}/></div><div><h3>Storage</h3><p>Choose where new files should be saved.</p></div></div>
-                  <div className="settings-field"><label htmlFor="settings-output">Download folder</label><div className="path-input-wrap"><FolderOpen size={16}/><input id="settings-output" value={outputDir} onChange={(e) => setOutputDir(e.target.value)} placeholder="C:\Users\You\Downloads"/><button className="text-button" onClick={() => notify("Paste the full destination path here. A folder picker can be added next.")}>Help</button></div><small>Use an existing folder or a path where your Windows account can create files.</small></div>
+                  <div className="settings-field"><label htmlFor="settings-output">Download folder</label><div className="path-input-wrap"><FolderOpen size={16}/><input id="settings-output" value={outputDir} onChange={(e) => setOutputDir(e.target.value)} placeholder="Search or enter a folder path"/><button type="button" className="button button-secondary button-compact browse-folder-button" onClick={() => void browseFolder()}><FolderOpen size={14}/> Browse</button></div><div className="location-finder-toolbar"><button type="button" className="text-button" onClick={() => { setShowFolderLocations((visible) => !visible); setFolderSearch(""); }}><Search size={13}/>{showFolderLocations ? "Hide common locations" : "Search common locations"}</button><span>{knownFolders.length} locations</span></div><AnimatePresence>{showFolderLocations && <motion.div className="location-finder" initial={{ opacity: 0, y: -6, height: 0 }} animate={{ opacity: 1, y: 0, height: "auto" }} exit={{ opacity: 0, y: -6, height: 0 }}><div className="search-field folder-search-field"><Search size={15}/><input aria-label="Search folders" value={folderSearch} onChange={(e) => setFolderSearch(e.target.value)} placeholder="Search Downloads, Desktop, Videos…"/></div><div className="folder-results">{filteredFolders.length ? filteredFolders.map((folder) => <button type="button" key={`${folder.name}-${folder.path}`} className={`folder-result ${outputDir.toLowerCase() === folder.path.toLowerCase() ? "selected" : ""}`} onClick={() => chooseKnownFolder(folder)}><span className="folder-result-icon"><FolderOpen size={15}/></span><span className="folder-result-copy"><strong>{folder.name}</strong><small>{folder.path}</small></span>{outputDir.toLowerCase() === folder.path.toLowerCase() && <Check size={15}/>}</button>) : <div className="folder-empty"><Search size={17}/><span>No common locations match that search.</span></div>}</div><p className="folder-finder-hint">Searches common Windows folders. Use Browse to choose any folder or drive.</p></motion.div>}</AnimatePresence><small>Choose a folder you can write to. Your selection is saved on this PC.</small></div>
                 </section>
                 <section className="settings-section">
                   <div className="settings-section-heading"><div className="settings-icon"><Sun size={18}/></div><div><h3>Appearance</h3><p>Personalize the workspace with a light or dark finish and a color palette.</p></div></div>
@@ -492,7 +594,21 @@ function App() {
                   <div className="engine-info-card"><div className="engine-info-icon"><AudioLines size={19}/></div><div><strong>yt-dlp</strong><p>Site support can change as platform extractors change. Update the executable regularly.</p></div><span className="engine-badge">EXTERNAL TOOL</span></div>
                   <div className="engine-info-card"><div className="engine-info-icon ffmpeg-icon"><Zap size={19}/></div><div><strong>FFmpeg</strong><p>Required for MP3 conversion and merging separate video/audio streams.</p></div><span className="engine-badge">POST-PROCESSING</span></div>
                 </section>
-                <section className="settings-section about-section"><div><h3>About Auralis</h3><p>A local-first media workspace. Use it only for material you own, have permission to download, or that the source explicitly makes available for download. It does not bypass DRM, private access, or other access controls.</p></div><span className="version-label">VERSION 0.3.0 · EARLY PREVIEW</span></section>
+                <section className="settings-section updater-section">
+                  <div className="settings-section-heading"><div className="settings-icon"><RefreshCw size={18}/></div><div><h3>Software updates</h3><p>Check for new Auralis releases and install them without downloading a separate project ZIP.</p></div></div>
+                  <div className="updater-panel">
+                    <div className="updater-copy">
+                      <div className="updater-version-row"><strong>Installed version</strong><span className="updater-version-pill">v{appVersion}</span></div>
+                      <p className={`updater-message updater-${updaterStatus}`}>{updateMessage}</p>
+                      {updaterStatus === "downloading" && <div className="updater-progress-wrap"><div className="updater-progress-track"><div className="updater-progress-fill" style={{ width: updateProgress === null ? "35%" : `${updateProgress}%` }}/></div><small>{updateProgress === null ? "Downloading update…" : `${updateProgress}% downloaded`}</small></div>}
+                    </div>
+                    <div className="updater-actions">
+                      <button className="button button-secondary button-compact" onClick={checkForUpdates} disabled={updaterStatus === "checking" || updaterStatus === "downloading"}><RefreshCw size={15} className={updaterStatus === "checking" ? "updater-spin" : ""}/>{updaterStatus === "checking" ? "Checking…" : "Check for updates"}</button>
+                      {updaterStatus === "available" && pendingUpdate && <button className="button button-primary button-compact" onClick={installUpdate}><Download size={15}/> Install v{pendingUpdate.version}</button>}
+                    </div>
+                  </div>
+                </section>
+                <section className="settings-section about-section"><div><h3>About Auralis</h3><p>A local-first media workspace. Use it only for material you own, have permission to download, or that the source explicitly makes available for download. It does not bypass DRM, private access, or other access controls.</p></div><span className="version-label">VERSION 0.5.0 · EARLY PREVIEW</span></section>
               </div>}
             </motion.section>
           </AnimatePresence>

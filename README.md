@@ -1,6 +1,6 @@
-# Auralis — Media Studio
+# Auralis — Media Studio v0.5.0
 
-A polished Windows-first desktop starter for a local media workflow. The UI is React + TypeScript + Motion, with Archivo and Instrument Serif fonts bundled locally; the desktop shell is Tauri 2; the download engine calls `yt-dlp` as a child process and listens to its real progress output. FFmpeg is used by `yt-dlp` for audio conversion and for merging separate video/audio streams.
+A polished Windows-first desktop app for a local media workflow. The UI is React + TypeScript + Motion, with Archivo and Instrument Serif fonts bundled locally; the desktop shell is Tauri 2; the download engine calls `yt-dlp` as a child process and listens to its real progress output. FFmpeg is used by `yt-dlp` for audio conversion and for merging separate video/audio streams.
 
 > **Use responsibly:** only save media you own, are licensed to download, or that the source explicitly makes available for download. This project does not implement DRM removal, private-content scraping, paywall bypass, or other access-control circumvention. No application can promise support for every website: extractor support changes over time and depends on the source.
 
@@ -13,8 +13,9 @@ A polished Windows-first desktop starter for a local media workflow. The UI is R
 - Playlist recognition with a scrollable item preview, select-all / clear-selection controls, and whole-playlist or selected-item batch downloads.
 - Playlist files organized into a playlist-named folder with ordered filenames; metadata and per-item cover thumbnails are requested for each saved item where supported.
 - MP3 workflow using best available audio, MP3 VBR quality 0 by default, optional 320K/192K CBR, and requests to embed thumbnail and available metadata.
-- Video workflow requesting the best available video/audio streams and merging to MKV by default, with MP4 and WebM options.
-- Queue state, real progress/speed/ETA events, cancel control, local preferences, and completed-library view.
+- Video workflow with selectable maximum resolution (best available, 4K, 1440p, 1080p, 720p, 480p, or 360p) and MKV/MP4/WebM containers.
+- Searchable common download locations, a native folder picker, editable destination paths, queue state, real progress/speed/ETA events, cancel control, local preferences, and completed-library view.
+- A translucent liquid-glass-inspired surface system with soft reflections, blurred material layers, and fluid control transitions.
 - Shell-safe subprocess invocation: URLs and paths are supplied as individual arguments rather than interpolated into a shell command. Windows subprocesses are launched without opening separate console windows.
 
 This is a **source starter**, not a signed installer. Native compilation is not run in this environment, and the external media executables are intentionally not shipped in this archive.
@@ -30,10 +31,15 @@ This repository includes `.github/workflows/build-windows.yml`. It builds the NS
 
 GitHub-hosted runners provide the Windows build environment, so this route avoids installing the local Visual Studio C++ Build Tools. A GitHub account and internet access are still required. The artifact expires after 14 days, so download it once it is ready. See the [official Tauri Windows installer guide](https://v2.tauri.app/distribute/windows-installer/) for the build process.
 
+
+## In-app updates (0.5.0+)
+
+Auralis 0.5.0 includes a Settings → Software updates panel using Tauri's signed updater. Key setup, public release hosting requirements, and release-by-tag steps are documented in [UPDATER-SETUP.md](UPDATER-SETUP.md). Do not share or commit the updater private signing key. Installations older than 0.5.0 must first install the 0.5.0 installer manually; later signed releases can install from inside the app.
+
 ## 1. Install prerequisites on Windows
 
 1. Install Node.js 20 or newer.
-2. Install the Rust toolchain using the official Rust installer.
+2. Install the current stable Rust toolchain (Rust 1.90 or newer) using the official Rust installer.
 3. Install Microsoft C++ Build Tools and ensure the WebView2 Runtime is present. These are required by Tauri on Windows.
 4. Install `yt-dlp` and FFmpeg, or place the binaries in the project resource folder as described below.
 
@@ -60,7 +66,7 @@ npm install
 npm run tauri dev
 ```
 
-The first run compiles the Rust desktop shell, so it can take a bit. Once it opens, choose Music or Video, paste a URL for content you are allowed to save, inspect it, review a playlist or select items if one is detected, then start the download. The destination defaults to a folder named `Auralis` inside your Downloads folder.
+The first run compiles the Rust desktop shell, so it can take a bit. Once it opens, choose Music or Video, paste a URL for content you are allowed to save, inspect it, review a playlist or select items if one is detected, then start the download. The destination defaults to a folder named `Auralis` inside your Downloads folder. Use Settings → Storage to search common folders, or use Browse to open the native folder picker. Video quality is adjustable under Quality & output options.
 
 ## 4. Build a Windows installer
 

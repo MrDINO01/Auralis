@@ -16,6 +16,12 @@ struct DownloadState {
 }
 
 #[derive(Clone, Serialize)]
+struct KnownFolder {
+    name: String,
+    path: String,
+}
+
+#[derive(Clone, Serialize)]
 struct PlaylistEntry {
     index: u32,
     title: String,
@@ -176,6 +182,32 @@ fn thumbnail_from_json(data: &Value) -> Option<String> {
 }
 
 #[tauri::command]
+fn get_known_folders() -> Vec<KnownFolder> {
+    let candidates: [(&str, Option<PathBuf>); 8] = [
+        ("Auralis downloads", dirs::download_dir().map(|p| p.join("Auralis"))),
+        ("Downloads", dirs::download_dir()),
+        ("Desktop", dirs::desktop_dir()),
+        ("Documents", dirs::document_dir()),
+        ("Videos", dirs::video_dir()),
+        ("Music", dirs::audio_dir()),
+        ("Pictures", dirs::picture_dir()),
+        ("Home folder", dirs::home_dir()),
+    ];
+    let mut folders: Vec<KnownFolder> = Vec::new();
+    for (name, candidate) in candidates {
+        if let Some(path) = candidate.filter(|p| p.is_dir()) {
+            let path_text = path.to_string_lossy().to_string();
+            let normalized = path_text.to_lowercase();
+            if !folders.iter().any(|f| f.path.to_lowercase() == normalized) {
+                folders.push(KnownFolder { name: name.to_string(), path: path_text });
+            }
+        }
+    }
+    folders.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    folders
+}
+
+#[tauri::command]
 async fn inspect_url(app: AppHandle, url: String) -> Result<MediaInfo, String> {
     validate_url(&url)?;
     tauri::async_runtime::spawn_blocking(move || {
@@ -302,6 +334,7 @@ fn start_download(
     mode: String,
     output_dir: String,
     quality: String,
+    video_quality: String,
     video_container: String,
     is_playlist: bool,
     playlist_items: Option<Vec<u32>>,
@@ -324,6 +357,19 @@ fn start_download(
         "webm" => "webm",
         _ => "mkv",
     };
+    // Resolution values are allow-listed so the UI cannot inject arbitrary yt-dlp format syntax.
+    let video_height = match video_quality.as_str() {
+        "2160" => Some(2160),
+        "1440" => Some(1440),
+        "1080" => Some(1080),
+        "720" => Some(720),
+        "480" => Some(480),
+        "360" => Some(360),
+        _ => None,
+    };
+    let video_format = video_height
+        .map(|height| format!("bv*[height<={height}]+ba/b[height<={height}]/best[height<={height}]"))
+        .unwrap_or_else(|| "bv*+ba/b".to_string());
 
     let mut selected_items = playlist_items.unwrap_or_default();
     if is_playlist {
@@ -559,9 +605,13 @@ fn cancel_download(state: State<'_, DownloadState>, job_id: String) -> Result<()
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(DownloadState::default())
         .invoke_handler(tauri::generate_handler![
             get_default_output_dir,
+            get_known_folders,
             inspect_url,
             start_download,
             cancel_download
