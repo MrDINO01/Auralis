@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a reproducible issue in Auralis Desktop
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not upload passwords, cookies, tokens, or private media links."
+  - type: input
+    id: version
+    attributes:
+      label: Auralis version
+      placeholder: "0.5.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open Auralis ... 2. Select ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and error message
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional context (optional)
+      description: "Screenshots are welcome after removing personal information."

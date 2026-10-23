@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an improvement for Auralis Desktop
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: "Describe the media workflow or experience you want to improve."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: Alternatives or design references (optional)
