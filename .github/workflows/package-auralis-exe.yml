@@ -1,0 +1,72 @@
+name: Package Auralis as Windows EXE Installer
+
+on:
+  push:
+    branches: [auralis-windows-rebrand]
+    paths:
+      - 'cloud-build/auralis-installer.iss'
+      - 'cloud-build/install-auralis.ps1'
+      - '.github/workflows/package-auralis-exe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  make-exe-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Check out Auralis installer scripts
+        uses: actions/checkout@v4
+
+      - name: Download previously compiled Auralis UWP package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference='Stop'
+          gh run download 40106135105 --repo "$env:GH_REPO" --name 'Auralis-Windows-UWP-Installer' --dir 'payload'
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to download signed UWP package from successful build' }
+
+      - name: Confirm the package and its development certificate exist
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $packages=@(Get-ChildItem 'payload' -Recurse -File | Where-Object { $_.Extension -in '.appx','.appxbundle','.msix','.msixbundle' })
+          $certs=@(Get-ChildItem 'payload' -Recurse -File -Filter 'Auralis_Development.cer')
+          Write-Host "Found $($packages.Count) Windows app packages and $($certs.Count) development certificates."
+          $packages | ForEach-Object { Write-Host $_.FullName }
+          if ($packages.Count -lt 1) { throw 'No usable app package in artifact' }
+          if ($certs.Count -lt 1) { throw 'No usable development certificate in artifact' }
+
+      - name: Install Inno Setup installer compiler
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          choco install innosetup -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to install Inno Setup' }
+
+      - name: Create Auralis Windows setup EXE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $compiler = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
+          & $compiler 'cloud-build\auralis-installer.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed to create installer EXE' }
+          $exe=Get-Item 'output\Auralis_Windows_v1.0_Setup.exe' -ErrorAction Stop
+          Write-Host "Created $($exe.FullName) ($($exe.Length) bytes)"
+          $hash=Get-FileHash $exe.FullName -Algorithm SHA256
+          "$($hash.Hash.ToLowerInvariant())  $($exe.Name)" | Set-Content 'output\SHA256.txt'
+
+      - name: Upload EXE installation file
+        uses: actions/upload-artifact@v4
+        with:
+          name: Auralis-Windows-Setup-EXE
+          path: |
+            output/Auralis_Windows_v1.0_Setup.exe
+            output/SHA256.txt
+          retention-days: 14
+          if-no-files-found: error
