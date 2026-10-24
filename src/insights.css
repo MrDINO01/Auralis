@@ -1,0 +1,24 @@
+/* Nova / Library Insights: deliberately lightweight and hidden under More. */
+.nova-insights {display:flex; flex-direction:column; gap:16px; min-width:0;}
+.nova-insights-intro {display:flex; flex-direction:column; align-items:flex-start; gap:12px;}
+.nova-insights-intro .nova-panel-head {width:100%;}
+.nova-insights-summary {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; width:100%; margin:5px 0 3px;}
+.nova-insights-summary > div {background:rgba(126,146,196,.085); border:1px solid rgba(144,162,208,.12); border-radius:13px; padding:15px; min-width:0;}
+.nova-insights-summary strong {display:block; font-size:clamp(17px,2.2vw,23px); font-variant-numeric:tabular-nums;}
+.nova-insights-summary small {display:block; margin-top:5px; color:inherit; opacity:.62; font-size:11px;}
+.nova-insights-kinds {display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 18px;}
+.nova-insights-kinds button {border:1px solid rgba(153,174,219,.20);border-radius:99px; padding:7px 11px; background:transparent; color:inherit;font-size:11px;}
+.nova-insights-kinds button.active {background:rgba(123,150,211,.20); border-color:rgba(138,174,235,.47);font-weight:700;}
+.nova-insights-search {border:1px solid rgba(154,174,213,.26);border-radius:11px;padding:0 12px;display:flex;align-items:center;gap:9px;background:rgba(127,148,193,.08);margin:13px 0;}
+.nova-insights-search input {width:100%;min-width:0;border:0;outline:0;background:transparent;color:inherit;height:43px;font:inherit;}
+.nova-insights-files {display:flex; flex-direction:column; gap:1px;}
+.nova-insights-files button {display:flex;gap:11px;align-items:center;min-width:0;width:100%;padding:11px 8px;border:0;border-radius:9px;background:transparent;color:inherit;text-align:left;}
+.nova-insights-files button:hover,.nova-insights-files button:focus-visible {background:rgba(134,157,208,.13);}
+.nova-insights-kind {display:grid;place-items:center; flex:0 0 36px;height:36px;border-radius:10px;background:rgba(129,153,214,.16);}
+.nova-insights-filename {flex:1;min-width:0;}
+.nova-insights-filename strong,.nova-insights-filename small {display:block;max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;}
+.nova-insights-filename strong {font-size:12px;}
+.nova-insights-filename small {margin-top:4px;font-size:10px;opacity:.53;}
+.nova-insights-size {font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.76;}
+.nova-insights-files button > svg:last-child {opacity:.40;}
+@media(max-width:700px){.nova-insights-summary{grid-template-columns:repeat(2,minmax(0,1fr));}}

@@ -7,7 +7,13 @@ import "@fontsource/archivo/700.css";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import App from "./App";
+// Deterministic cascade: foundation -> legacy features -> performance -> theme -> repair.
 import "./styles.css";
+import "./overhaul.css";
+import "./smoothness.css";
+import "./auralisMaterial.css";
+import "./auralisPolish.css";
+import "./downloadExperience.css";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

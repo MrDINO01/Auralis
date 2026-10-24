@@ -1,0 +1,13 @@
+const fs=require('fs');const assert=require('assert/strict');const ts=require('typescript');
+const source=fs.readFileSync(require('path').join(__dirname,'../src/musicInterop.ts'),'utf8');
+const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+const obj={};new Function('exports',code)(obj);
+const {parseTimestampedLyrics,resolveM3U}=obj;
+let lines=parseTimestampedLyrics('[00:01.20]First\n[00:04.00][00:06.500]Second\n[ar:artist]');
+assert.equal(lines.length,3);assert.equal(lines[0].time,1.2);assert.equal(lines[2].time,6.5);assert.equal(lines[1].lyric,'Second');
+const tracks=[{name:'Song One.mp3',path:'C:\\Music\\Song One.mp3',kind:'audio',size:50,extension:'mp3'}, {name:'Song Two.flac',path:'C:\\Music\\Song Two.flac',kind:'audio',size:80,extension:'flac'}, {name:'pic.jpg',path:'C:\\Photo\\pic.jpg',kind:'photo',size:3,extension:'jpg'}];
+let picked=resolveM3U('#EXTM3U\nC:\\Music\\Song One.mp3\nSong Two.flac\nhttps://some.example/music.mp3\npic.jpg\nSong One.mp3',tracks);
+assert.deepEqual(picked.map(t=>t.name),['Song One.mp3','Song Two.flac']);
+assert.deepEqual(resolveM3U('https://some.example/music.mp3',tracks),[]);
+assert.deepEqual(resolveM3U('unknown.mp3',tracks),[]);
+console.log('Echo-inspired LRC/M3U interoperability tests passed.');

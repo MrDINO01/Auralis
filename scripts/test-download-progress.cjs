@@ -1,0 +1,23 @@
+// Source contract checks. Real yt-dlp and Rust execution require a Windows build.
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const rust = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
+const app = fs.readFileSync('src/App.tsx','utf8');
+const css = fs.readFileSync('src/downloadExperience.css','utf8');
+const main = fs.readFileSync('src/main.tsx','utf8');
+assert.match(rust, /--progress-template[\s\S]{0,140}__AURALIS_PROGRESS__/);
+assert.match(rust, /--progress-delta", "0\.25/);
+const stdout = rust.slice(rust.indexOf('let stdout_thread'),rust.indexOf('let stderr_thread'));
+const stderr = rust.slice(rust.indexOf('let stderr_thread'),rust.indexOf('let result = child.wait()'));
+assert.match(stdout, /forward_download_line\(&app_out/);
+assert.match(stderr, /forward_download_line\(&app_err/);
+assert.match(rust,/fn parse_progress\(line: &str\)/);
+assert.match(rust,/fn machine_progress_from_stdout\(/);
+assert.match(rust,/fn supports_legacy_yt_dlp_format\(/);
+assert.match(app,/aria-valuenow=\{isIndeterminate \? undefined : progress\}/);
+assert.match(app,/j\.id === id && j\.status === "queued"/);
+assert.match(app,/job\.speed/);
+assert.match(css,/auralis-download-track\.is-indeterminate/);
+assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+assert.match(main,/downloadExperience\.css/);
+console.log('Download pipeline checks passed: stdout/stderr, machine progress format, legacy compatibility, accessible UI, reduced motion, and job race guard.');

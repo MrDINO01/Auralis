@@ -1,0 +1,39 @@
+/* Auralis Nova grand preview — compositing-aware visual performance. */
+.app-shell { --nova-hover-ease: cubic-bezier(.22,1,.36,1); }
+.app-shell :is(.media-card,.photo-virtual-card,.nova-file,.nova-studio-grid button,.ov-stats button) {
+  /* Do not force thousands of thumbnail cards into separate GPU layers. */
+  transition-property: transform, background-color, border-color, color;
+  transition-duration: var(--ov-motion-duration,175ms);
+  transition-timing-function: var(--nova-hover-ease);
+}
+.app-shell:not(.ov-mode-performance):not(.ov-no-motion) :is(.media-card,.photo-virtual-card,.nova-file,.nova-studio-grid button):hover {
+  transform: translate3d(0,-2px,0);
+}
+/* Limit blur surfaces in balanced mode. Many simultaneous 30-38px filters are expensive in WebView2. */
+.ov-mode-balanced :is(.player-queue-popover,.player-equalizer-popover,.music-player-shell,.media-preview-backdrop,.scroll-navigator,.ov-backdrop) {
+  backdrop-filter: blur(9px) saturate(125%) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(125%) !important;
+}
+.ov-mode-performance :is(.player-queue-popover,.player-equalizer-popover,.music-player-shell,.media-preview-backdrop,.scroll-navigator,.ov-backdrop,.nova-more-menu) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+/* Avoid compositing every card as its own retained layer after hover ends. */
+.app-shell .photo-virtual-scroll,.app-shell .virtualized-media-scroll { overscroll-behavior: contain; scrollbar-gutter: stable; }
+.app-shell :is(.photo-virtual-card,.media-card) img { object-position:center; }
+.app-shell :is(button,input,select,textarea,[tabindex]):focus-visible { outline:2px solid var(--blue);outline-offset:2px; }
+@media(prefers-reduced-motion:reduce){
+  .app-shell :is(.media-card,.photo-virtual-card,.nova-file,.nova-studio-grid button,.ov-stats button):hover {transform:none!important;}
+  .app-shell :is(.welcome-banner,.art-disc,.float-card) {animation:none!important;}
+}
+
+/* Only interactive focused surfaces use compositor promotion; never every library card. */
+.app-shell :is(.media-card,.photo-virtual-card):not(:hover){will-change:auto!important}
+.app-shell .nova-panel{content-visibility:auto;contain-intrinsic-size:auto 260px}
+.app-shell .photo-studio-canvas-wrap{contain:layout paint}
+.app-shell.ov-mode-performance :is(.player-artwork-glow,.art-disc,.float-card){animation:none!important}
+.app-shell.ov-mode-performance :is(.sidebar,.topbar,.nav-item.active,.nova-more-menu,.photo-viewer-dialog,.video-player-backdrop,.glass-select-menu,.glass-select-trigger,.player-sleep-popover,.player-equalizer-popover){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.app-shell.ov-mode-balanced :is(.sidebar,.topbar,.nav-item.active,.nova-more-menu,.glass-select-menu,.glass-select-trigger){backdrop-filter:blur(9px) saturate(120%)!important;-webkit-backdrop-filter:blur(9px) saturate(120%)!important}
+.app-shell.ov-no-motion :is(.media-card,.photo-virtual-card,.nova-file,.nova-studio-grid button){transition:none!important;transform:none!important}
+@media (prefers-reduced-transparency:reduce){.app-shell :is(.sidebar,.topbar,.nova-more-menu,.music-player-shell){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}

@@ -1,13 +1,22 @@
 {
   "name": "auralis-media-studio",
   "private": true,
-  "version": "0.5.0",
+  "version": "2.0.0-beta.11",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "setup:media-tools": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\setup-media-tools.ps1",
+    "build:windows": "npm run verify:source && npm run verify:logic && npm run verify:ui && npm run verify:screenbox && npm run verify:download && npm run setup:media-tools && npm run build && tauri build --bundles nsis",
+    "verify:source": "node scripts/verify-source.mjs",
+    "verify:logic": "node scripts/test-library-analysis.mjs && node scripts/test-grand-library.mjs && node scripts/test-media-studio.mjs",
+    "verify:readiness": "node scripts/release-readiness.mjs",
+    "verify:stable": "node scripts/release-readiness.mjs --stable",
+    "verify:ui": "node scripts/verify-material.cjs && node scripts/test-music-interop.cjs && node scripts/test-layout-regressions.cjs",
+    "verify:screenbox": "node scripts/test-screenbox-embedded.cjs",
+    "verify:download": "node scripts/test-download-progress.cjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.8.0",
@@ -17,9 +26,11 @@
     "react-dom": "^19.1.0",
     "@fontsource/archivo": "^5.2.6",
     "@fontsource/instrument-serif": "^5.2.6",
-    "@tauri-apps/plugin-updater": "^2.10.0",
     "@tauri-apps/plugin-process": "^2.0.0",
-    "@tauri-apps/plugin-dialog": "^2.3.0"
+    "@tauri-apps/plugin-dialog": "^2.3.0",
+    "@tauri-apps/plugin-opener": "2.5.5",
+    "epubjs": "^0.3.93",
+    "pdfjs-dist": "^4.10.38"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.8.4",

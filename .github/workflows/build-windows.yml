@@ -1,4 +1,3 @@
-
 name: Build Auralis for Windows
 
 on:
@@ -25,6 +24,19 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Check updater signing setup
+        id: signing
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+            "configured=false" >> $env:GITHUB_OUTPUT
+            Write-Host "Updater signing is not configured yet. A standard installer will still be built; signed in-app updates activate after the signing secret is added."
+          } else {
+            "configured=true" >> $env:GITHUB_OUTPUT
+          }
+
       - name: Download media tools for the installer
         shell: pwsh
         run: |
@@ -34,32 +46,70 @@ jobs:
           $temp = Join-Path $env:RUNNER_TEMP 'auralis-media-tools'
           New-Item -ItemType Directory -Force -Path $temp | Out-Null
 
+          # Official yt-dlp Windows executable.
           Invoke-WebRequest -Uri 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe' -OutFile (Join-Path $resources 'yt-dlp.exe')
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/LICENSE' -OutFile (Join-Path $resources 'yt-dlp-LICENSE.txt')
 
+          # Deno is the recommended JS runtime for current YouTube extraction.
           $denoZip = Join-Path $temp 'deno.zip'
           Invoke-WebRequest -Uri 'https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip' -OutFile $denoZip
           $denoDir = Join-Path $temp 'deno'
           Expand-Archive -Path $denoZip -DestinationPath $denoDir -Force
           $deno = Get-ChildItem -Path $denoDir -Filter 'deno.exe' -Recurse | Select-Object -First 1
-          if (-not $deno) { throw 'Could not locate deno.exe.' }
+          if (-not $deno) { throw 'Could not locate deno.exe in the downloaded archive.' }
           Copy-Item $deno.FullName (Join-Path $resources 'deno.exe') -Force
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/denoland/deno/main/LICENSE.md' -OutFile (Join-Path $resources 'deno-LICENSE.txt')
 
+          # FFmpeg essential Windows build (includes ffmpeg.exe and ffprobe.exe).
           $ffmpegZip = Join-Path $temp 'ffmpeg.zip'
           Invoke-WebRequest -Uri 'https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip' -OutFile $ffmpegZip
           $ffmpegDir = Join-Path $temp 'ffmpeg'
           Expand-Archive -Path $ffmpegZip -DestinationPath $ffmpegDir -Force
           $ffmpeg = Get-ChildItem -Path $ffmpegDir -Filter 'ffmpeg.exe' -Recurse | Select-Object -First 1
-          if (-not $ffmpeg) { throw 'Could not locate ffmpeg.exe.' }
+          if (-not $ffmpeg) { throw 'Could not locate ffmpeg.exe in the downloaded archive.' }
           $bin = $ffmpeg.Directory.FullName
           $ffprobe = Join-Path $bin 'ffprobe.exe'
-          if (-not (Test-Path $ffprobe)) { throw 'Could not locate ffprobe.exe.' }
+          if (-not (Test-Path $ffprobe)) { throw 'Could not locate ffprobe.exe beside ffmpeg.exe.' }
           Copy-Item $ffmpeg.FullName (Join-Path $resources 'ffmpeg.exe') -Force
           Copy-Item $ffprobe (Join-Path $resources 'ffprobe.exe') -Force
+          $ffmpegLicense = Get-ChildItem -Path $ffmpegDir -File -Recurse | Where-Object { $_.Name -match '^(LICENSE|COPYING)(\.txt|\.md)?$' } | Select-Object -First 1
+          if ($ffmpegLicense) { Copy-Item $ffmpegLicense.FullName (Join-Path $resources 'FFMPEG-LICENSE.txt') -Force }
 
       - name: Install frontend dependencies
-        run: npm install
+        run: npm ci
+
+      - name: Verify source package
+        run: npm run verify:source
+
+      - name: Test library analysis
+        run: npm run verify:logic
+
+      - name: Audit 285-feature readiness
+        run: npm run verify:readiness
+
+      - name: Validate frontend
+        run: npm run build
+
+      - name: Configure signed or standard installer build
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          $configPath = Join-Path $env:GITHUB_WORKSPACE 'src-tauri/tauri.conf.json'
+          $config = Get-Content $configPath -Raw | ConvertFrom-Json
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+            $config.bundle.createUpdaterArtifacts = $false
+            Write-Host 'No updater signing key configured: creating a standard installer. In-app updates activate after signing is configured.'
+          } else {
+            $config.bundle.createUpdaterArtifacts = $true
+            Write-Host 'Updater signing key found: creating signed updater artifacts.'
+          }
+          $config | ConvertTo-Json -Depth 64 | Set-Content -Path $configPath -Encoding utf8
 
       - name: Build Windows setup executable
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npx tauri build --bundles nsis
 
       - name: Upload setup executable

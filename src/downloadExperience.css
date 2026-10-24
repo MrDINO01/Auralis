@@ -1,0 +1,61 @@
+/* Auralis Download Experience — lightweight, responsive, no perpetual blur. */
+.app-shell .auralis-download-card {
+  padding: 15px 17px;
+  border-radius: 18px;
+  gap: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0,0,0,.035);
+  align-items: center;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+.app-shell .auralis-download-card:hover { border-color: color-mix(in srgb,var(--blue) 38%,var(--border)); }
+.app-shell .auralis-download-card .job-art { width: 66px; height: 65px; border-radius: 13px; }
+.app-shell .auralis-download-card .job-art > span { font-size: 8px; padding: 3px 5px; bottom: 5px; right: 5px; }
+.app-shell .auralis-download-card .job-title-line { align-items: baseline; flex-wrap: wrap; gap: 9px; }
+.app-shell .auralis-download-card .job-title-line > strong { font-size: 13px; line-height: 1.35; }
+.app-shell .auralis-download-card .job-status { font-size: 10px; font-weight: 650; }
+.app-shell .auralis-download-card .job-status i { height: 7px; width: 7px; }
+.app-shell .auralis-download-card .job-source { margin-top: 4px; font-size: 11px; }
+.app-shell .auralis-download-meter { margin-top: 13px; min-width: 0; }
+.app-shell .auralis-download-meter-heading { display:flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 11px; font-weight: 600; color: var(--text); }
+.app-shell .auralis-download-percentage { font-size: 12px; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+.app-shell .auralis-download-track {
+  height: 6px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 99px;
+  background: color-mix(in srgb,var(--blue) 9%,var(--surface-3));
+  position: relative;
+}
+.app-shell .auralis-download-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb,var(--blue) 65%,#67cfff), var(--blue));
+  transition: width .24s linear;
+}
+.app-shell .auralis-download-track.is-indeterminate .auralis-download-fill {
+  position: absolute;
+  width: 35%;
+  animation: auralis-download-scan 1.35s ease-in-out infinite;
+}
+@keyframes auralis-download-scan { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+.app-shell .auralis-download-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; margin-top:8px; font-size:10px; color:var(--muted); }
+.app-shell .auralis-download-meta > span:last-child { font-variant-numeric: tabular-nums; }
+.app-shell .auralis-live-dot { display:inline-flex; align-items:center; color:var(--muted); font-size:10px; white-space:nowrap; }
+.app-shell .auralis-live-dot::before { content:""; width:6px; height:6px; margin-right:6px; border-radius:50%; background:var(--blue); }
+.app-shell .auralis-download-card .job-main > p.job-message,.app-shell .auralis-download-card .job-main > p.job-subline { white-space: normal; line-height: 1.5; font-size: 11px; }
+.app-shell .auralis-download-card .job-options { width: 30px; }
+@media(max-width:760px) {
+ .app-shell .auralis-download-card { gap: 10px; padding: 12px; }
+ .app-shell .auralis-download-card .job-art { width: 48px; height: 51px; }
+ .app-shell .auralis-download-card .job-metrics { display: none; }
+ .app-shell .auralis-download-card .job-title-line > strong { font-size: 12px; }
+}
+.app-shell.ov-mode-performance .auralis-download-fill { transition: none; }
+.app-shell.ov-mode-performance .auralis-download-track.is-indeterminate .auralis-download-fill { animation-duration: 2s; }
+@media(prefers-reduced-motion:reduce) {
+ .app-shell .auralis-download-fill { transition: none!important; animation: none!important; }
+ .app-shell .auralis-download-track.is-indeterminate .auralis-download-fill { transform:none!important; width:100%!important; opacity:.3; }
+}

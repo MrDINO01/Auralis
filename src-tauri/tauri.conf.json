@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Auralis",
-  "version": "0.5.0",
+  "version": "2.0.0-beta.11",
   "identifier": "studio.auralis.media",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -12,25 +12,37 @@
   "app": {
     "windows": [
       {
-        "title": "Auralis — Media Studio",
-        "width": 1320,
-        "height": 860,
+        "title": "Auralis \u2014 Media Studio",
+        "width": 1360,
+        "height": 900,
         "minWidth": 940,
-        "minHeight": 700,
+        "minHeight": 680,
         "resizable": true,
-        "center": true
+        "center": true,
+        "decorations": false
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost https: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src ipc: http://ipc.localhost https:"
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost https: data: blob:; media-src 'self' asset: http://asset.localhost https: data: blob:; frame-src 'self' blob: data:; child-src 'self' blob: data:; style-src 'self' 'unsafe-inline' blob: data:; script-src 'self' blob:; worker-src 'self' blob:; font-src 'self' data: blob:; connect-src blob: ipc: http://ipc.localhost asset: http://asset.localhost https:",
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$HOME/**",
+          "$DOWNLOAD/**",
+          "$DOCUMENT/**",
+          "$PICTURE/**",
+          "$VIDEO/**",
+          "$AUDIO/**"
+        ]
+      }
     }
   },
   "bundle": {
     "active": true,
     "targets": "all",
     "category": "Video",
-    "shortDescription": "A local-first media workspace",
-    "longDescription": "A polished local desktop interface for saving media you are permitted to download.",
+    "shortDescription": "Your personal media hub",
+    "longDescription": "A personal media hub for downloading permitted media, browsing local files and converting media formats.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -41,16 +53,5 @@
       "resources/*"
     ],
     "createUpdaterArtifacts": false
-  },
-  "plugins": {
-    "updater": {
-      "pubkey": "PASTE_PUBLIC_KEY_FROM_UPDATER_KEYGEN_HERE",
-      "endpoints": [
-        "https://github.com/MrDINO01/Auralis/releases/latest/download/latest.json"
-      ],
-      "windows": {
-        "installMode": "passive"
-      }
-    }
   }
 }
