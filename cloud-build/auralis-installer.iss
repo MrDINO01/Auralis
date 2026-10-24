@@ -1,5 +1,5 @@
 #define MyAppName "Auralis Windows"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 
 [Setup]
 AppName={#MyAppName}
@@ -7,7 +7,7 @@ AppVersion={#MyAppVersion}
 AppPublisher=Shevon Charles
 AppPublisherURL=https://github.com/MrDINO01/Auralis
 OutputDir=..\output
-OutputBaseFilename=Auralis_Windows_v1.0_Setup
+OutputBaseFilename=Auralis_Windows_v1.0.1_Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -47,8 +47,10 @@ begin
       Command, '', SW_SHOW, ewWaitUntilTerminated, ExitCode);
     if (not OK) or (ExitCode <> 0) then
     begin
-      MsgBox('Auralis package installation failed. Check the PowerShell error output. ' +
-        'The package was not confirmed installed.', mbError, MB_OK);
+      MsgBox('Auralis could not be installed. A detailed error report was saved to:' + #13#10 + #13#10 +
+        ExpandConstant('{commonappdata}\Auralis\install-error.txt') + #13#10 + #13#10 +
+        'Open that file in Notepad and copy the error message to troubleshoot. ' +
+        'The application was not confirmed installed.', mbError, MB_OK);
     end;
   end;
 end;
