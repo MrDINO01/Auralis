@@ -1,0 +1,116 @@
+name: Build Auralis C# Windows Player
+
+on:
+  push:
+    branches: [auralis-windows-rebrand]
+    paths:
+      - 'cloud-build/**'
+      - '.github/workflows/build-auralis-cloud.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-auralis-uwp:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout the existing Auralis repository
+        uses: actions/checkout@v4
+
+      - name: Fetch the matching open-source media player revision
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git clone https://github.com/huynhsontung/Screenbox.git windows-uwp
+          git -C windows-uwp checkout b0f4f2b2789bedf299b256a4457039c06117f286
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to fetch pinned source' }
+
+      - name: Set up Python for icon processing
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install image tools
+        run: python -m pip install pillow
+
+      - name: Apply Auralis branding, icon and creator credits
+        run: python cloud-build/rebrand_auralis.py
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Find MSBuild
+        uses: microsoft/setup-msbuild@v2
+        with:
+          msbuild-architecture: x64
+
+      - name: Install Windows App Developer CLI
+        uses: microsoft/setup-WinAppCli@v0.2
+        with:
+          version: latest
+
+      - name: Make temporary development certificate
+        shell: pwsh
+        working-directory: windows-uwp
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $password = [guid]::NewGuid().ToString('N')
+          "CERT_PASSWORD=$password" >> $env:GITHUB_ENV
+          winapp cert generate `
+            --manifest 'Screenbox/Package.appxmanifest' `
+            --password "$password" `
+            --output 'Screenbox/Auralis_TemporaryKey.pfx' `
+            --install
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to generate development certificate' }
+
+      - name: Read signing certificate
+        id: cert
+        shell: pwsh
+        working-directory: windows-uwp
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $secure = ConvertTo-SecureString $env:CERT_PASSWORD -AsPlainText -Force
+          $cert = Get-PfxCertificate -FilePath 'Screenbox/Auralis_TemporaryKey.pfx' -Password $secure
+          if (-not $cert.Thumbprint) { throw 'Signing certificate thumbprint unavailable' }
+          "thumbprint=$($cert.Thumbprint)" >> $env:GITHUB_OUTPUT
+
+      - name: Build signed Auralis Windows package
+        shell: pwsh
+        working-directory: windows-uwp
+        run: |
+          $ErrorActionPreference = 'Stop'
+          msbuild 'Screenbox/Screenbox.csproj' `
+            -restore `
+            -p:Configuration=Release `
+            -p:Platform=x64 `
+            -p:UapAppxPackageBuildMode=SideloadOnly `
+            -p:AppxPackageSigningEnabled=True `
+            '-p:PackageCertificateThumbprint=${{ steps.cert.outputs.thumbprint }}'
+          if ($LASTEXITCODE -ne 0) { throw 'MSBuild compilation failed' }
+
+      - name: Export certificate for local install
+        shell: pwsh
+        working-directory: windows-uwp
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $password = ConvertTo-SecureString $env:CERT_PASSWORD -AsPlainText -Force
+          $cert = Get-PfxCertificate -FilePath 'Screenbox/Auralis_TemporaryKey.pfx' -Password $password
+          $directories = @(Get-ChildItem 'Screenbox/AppPackages' -Directory -Filter '*_Test' -ErrorAction SilentlyContinue)
+          foreach ($dir in $directories) {
+            $destination = Join-Path $dir.FullName 'Auralis_Development.cer'
+            [IO.File]::WriteAllBytes($destination, $cert.Export([Security.Cryptography.X509Certificates.X509ContentType]::Cert))
+          }
+
+      - name: Upload Auralis Windows installable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Auralis-Windows-UWP-Installer
+          path: |
+            windows-uwp/Screenbox/AppPackages/**
+            windows-uwp/Screenbox/bin/x64/Release/**/*.msix
+            windows-uwp/Screenbox/bin/x64/Release/**/*.appx
+          if-no-files-found: error
+          retention-days: 14
