@@ -86,6 +86,8 @@ jobs:
             -restore `
             -p:Configuration=Release `
             -p:Platform=x64 `
+            -p:ContinuousIntegrationBuild=true `
+            -p:AppxBundlePlatforms=x64 `
             -p:UapAppxPackageBuildMode=SideloadOnly `
             -p:AppxPackageSigningEnabled=True `
             '-p:PackageCertificateThumbprint=${{ steps.cert.outputs.thumbprint }}'
