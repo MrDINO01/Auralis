@@ -6,7 +6,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher=Shevon Charles
 AppPublisherURL=https://github.com/MrDINO01/Auralis
-OutputDir=output
+OutputDir=..\output
 OutputBaseFilename=Auralis_Windows_v1.0_Setup
 Compression=lzma2
 SolidCompression=yes
@@ -18,8 +18,8 @@ DisableProgramGroupPage=yes
 AllowNoIcons=yes
 
 [Files]
-Source: "payload\*"; DestDir: "{tmp}\auralis"; Flags: ignoreversion recursesubdirs createallsubdirs deleteafterinstall
-Source: "cloud-build\install-auralis.ps1"; DestDir: "{tmp}\auralis"; Flags: ignoreversion deleteafterinstall
+Source: "..\payload\*"; DestDir: "{tmp}\auralis"; Flags: ignoreversion recursesubdirs createallsubdirs deleteafterinstall
+Source: "install-auralis.ps1"; DestDir: "{tmp}\auralis"; Flags: ignoreversion deleteafterinstall
 
 [Code]
 function InitializeSetup(): Boolean;
