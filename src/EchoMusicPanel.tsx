@@ -50,8 +50,8 @@ export default function EchoMusicPanel({files,activeTrackPath,getPlaybackTime,on
       setMessage(resolved.length?`Matched ${resolved.length} local songs. Nothing was copied or downloaded.`:'No matches in your indexed local library.');
     }catch(e){setMessage(e instanceof Error?e.message:String(e));}
   };
-  return <section className="echo-panel" aria-label="Echo-inspired music tools">
-    <header className="echo-panel-header"><div className="echo-panel-title"><Disc3 size={21}/><div><strong>Echo-inspired Music</strong><small>Local-first lyrics and playlist interoperability</small></div></div><button type="button" className="echo-manage" onClick={onOpenExtensions}><Puzzle size={15}/> Manage modules <ChevronRight size={14}/></button></header>
+  return <section className="echo-panel" aria-label="Auralis music tools">
+    <header className="echo-panel-header"><div className="echo-panel-title"><Disc3 size={21}/><div><strong>Auralis Music Tools</strong><small>Local-first lyrics and playlist interoperability</small></div></div><button type="button" className="echo-manage" onClick={onOpenExtensions}><Puzzle size={15}/> Manage modules <ChevronRight size={14}/></button></header>
     <div className="echo-columns">
       <div className="echo-pane"><div className="echo-pane-heading"><Music2 size={16}/><strong>Linked lyrics</strong></div>
         <div className="echo-search"><Search size={14}/><input aria-label="Filter songs for lyrics" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a track…"/></div>
@@ -65,7 +65,7 @@ export default function EchoMusicPanel({files,activeTrackPath,getPlaybackTime,on
         <input type="file" ref={playlistRef} hidden accept=".m3u,.m3u8,text/plain" onChange={e=>{void onPlaylistImport(e.target.files?.[0]);e.target.value='';}}/>
         <div className="echo-actions"><button onClick={()=>playlistRef.current?.click()}><Upload size={15}/> Import M3U</button><button disabled={!playlist.length&&!files.length} onClick={()=>downloadFile('auralis-music.m3u',['#EXTM3U',...(playlist.length?playlist:files).map(f=>f.path)].join('\n'))}><Download size={15}/> Export M3U</button></div>
         <div className="echo-playlist-items">{playlist.length?playlist.slice(0,35).map(f=><button key={f.path} onClick={()=>onPlay(f)} title={'Play '+f.name}><Play size={14}/><span>{f.name}</span></button>):<p className="echo-muted">Your imported playlist will appear here.</p>}</div>
-        <p className="echo-muted echo-disclaimer">Echo Nightly's Kotlin runtime and third-party Echo plugins are <strong>not embedded</strong> in this Windows app. These are Auralis-native features inspired by its modular approach.</p>
+        <p className="echo-muted echo-disclaimer">These tools manage local lyrics and playlists. External plugin execution is not included in this Windows build.</p>
       </div>
     </div>
     {message&&<p className="echo-status" role="status">{message}</p>}
