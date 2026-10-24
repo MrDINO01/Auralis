@@ -87,9 +87,8 @@ for f in (root/"Screenbox/Strings").rglob("*"):
 
 # Recreate the Windows tile and file-association logo sizes from the original
 # artwork already maintained in the user's Auralis repository.
-icon_url="https://raw.githubusercontent.com/MrDINO01/Auralis/main/assets/auralis-icon.png"
-with urlopen(icon_url,timeout=30) as response:
-    brand=Image.open(BytesIO(response.read())).convert("RGBA")
+icon_path = Path(__file__).resolve().parent.parent / "assets/auralis-icon.png"
+brand=Image.open(icon_path).convert("RGBA")
 assets=root/"Screenbox/Assets"
 targets=[p for p in assets.glob("*.png") if any(tag in p.name for tag in (
     "Logo","Tile","SplashScreen","LockScreen","LivelyWallpaper"))]
