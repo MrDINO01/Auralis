@@ -1,0 +1,291 @@
+/* AURALIS 2.0 / POLISHED LAYOUT
+   Layout correctness takes priority over decorative effects. This is intentionally
+   loaded after legacy styles so old experiments cannot override modal geometry. */
+
+/* Portalled dialogs escape transformed scrolling parents and the sidebar stacking context. */
+.app-shell.auralis-modal-host {
+  position:fixed!important; inset:0!important; z-index:10000!important;
+  display:block!important; width:100vw!important; height:100dvh!important;
+  min-height:0!important; overflow:visible!important; isolation:isolate;
+  background:transparent!important; box-shadow:none!important;
+  pointer-events:none;
+}
+.auralis-modal-host > :is(.video-player-backdrop,.photo-viewer-backdrop) { pointer-events:auto; }
+.auralis-modal-host .video-player-backdrop,
+.auralis-modal-host .photo-viewer-backdrop {
+  position:fixed!important; inset:0!important; z-index:1!important;
+  display:grid; place-items:center; margin:0!important;
+  padding:clamp(12px,2.4vw,28px)!important;
+  background:rgba(8,12,20,.79)!important;
+  backdrop-filter:blur(10px) saturate(108%)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(108%)!important;
+}
+.auralis-modal-host.ov-mode-performance > :is(.photo-viewer-backdrop,.video-player-backdrop) {
+  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+}
+.auralis-modal-host .video-player-backdrop.native-fullscreen,
+.auralis-modal-host .photo-viewer-backdrop.native-photo-fullscreen-backdrop { padding:0!important; backdrop-filter:none!important; background:#090c12!important; }
+.auralis-modal-host .video-player-backdrop.is-mini-player {display:block!important;pointer-events:none;background:transparent!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+
+/* Practical size, desktop-friendly layering, uncluttered Windows Media Player feel. */
+.auralis-modal-host .video-player-dialog:not(.mini-video-player):not(:fullscreen):not(.browser-video-fullscreen):not(.native-video-fullscreen) {
+  position:relative; width:min(1410px,96vw)!important; height:min(850px,94dvh)!important;
+  max-width:96vw!important; max-height:94dvh!important; min-width:0;
+  display:flex; flex-direction:column; overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--border-strong) 60%,transparent)!important;
+  border-radius:16px!important; color:var(--text)!important;
+  background:var(--surface)!important;
+  box-shadow:0 32px 94px rgba(0,0,0,.43)!important;
+  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+}
+.auralis-modal-host .video-player-header {
+  flex:0 0 49px; min-height:49px!important; height:49px;
+  padding:6px 14px!important; display:flex; align-items:center;
+  background:var(--surface)!important; color:var(--text)!important;
+  border-bottom:1px solid var(--border)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.auralis-modal-host .video-player-heading {min-width:0;}
+.auralis-modal-host .video-player-heading strong {font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:min(50vw,550px);}
+.auralis-modal-host .video-player-heading small {font-size:9px;}
+.auralis-modal-host .video-player-header-actions {flex:0 0 auto; gap:2px;}
+.auralis-modal-host .video-player-header-actions .player-icon-button {min-width:30px;min-height:30px;width:30px;height:30px;border-radius:7px;border:0!important;background:transparent!important;}
+.auralis-modal-host .video-player-header-actions .player-icon-button:hover {background:var(--blue-soft)!important;}
+.auralis-modal-host .video-player-stage {
+  flex:1 1 auto!important; min-height:0!important; position:relative;
+  background:#050608!important; overflow:hidden; display:grid;place-items:center;
+}
+.auralis-modal-host .video-player-stage video {
+  display:block;width:100%!important;height:100%!important;max-width:100%!important;
+  max-height:100%!important;object-fit:contain;background:#050608;
+}
+.auralis-modal-host .video-player-controls {
+  flex:0 0 82px; min-height:82px; padding:8px 16px 10px!important;
+  border-top:1px solid var(--border)!important;
+  color:var(--text)!important;background:var(--surface)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important;
+}
+.auralis-modal-host .video-timeline {
+  display:grid;grid-template-columns:43px minmax(0,1fr) 43px;
+  align-items:center;gap:12px;margin:0 0 5px!important;min-height:18px;
+  font-size:9px;color:var(--muted)!important;
+}
+.auralis-modal-host .video-timeline span {font-size:9px;color:var(--muted)!important;}
+.auralis-modal-host .video-timeline input[type="range"] {
+  height:3px!important;min-height:3px;border:0!important;border-radius:999px;
+  box-shadow:none!important;outline-offset:5px;
+  background:linear-gradient(to right,var(--blue) 0 var(--range-progress,0%),color-mix(in srgb,var(--muted-2) 30%,transparent) var(--range-progress,0%) 100%)!important;
+}
+.auralis-modal-host .video-timeline input[type="range"]::-webkit-slider-runnable-track {height:3px!important;}
+.auralis-modal-host .video-timeline input[type="range"]::-webkit-slider-thumb {
+  width:11px!important;height:11px!important;margin-top:-4px!important;border:2px solid var(--surface)!important;
+}
+.auralis-modal-host .video-controls-row {
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+  align-items:center!important;gap:8px!important; margin:0!important;min-height:39px;
+}
+.auralis-modal-host .video-controls-row > .video-controls-group:first-child {
+  grid-column:2;grid-row:1;justify-self:center;display:flex;gap:5px;
+}
+.auralis-modal-host .video-controls-row > .video-secondary-controls {
+  grid-column:3;grid-row:1;justify-self:end;display:flex;gap:5px;
+}
+.auralis-modal-host .video-controls-row .player-icon-button {
+  width:31px!important;height:31px!important;min-width:31px!important;min-height:31px!important;
+  border-radius:8px;color:var(--muted)!important;background:transparent!important;
+  border:1px solid transparent!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.auralis-modal-host .video-controls-row .player-icon-button:hover:not(:disabled) {background:var(--blue-soft)!important;color:var(--blue-deep)!important;transform:none;}
+.auralis-modal-host .video-main-play {
+  width:38px!important;height:38px!important;min-width:38px!important;
+  border-radius:50%;color:var(--surface)!important;background:var(--blue)!important;
+  border:1px solid var(--blue)!important;box-shadow:none!important;
+}
+.auralis-modal-host .video-main-play:hover {transform:scale(1.035);}
+.auralis-modal-host .video-volume {width:73px!important;max-width:73px!important;height:3px!important;}
+.auralis-modal-host .video-player-dialog:not(.mini-video-player) .video-window-control-divider {display:none;}
+/* Mini-player must remain draggable/usable and must never obscure the navigation. */
+.auralis-modal-host .video-player-dialog.mini-video-player {pointer-events:auto;}
+.auralis-modal-host .video-player-dialog.mini-video-player .video-player-controls {flex:0 0 auto; min-height:0;padding:5px 9px 7px!important;}
+.auralis-modal-host .video-player-dialog.mini-video-player .video-player-header {height:43px; min-height:43px!important;}
+.auralis-modal-host .video-player-dialog.mini-video-player .video-controls-row {grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;min-height:30px;}
+.auralis-modal-host .video-player-dialog.mini-video-player .video-controls-row .player-icon-button {width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;}
+.auralis-modal-host .video-player-dialog.mini-video-player .video-main-play {width:32px!important;height:32px!important;min-width:32px!important;}
+/* Fullscreen is an edge-to-edge player, not a smaller centered dialog. */
+.auralis-modal-host .video-player-dialog:fullscreen,
+.auralis-modal-host .video-player-dialog.browser-video-fullscreen,
+.auralis-modal-host .video-player-dialog.native-video-fullscreen {width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;border:0!important;border-radius:0!important;}
+.auralis-modal-host .video-player-dialog:fullscreen .video-player-controls,
+.auralis-modal-host .video-player-dialog.browser-video-fullscreen .video-player-controls,
+.auralis-modal-host .video-player-dialog.native-video-fullscreen .video-player-controls {
+  min-height:0;flex:none;padding:36px clamp(16px,3vw,36px) max(12px,env(safe-area-inset-bottom))!important;
+  background:linear-gradient(0deg,rgba(7,9,14,.9),rgba(7,9,14,.62) 48%,transparent)!important;
+  color:#f5f6fc!important;
+}
+.auralis-modal-host .video-player-dialog:fullscreen .video-player-header,
+.auralis-modal-host .video-player-dialog.browser-video-fullscreen .video-player-header,
+.auralis-modal-host .video-player-dialog.native-video-fullscreen .video-player-header {
+  background:linear-gradient(180deg,rgba(7,9,14,.82),transparent)!important;color:#fff!important;border:0!important;
+}
+
+/* Photos: palette-aware viewer, clean stage and correctly anchored arrow controls. */
+.auralis-modal-host .photo-viewer-dialog {
+  position:relative;display:flex;flex-direction:column;
+  width:min(1450px,97vw)!important;height:min(950px,95dvh)!important;
+  max-width:97vw!important;max-height:95dvh!important;min-width:0;min-height:0;
+  overflow:hidden;border:1px solid var(--border)!important;border-radius:14px!important;
+  background:var(--surface)!important;color:var(--text)!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.35)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.auralis-modal-host .photo-viewer-header {
+  flex:0 0 49px;min-height:49px!important;height:49px!important;padding:7px 15px!important;
+  color:var(--text)!important;background:var(--surface)!important;
+  border-bottom:1px solid var(--border)!important;
+}
+.auralis-modal-host .photo-viewer-title strong {color:var(--text)!important;font-size:12px!important;}
+.auralis-modal-host .photo-viewer-title small {color:var(--muted)!important;font-size:10px!important;}
+.auralis-modal-host .photo-viewer-header-actions {gap:5px;flex-shrink:0;}
+.auralis-modal-host .photo-viewer-icon-button,.auralis-modal-host .photo-viewer-control-button {
+  flex:0 0 auto;min-width:31px;min-height:31px;border-radius:8px;
+  color:var(--muted)!important;background:transparent!important;border:1px solid transparent!important;
+  box-shadow:none;backdrop-filter:none!important;
+}
+.auralis-modal-host .photo-viewer-icon-button:hover,.auralis-modal-host .photo-viewer-control-button:hover:not(:disabled) {
+  background:var(--blue-soft)!important;color:var(--blue-deep)!important;
+}
+.auralis-modal-host .photo-viewer-stage {
+  flex:1 1 auto;min-height:0;position:relative!important;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:var(--canvas)!important;
+}
+.auralis-modal-host .photo-viewer-image-viewport {position:absolute!important;inset:0!important;display:grid;place-items:center;overflow:hidden;contain:layout paint!important;}
+.auralis-modal-host .photo-viewer-image-viewport img {display:block;max-width:calc(100% - 76px);max-height:calc(100% - 20px);object-fit:contain;}
+.auralis-modal-host .photo-viewer-nav,
+.auralis-modal-host .photo-viewer-nav.previous,
+.auralis-modal-host .photo-viewer-nav.next {
+  position:absolute!important;top:50%!important;bottom:auto!important;
+  z-index:15!important;display:grid!important;place-items:center;
+  width:40px!important;height:48px!important;padding:0!important;
+  border:1px solid var(--border)!important;border-radius:12px!important;
+  color:var(--text)!important;background:color-mix(in srgb,var(--surface) 88%,transparent)!important;
+  box-shadow:0 6px 24px rgba(0,0,0,.10)!important;
+  transform:translateY(-50%)!important;
+}
+.auralis-modal-host .photo-viewer-nav.previous {left:12px!important;right:auto!important;}
+.auralis-modal-host .photo-viewer-nav.next {right:12px!important;left:auto!important;}
+.auralis-modal-host .photo-viewer-nav:hover {transform:translateY(-50%)!important;background:var(--blue-soft)!important;color:var(--blue-deep)!important;}
+.auralis-modal-host .photo-viewer-controls {
+  flex:0 0 50px;min-height:50px!important;height:50px; padding:7px 16px!important;
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+  background:var(--surface)!important;border-top:1px solid var(--border)!important;
+}
+.auralis-modal-host .photo-viewer-controls-left,.auralis-modal-host .photo-viewer-controls-right {display:flex;align-items:center;gap:5px;min-width:0;}
+.auralis-modal-host .photo-viewer-controls-right > span {color:var(--muted)!important;font-size:10px;}
+.auralis-modal-host .photo-viewer-zoom-label {color:var(--muted)!important;font-size:10px;}
+.auralis-modal-host .photo-viewer-key-hint {display:none!important;}
+.auralis-modal-host .photo-viewer-dialog:fullscreen,
+.auralis-modal-host .photo-viewer-dialog.photo-viewer-browser-fullscreen,
+.auralis-modal-host .photo-viewer-dialog.photo-viewer-fullscreen-fallback {
+  width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;
+  border:0!important;border-radius:0!important;
+}
+
+/* Sidebar: stable logo centering regardless of expanded/collapsed layout. */
+.app-shell .brand-lockup {min-height:48px;display:flex;align-items:center;gap:10px;min-width:0;}
+.app-shell .brand-mark {width:36px;min-width:36px;max-width:36px;height:36px;min-height:36px;flex:0 0 36px;display:grid;place-items:center;overflow:hidden;}
+.app-shell .brand-mark > svg {width:25px!important;height:25px!important;max-width:25px;max-height:25px;}
+.app-shell .brand-copy {min-width:0;white-space:nowrap;}
+.app-shell.ov-nav-compact .sidebar {width:70px!important;min-width:70px!important;flex:0 0 70px!important;padding-left:9px!important;padding-right:9px!important;}
+.app-shell.ov-nav-compact .brand-lockup {height:53px;min-height:53px;padding:0 0 10px!important;margin:0!important;justify-content:center;gap:0;}
+.app-shell.ov-nav-compact .brand-mark {margin:0!important;flex:0 0 36px;transform:none!important;}
+.app-shell.ov-nav-compact .brand-copy,.app-shell.ov-nav-compact .sidebar-more {display:none!important;}
+.app-shell.ov-nav-compact .auralis-organized-nav .nav-caption {display:none!important;}
+.app-shell.ov-nav-compact .auralis-library-menu>summary {padding:7px 0 3px!important;min-height:8px;font-size:0;}
+.app-shell.ov-nav-compact .auralis-library-links .auralis-nav-link {margin:0;padding:0!important;justify-content:center!important;}
+.app-shell.ov-nav-compact .auralis-nav-link,.app-shell.ov-nav-compact .sidebar-bottom .nav-item {padding:0!important;justify-content:center;}
+.app-shell.ov-nav-compact .auralis-library-links {gap:4px;}
+.app-shell.ov-nav-compact .auralis-library-links svg {width:18px;height:18px;}
+
+/* The entire field and its action are one stable, clipped control. */
+.app-shell .path-input-wrap {display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:7px;min-width:0;max-width:100%;padding:4px 5px 4px 10px!important;min-height:43px;overflow:hidden;border-radius:11px;}
+.app-shell .path-input-wrap > svg {flex:0 0 16px;}
+.app-shell .path-input-wrap input {flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:100%;height:30px!important;padding:0!important;box-shadow:none!important;border:0!important;}
+.app-shell .path-input-wrap > button {position:relative;flex:0 0 auto!important;min-width:85px!important;width:auto!important;max-width:130px!important;margin:0!important;padding:0 11px!important;height:32px!important;min-height:32px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border-radius:9px;}
+.app-shell .path-input-wrap > button svg {width:15px;min-width:15px;height:15px;}
+/* Prevent generic light backgrounds/borders from being applied to isolated video layers. */
+.app-shell .auralis-organized-nav {overflow-x:hidden;}
+.app-shell .scroll-navigator {display:none!important;}
+
+/* Sensible limits on small windows. */
+@media(max-width:780px){
+ .auralis-modal-host .video-player-dialog:not(.mini-video-player){width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;border-radius:0!important;}
+ .auralis-modal-host .video-controls-row {grid-template-columns:1fr!important;row-gap:3px;}
+ .auralis-modal-host .video-controls-row>.video-controls-group:first-child {grid-column:1;grid-row:1;justify-self:center;}
+ .auralis-modal-host .video-controls-row>.video-secondary-controls {grid-column:1;grid-row:2;justify-self:center;}
+ .auralis-modal-host .video-player-controls {flex-basis:auto;min-height:104px;}
+ .auralis-modal-host .photo-viewer-dialog {width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;border-radius:0!important;}
+ .auralis-modal-host .photo-viewer-controls {height:auto;min-height:52px!important;flex-basis:auto;flex-wrap:wrap;gap:5px;}
+ .auralis-modal-host .photo-viewer-controls-left {flex-wrap:wrap;}
+ .auralis-modal-host .photo-viewer-controls-right {display:none;}
+}
+@media(prefers-reduced-motion:reduce){
+ .auralis-modal-host :is(.photo-viewer-dialog,.video-player-dialog,.photo-viewer-nav,.video-main-play){transition:none!important;animation:none!important;}
+}
+
+/* Consistent library language, inspired by Windows' calm gallery layouts. */
+.app-shell:not(.auralis-modal-host) .page-view {width:100%;max-width:1720px;margin-inline:auto;padding:24px clamp(18px,2.4vw,38px) 32px;}
+.app-shell:not(.auralis-modal-host) .sidebar {background:color-mix(in srgb,var(--sidebar) 94%,var(--canvas))!important;box-shadow:none!important;}
+.app-shell:not(.auralis-modal-host) .topbar {background:color-mix(in srgb,var(--canvas) 88%,var(--surface))!important;}
+.app-shell:not(.auralis-modal-host) .auralis-nav-link {border-radius:9px;box-shadow:none;}
+.app-shell:not(.auralis-modal-host) .auralis-nav-link.active {box-shadow:inset 3px 0 0 var(--blue);border:1px solid color-mix(in srgb,var(--border) 65%,transparent);}
+.app-shell:not(.auralis-modal-host) .page-heading h1 {font-weight:720;letter-spacing:-.035em;}
+.app-shell:not(.auralis-modal-host) .gallery-toolbar {align-items:center;}
+.app-shell:not(.auralis-modal-host) .gallery-filter-tabs {gap:4px;}
+.app-shell:not(.auralis-modal-host) .virtualized-media-grid .media-card {box-shadow:none!important;border:1px solid color-mix(in srgb,var(--border) 80%,transparent);border-radius:11px;}
+.app-shell:not(.auralis-modal-host) .virtualized-media-grid .media-card:hover {box-shadow:0 6px 20px rgba(0,0,0,.10)!important;transform:translateY(-1px);}
+.app-shell:not(.auralis-modal-host) .virtualized-media-grid .media-card-art {border-radius:10px 10px 0 0;}
+.app-shell:not(.auralis-modal-host) .video-library-heading {padding-block:8px;}
+.app-shell:not(.auralis-modal-host) .library-folder-setting-card,
+.app-shell:not(.auralis-modal-host) .location-finder,
+.app-shell:not(.auralis-modal-host) .settings-section {min-width:0;}
+.app-shell:not(.auralis-modal-host) .library-folder-setting-copy {min-width:0;overflow:hidden;}
+.app-shell:not(.auralis-modal-host) .library-folder-setting-copy span,
+.app-shell:not(.auralis-modal-host) .library-folder-setting-copy small {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.app-shell:not(.auralis-modal-host) .library-folder-setting-actions {display:flex;align-items:center;flex-wrap:nowrap;gap:5px;flex-shrink:0;}
+.app-shell:not(.auralis-modal-host) :is(.gallery-toolbar-actions,.video-library-tools,.converter-actions,.location-finder-toolbar) {min-width:0;flex-wrap:wrap;}
+.app-shell:not(.auralis-modal-host) :is(.button,.nav-item,.icon-button):focus-visible {outline:2px solid var(--blue);outline-offset:2px;}
+/* Prevent long names or paths from pushing buttons out of their cards. */
+.app-shell:not(.auralis-modal-host) :is(.source-preview,.library-folder-setting-card,.path-input-wrap,.gallery-folder-line) {min-width:0;max-width:100%;}
+
+@media (prefers-reduced-transparency:reduce){
+ .auralis-modal-host .video-player-backdrop,.auralis-modal-host .photo-viewer-backdrop {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
+
+/* Beta 9: consistent floating blue sidebar selection, including Settings. */
+.app-shell:not(.auralis-modal-host) .auralis-nav-link.active {
+  box-shadow:none!important;
+  border-color:color-mix(in srgb,var(--blue) 26%,var(--border));
+}
+.app-shell:not(.auralis-modal-host) .auralis-nav-link .nav-active-line {
+  position:absolute;top:calc(50% - 11px);left:4px;bottom:auto;
+  width:4px;height:22px;border-radius:999px;background:#389dff;
+  box-shadow:0 0 0 2px rgba(51,149,255,.13),0 0 14px rgba(50,145,255,.4);
+}
+
+
+/* Auralis master icon — branding-only update. Keep the uploaded symbol
+   at its native proportions in the sidebar and About screen. */
+.app-shell .brand-mark .auralis-brand-waveform,
+.app-shell .about-logo .auralis-waveform-mark {
+  display:block;width:100%;height:100%;object-fit:contain;filter:none;
+}
+.app-shell .brand-mark,
+.app-shell .about-logo {
+  background:transparent!important;box-shadow:none!important;
+  border-color:transparent!important;
+}
+.app-shell .brand-mark::before,
+.app-shell .brand-mark::after {display:none!important;}

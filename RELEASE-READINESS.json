@@ -1,0 +1,1722 @@
+{
+  "version": "2.0.0-beta.11",
+  "counts": {
+    "sourceSupported": 29,
+    "partial": 65,
+    "planned": 191
+  },
+  "verifiedWindowsInstaller": false,
+  "verifiedRuntimeFeatures": 0,
+  "features": [
+    {
+      "id": 1,
+      "name": "Personalized welcome dashboard",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 2,
+      "name": "Continue Watching videos",
+      "status": "partial",
+      "detail": "Partial: local saved video resume cards in Nova Home (runtime verification pending)"
+    },
+    {
+      "id": 3,
+      "name": "Continue Listening to music",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 4,
+      "name": "Continue Reading books and PDFs",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 5,
+      "name": "Recently imported media",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 6,
+      "name": "Recently opened files",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 7,
+      "name": "Favorite photos videos albums and books",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 8,
+      "name": "Media statistics and library counters",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 9,
+      "name": "Storage usage visualizations",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 10,
+      "name": "Quick launch cards for studios",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 11,
+      "name": "Universal media drag-and-drop import",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 12,
+      "name": "Customizable dashboard widgets",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 13,
+      "name": "Pinned albums folders and playlists",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 14,
+      "name": "Dynamic artwork backgrounds",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 15,
+      "name": "Private photo memories",
+      "status": "partial",
+      "detail": "Partial: optional same-date photo memories by file modification time, not true EXIF capture date"
+    },
+    {
+      "id": 16,
+      "name": "Recent conversion and download history",
+      "status": "partial",
+      "detail": "Partial: Media Studio saves up to 25 recent local export records; download history integration remains pending"
+    },
+    {
+      "id": 17,
+      "name": "Background task progress",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 18,
+      "name": "Quick access to unfinished exports",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 19,
+      "name": "Unified Liquid Glass design language",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 20,
+      "name": "Responsive translucent sidebars",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 21,
+      "name": "Floating glass player controls",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 22,
+      "name": "Animated navigation indicators",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 23,
+      "name": "Consistent rounded cards and spacing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 24,
+      "name": "Adaptive color palettes from artwork",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 25,
+      "name": "Optional ambient background lighting",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 26,
+      "name": "Improved typography and icon sizing",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 27,
+      "name": "Library-to-player transitions",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 28,
+      "name": "Thumbnail-to-fullscreen expansion",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 29,
+      "name": "Smooth context menus and dialogs",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 30,
+      "name": "Animated search and filter interactions",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 31,
+      "name": "Responsive button effects",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 32,
+      "name": "Refined progress indicators and loading states",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 33,
+      "name": "Drag-and-drop hover feedback",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 34,
+      "name": "Animated window and sidebar resizing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 35,
+      "name": "Dark light and system themes",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 36,
+      "name": "Custom accent colors",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 37,
+      "name": "Compact standard and spacious layouts",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 38,
+      "name": "Keyboard and mouse navigation",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 39,
+      "name": "Reduced-motion accessibility",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 40,
+      "name": "Adjustable animation speed",
+      "status": "source-supported",
+      "detail": "Implemented in source: configurable motion tempo, with reduced-motion and performance overrides"
+    },
+    {
+      "id": 41,
+      "name": "Years months days events and folder timelines",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 42,
+      "name": "Virtualized photo grids",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 43,
+      "name": "Adjustable thumbnail sizes",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 44,
+      "name": "Smooth zoomable galleries",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 45,
+      "name": "Fullscreen immersive viewer",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 46,
+      "name": "Photo slideshow player",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 47,
+      "name": "Slideshow durations and transitions",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 48,
+      "name": "Favorites ratings flags and color labels",
+      "status": "partial",
+      "detail": "Partial: ratings, favorites, tags, flags (pick/reject) and five color labels in Library Workbench; camera metadata and related advanced photo tools remain pending"
+    },
+    {
+      "id": 49,
+      "name": "Photo albums and smart collections",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 50,
+      "name": "Sort by capture date camera lens dimensions filename",
+      "status": "partial",
+      "detail": "Partial: Workbench sorts name/date modified/size; EXIF capture date and camera/lens sorting not implemented"
+    },
+    {
+      "id": 51,
+      "name": "Batch selection and bulk actions",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 52,
+      "name": "Photo session and SD-card import",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 53,
+      "name": "Background thumbnail generation",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 54,
+      "name": "Persistent thumbnail caching",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 55,
+      "name": "ARW DNG CR2 CR3 NEF RAF support",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 56,
+      "name": "Embedded RAW JPEG preview extraction",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 57,
+      "name": "Camera and lens EXIF metadata",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 58,
+      "name": "ISO aperture shutter speed focal length metadata",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 59,
+      "name": "Image histogram",
+      "status": "source-supported",
+      "detail": "Implemented in Photo Studio source: 32-bin RGB histogram calculated from a rendered preview (Windows QA pending)"
+    },
+    {
+      "id": 60,
+      "name": "Memory-aware high-resolution viewing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 61,
+      "name": "JPEG PNG WebP HEIC TIFF format support",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 62,
+      "name": "Non-destructive exposure adjustments",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 63,
+      "name": "Brightness contrast saturation",
+      "status": "source-supported",
+      "detail": "Implemented in Photo Studio source: live non-destructive canvas sliders (Windows QA pending)"
+    },
+    {
+      "id": 64,
+      "name": "Highlights shadows white balance",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 65,
+      "name": "Crop straighten flip rotate",
+      "status": "partial",
+      "detail": "Partial: center crop, 90-degree rotate, horizontal/vertical flip implemented; free straightening not implemented"
+    },
+    {
+      "id": 66,
+      "name": "Before-and-after editing comparison",
+      "status": "source-supported",
+      "detail": "Implemented in Photo Studio source: hold-to-view original (Windows QA pending)"
+    },
+    {
+      "id": 67,
+      "name": "Color presets",
+      "status": "source-supported",
+      "detail": "Implemented in Photo Studio source: original/warm/cool/vivid/soft/monochrome presets (Windows QA pending)"
+    },
+    {
+      "id": 68,
+      "name": "Copy and paste photo adjustments",
+      "status": "source-supported",
+      "detail": "Implemented in Photo Studio source: copy/paste adjustment recipe (Windows QA pending)"
+    },
+    {
+      "id": 69,
+      "name": "Batch export and conversion",
+      "status": "partial",
+      "detail": "Partial: per-photo JPEG/PNG/WebP export with a capped 4096px renderer; batch export not implemented"
+    },
+    {
+      "id": 70,
+      "name": "Two-photo and four-photo comparison",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 71,
+      "name": "Linked zoom in comparisons",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 72,
+      "name": "Exact duplicate detection",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 73,
+      "name": "Optional visually similar photo detection",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 74,
+      "name": "Slideshow video export",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 75,
+      "name": "Cinematic poster cards",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 76,
+      "name": "Multiple video library layouts",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 77,
+      "name": "Video thumbnail previews",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 78,
+      "name": "Collections folders and playlists",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 79,
+      "name": "Continue Watching",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 80,
+      "name": "Detailed video metadata",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 81,
+      "name": "Automatic orientation and aspect-ratio handling",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 82,
+      "name": "Background video indexing",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 83,
+      "name": "Improved seeking and progress controls",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 84,
+      "name": "Seek-bar hover thumbnail previews",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 85,
+      "name": "Frame-accurate seeking where supported",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 86,
+      "name": "Playback speed controls",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 87,
+      "name": "Customizable player keyboard shortcuts",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 88,
+      "name": "Subtitle loading and selection",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 89,
+      "name": "Subtitle font size color and delay controls",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 90,
+      "name": "Audio-track selection where supported",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 91,
+      "name": "Picture-in-picture",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 92,
+      "name": "Borderless fullscreen",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 93,
+      "name": "Video zoom pan rotate and fit",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 94,
+      "name": "Custom aspect-ratio controls",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 95,
+      "name": "Chapter navigation and bookmarks",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 96,
+      "name": "Remember playback position",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 97,
+      "name": "Automatic next-video playback",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 98,
+      "name": "Screenshot capture",
+      "status": "partial",
+      "detail": "Partial: FFmpeg-backed timestamped PNG frame export in Video Studio (Windows runtime QA pending)"
+    },
+    {
+      "id": 99,
+      "name": "Hardware-accelerated decoding where supported",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 100,
+      "name": "Playback diagnostics and dropped-frame statistics",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 101,
+      "name": "Auto-hiding playback controls",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 102,
+      "name": "Video trimming",
+      "status": "partial",
+      "detail": "Partial: FFmpeg-backed MP4 trim operation with safe non-overwriting export (Windows runtime QA pending)"
+    },
+    {
+      "id": 103,
+      "name": "Video resizing and transcoding",
+      "status": "partial",
+      "detail": "Partial: FFmpeg-backed resizing and MP4 conversion with output-width presets (Windows runtime QA pending)"
+    },
+    {
+      "id": 104,
+      "name": "Resolution and bitrate presets",
+      "status": "partial",
+      "detail": "Partial: Video Studio supports 640/854/1280/1920/2560/3840-pixel width options; advanced bitrate presets still pending"
+    },
+    {
+      "id": 105,
+      "name": "Video-to-GIF conversion",
+      "status": "partial",
+      "detail": "Partial: FFmpeg-backed short video-to-GIF export (maximum 30s; Windows runtime QA pending)"
+    },
+    {
+      "id": 106,
+      "name": "Extract audio from video",
+      "status": "partial",
+      "detail": "Partial: FFmpeg-backed audio extraction from local video to MP3 (Windows runtime QA pending)"
+    },
+    {
+      "id": 107,
+      "name": "Video contact-sheet creation",
+      "status": "partial",
+      "detail": "Partial: FFmpeg-backed 4×3 video contact sheet to PNG (Windows runtime QA pending)"
+    },
+    {
+      "id": 108,
+      "name": "Batch conversions",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 109,
+      "name": "FFmpeg export presets",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 110,
+      "name": "Artist pages",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 111,
+      "name": "Album pages",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 112,
+      "name": "Genre organization",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 113,
+      "name": "Embedded album artwork",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 114,
+      "name": "Music metadata extraction",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 115,
+      "name": "Playlists and smart playlists",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 116,
+      "name": "Favorites and recent songs",
+      "status": "partial",
+      "detail": "Partial: Workbench favorites apply to audio files; a dedicated favorites/recent songs page not implemented"
+    },
+    {
+      "id": 117,
+      "name": "Search song artist album and genre",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 118,
+      "name": "Custom playlist covers",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 119,
+      "name": "Duplicate song detection",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 120,
+      "name": "Metadata editing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 121,
+      "name": "Cinematic Now Playing",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 122,
+      "name": "Persistent mini-player",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 123,
+      "name": "Advanced playback queue",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 124,
+      "name": "Drag-to-reorder queue",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 125,
+      "name": "Gapless playback",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 126,
+      "name": "Optional crossfade",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 127,
+      "name": "Equalizer presets",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 128,
+      "name": "Volume normalization where supported",
+      "status": "partial",
+      "detail": "Partial: FFmpeg loudness normalization on exported MP3 in Audio Studio, not realtime playback normalization"
+    },
+    {
+      "id": 129,
+      "name": "Shuffle and repeat",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 130,
+      "name": "Playback speed controls",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 131,
+      "name": "Sleep timer",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 132,
+      "name": "Waveform and spectrum visualizers",
+      "status": "partial",
+      "detail": "Partial: FFmpeg-backed waveform PNG export; realtime player spectrum visualizations remain pending"
+    },
+    {
+      "id": 133,
+      "name": "Optional Vinyl Mode",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 134,
+      "name": "Synchronized lyrics from supported sources",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 135,
+      "name": "Local LRC lyrics import",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 136,
+      "name": "Listening history and statistics",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 137,
+      "name": "Keyboard and media key controls",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 138,
+      "name": "Audio conversion and export",
+      "status": "partial",
+      "detail": "Partial: Audio Studio adds MP3 trim and loudness normalized export, reuses FFmpeg media conversion (Windows runtime QA pending)"
+    },
+    {
+      "id": 139,
+      "name": "Dedicated Music Extensions page",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 140,
+      "name": "Extension installation and removal",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 141,
+      "name": "Enable and disable extensions",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 142,
+      "name": "Extension permissions display",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 143,
+      "name": "Extension version information",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 144,
+      "name": "Extension update checking",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 145,
+      "name": "Extension compatibility validation",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 146,
+      "name": "Constrained sandboxed extension execution",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 147,
+      "name": "Plugin error isolation",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 148,
+      "name": "Extension developer API",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 149,
+      "name": "Extension settings pages",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 150,
+      "name": "Local music provider",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 151,
+      "name": "Authorized music provider integrations",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 152,
+      "name": "Unified search across providers",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 153,
+      "name": "Album and artist metadata providers",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 154,
+      "name": "Lyrics providers",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 155,
+      "name": "Last.fm scrobbling",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 156,
+      "name": "Listening statistics extensions",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 157,
+      "name": "Playlist import and export",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 158,
+      "name": "Optional recommendation providers",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 159,
+      "name": "Offline-capable provider support",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 160,
+      "name": "Provider account connection and disconnection",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 161,
+      "name": "PDF and EPUB library",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 162,
+      "name": "Beautiful bookshelf views",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 163,
+      "name": "Book cover extraction and editing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 164,
+      "name": "Reading progress",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 165,
+      "name": "Continue Reading",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 166,
+      "name": "Reading collections and categories",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 167,
+      "name": "Bookmarks and favorites",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 168,
+      "name": "Full text document search",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 169,
+      "name": "Reading time statistics",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 170,
+      "name": "Reading history and sessions",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 171,
+      "name": "Virtualized PDF scrolling",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 172,
+      "name": "Single-page and continuous reading",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 173,
+      "name": "Two-page viewing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 174,
+      "name": "Page thumbnails",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 175,
+      "name": "Zoom and fit controls",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 176,
+      "name": "Search inside books",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 177,
+      "name": "Text highlighting",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 178,
+      "name": "Notes and annotations",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 179,
+      "name": "Bookmarks by page",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 180,
+      "name": "Exportable highlights",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 181,
+      "name": "Side-by-side notes",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 182,
+      "name": "Text-to-speech",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 183,
+      "name": "Optional local OCR",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 184,
+      "name": "EPUB font size and spacing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 185,
+      "name": "Dark and sepia themes",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 186,
+      "name": "Merge and split PDFs",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 187,
+      "name": "Rotate and reorder PDF pages",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 188,
+      "name": "Extract selected pages",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 189,
+      "name": "Extract images from documents",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 190,
+      "name": "Export annotations",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 191,
+      "name": "Print and Save as PDF",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 192,
+      "name": "Study flashcards from selected text",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 193,
+      "name": "References and citation formatting",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 194,
+      "name": "Import from authorized sources",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 195,
+      "name": "Persistent SQLite media database",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 196,
+      "name": "Cached file metadata",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 197,
+      "name": "Cached album artwork",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 198,
+      "name": "Cached photo and video thumbnails",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 199,
+      "name": "Background media scanning",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 200,
+      "name": "Prioritized thumbnail generation",
+      "status": "partial",
+      "detail": "Partial: visible-first lazy loading and a bounded two-job FFmpeg queue"
+    },
+    {
+      "id": 201,
+      "name": "Virtualized library layouts",
+      "status": "partial",
+      "detail": "Partial / baseline: photo, video and audio grids use view-window rendering; measure on real libraries"
+    },
+    {
+      "id": 202,
+      "name": "Cancellation of outdated tasks",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 203,
+      "name": "Filesystem change detection",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 204,
+      "name": "Indexed search",
+      "status": "partial",
+      "detail": "Partial: client-side cached title/path search with type: and ext: query filters, not an SQLite index"
+    },
+    {
+      "id": 205,
+      "name": "Lazy image decoding",
+      "status": "partial",
+      "detail": "Partial / baseline: loading=lazy on thumbnail components"
+    },
+    {
+      "id": 206,
+      "name": "Memory-aware caches",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 207,
+      "name": "Background FFprobe analysis",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 208,
+      "name": "Scheduling for low UI stutter",
+      "status": "partial",
+      "detail": "Partial: scroll measurement via RAF, audio progress throttling, thumbnail queue limit"
+    },
+    {
+      "id": 209,
+      "name": "Incremental library updates",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 210,
+      "name": "Cache repair and regeneration",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 211,
+      "name": "Performance benchmarking",
+      "status": "partial",
+      "detail": "Partial: 12,500-entry library-analysis unit benchmark; no device FPS measurements yet"
+    },
+    {
+      "id": 212,
+      "name": "Optional FPS monitor",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 213,
+      "name": "Memory usage diagnostics",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 214,
+      "name": "Crash recovery",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 215,
+      "name": "Startup optimization",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 216,
+      "name": "Unified download queue",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 217,
+      "name": "Download progress and status",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 218,
+      "name": "Pause and cancel when supported",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 219,
+      "name": "Automatic filename organization",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 220,
+      "name": "Video and audio format selection for permitted downloads",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 221,
+      "name": "Download history",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 222,
+      "name": "Metadata and artwork saving",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 223,
+      "name": "Batch downloads from supported sources",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 224,
+      "name": "Download destination presets",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 225,
+      "name": "Duplicate download detection",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 226,
+      "name": "Error recovery and retry",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 227,
+      "name": "Post-download library import",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 228,
+      "name": "FFmpeg conversion after download",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 229,
+      "name": "Provider compatibility information",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 230,
+      "name": "Universal Ctrl+K command center",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 231,
+      "name": "Search all media libraries",
+      "status": "partial",
+      "detail": "Partial: cross-media Workbench with text, kind, size, date, extension, notes, ratings, favorites and saved searches; not indexed document contents"
+    },
+    {
+      "id": 232,
+      "name": "Search indexed file metadata",
+      "status": "partial",
+      "detail": "Partial: cached name/path/extension query and advanced `ext:`/`type:` filters; not full metadata search"
+    },
+    {
+      "id": 233,
+      "name": "Search indexed PDF text",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 234,
+      "name": "Global favorites",
+      "status": "partial",
+      "detail": "Partial: file-level favorites stored locally via the Workbench; not yet unified with all existing player favorites"
+    },
+    {
+      "id": 235,
+      "name": "User-defined tags",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 236,
+      "name": "Smart collections",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 237,
+      "name": "Camera date folder artist format filters",
+      "status": "partial",
+      "detail": "Partial: advanced smart collection filters (extension, month modified, size, tags, rating); camera/artist not complete"
+    },
+    {
+      "id": 238,
+      "name": "Duplicate file reports",
+      "status": "partial",
+      "detail": "Partial: Workbench duplicate candidate finder using matching size and normalized filename; hash verification not implemented"
+    },
+    {
+      "id": 239,
+      "name": "Storage analyzer",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 240,
+      "name": "Missing-file detection",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 241,
+      "name": "Relink moved files",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 242,
+      "name": "Bulk rename tools",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 243,
+      "name": "Cross-library collections",
+      "status": "partial",
+      "detail": "Partial: existing smart/manual Nova collections across all indexed media types"
+    },
+    {
+      "id": 244,
+      "name": "Android companion application",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 245,
+      "name": "Local Wi-Fi file transfer",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 246,
+      "name": "QR-code device pairing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 247,
+      "name": "Remote music controls",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 248,
+      "name": "Optional favorites and playlists sync",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 249,
+      "name": "Resume media across paired devices",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 250,
+      "name": "User-selected folder sharing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 251,
+      "name": "Local network streaming",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 252,
+      "name": "Connection management dashboard",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 253,
+      "name": "Secure device authentication",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 254,
+      "name": "Encrypted transfers",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 255,
+      "name": "Casting to supported displays",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 256,
+      "name": "Offline-first libraries",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 257,
+      "name": "No required account for local playback",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 258,
+      "name": "User-controlled data collection",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 259,
+      "name": "Confirmation before destructive file changes",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 260,
+      "name": "Local database backup and restore",
+      "status": "partial",
+      "detail": "Partial / verify"
+    },
+    {
+      "id": 261,
+      "name": "Non-destructive photo editing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 262,
+      "name": "Optional encrypted vault",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 263,
+      "name": "Clear extension permissions",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 264,
+      "name": "Secure provider credential handling",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 265,
+      "name": "Safe updates",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 266,
+      "name": "Signed installers and update packages",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 267,
+      "name": "Interrupted import and export recovery",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 268,
+      "name": "Consent-based crash reporting",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 269,
+      "name": "Third-party license documentation",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 270,
+      "name": "Automated build and regression testing",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 271,
+      "name": "Auralis Drop universal importer",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 272,
+      "name": "Private Auralis Memories",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 273,
+      "name": "Auralis Focus reading and listening mode",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 274,
+      "name": "Auralis Inspector technical panel",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 275,
+      "name": "Auralis Tasks background operations",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 276,
+      "name": "Auralis Repair tools",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 277,
+      "name": "Auralis Backup",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 278,
+      "name": "Auralis Share portable collections",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 279,
+      "name": "Auralis Extensions",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 280,
+      "name": "Optional local AI search",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 281,
+      "name": "User-selectable recommendations",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 282,
+      "name": "Portable settings export",
+      "status": "source-supported",
+      "detail": "Implemented / baseline (verify)"
+    },
+    {
+      "id": 283,
+      "name": "Custom keyboard shortcuts",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 284,
+      "name": "Media conversion presets",
+      "status": "planned",
+      "detail": "Planned"
+    },
+    {
+      "id": 285,
+      "name": "Guided first-run setup",
+      "status": "planned",
+      "detail": "Planned"
+    }
+  ]
+}
