@@ -29,7 +29,7 @@ def swap(path, old, new):
 
 manifest = "Screenbox/Package.appxmanifest"
 for old, new in [
-  ('Name="Screenbox"', 'Name="Auralis.MediaPlayer"'),
+  ('\n    Name="Screenbox"', '\n    Name="Auralis.MediaPlayer"'),
   ('Publisher="CN=ABCDF790-DBE4-48F7-8204-32FCB69ADF9C"', 'Publisher="CN=Auralis"'),
   ('[Debug] Screenbox', 'Auralis'),
   ('<PublisherDisplayName>Tung H.</PublisherDisplayName>',
