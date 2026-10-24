@@ -1,176 +1,105 @@
 <p align="center">
-  <img src="assets/auralis-icon.png" alt="Auralis icon" width="138" />
+  <img src="assets/auralis-icon.png" width="126" alt="Auralis icon">
 </p>
 
 <h1 align="center">Auralis Media Studio</h1>
 
-<p align="center">
-  <strong>Your media. One beautifully organized space.</strong><br />
-  A Windows-first media workspace with a refined, liquid-glass-inspired interface.
-</p>
+<p align="center"><strong>Your media. One place.</strong><br>A Windows desktop media hub for music, videos, photos, books and more.</p>
 
 <p align="center">
-  <a href="https://github.com/MrDINO01/Auralis/actions/workflows/build-windows.yml"><img src="https://img.shields.io/badge/Get%20Windows%20build-GitHub%20Actions-745DE1?style=for-the-badge&logo=github&logoColor=white" alt="Windows build" /></a>
-  <a href="https://github.com/MrDINO01/Auralis/issues"><img src="https://img.shields.io/badge/Report%20an%20issue-232840?style=for-the-badge&logo=github" alt="Issues" /></a>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-2C65AA?style=flat-square" alt="Windows 10 and 11" />
-  <img src="https://img.shields.io/badge/Repo%20version-0.5.0-8D62D7?style=flat-square" alt="Repository version 0.5.0" />
-  <img src="https://img.shields.io/badge/Tauri-2-32ACAC?style=flat-square" alt="Tauri 2" />
-  <img src="https://img.shields.io/badge/React-19-348DD8?style=flat-square" alt="React 19" />
-  <img src="https://img.shields.io/badge/Stage-Early%20preview-C18A3D?style=flat-square" alt="Early preview" />
-</p>
-
-<p align="center">
-  <a href="#download--install">Download</a> ·
-  <a href="#the-experience">Features</a> ·
-  <a href="#build-from-source">Build</a> ·
+  <a href="https://github.com/MrDINO01/Auralis/releases"><strong>Download for Windows</strong></a> ·
+  <a href="FEATURES.md">Features</a> ·
+  <a href="VERSIONS.md">Versions</a> ·
   <a href="ROADMAP.md">Roadmap</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/MrDINO01/Auralis-Android">Android project</a>
+  <a href="https://github.com/MrDINO01/Auralis/issues">Report a bug</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-2F65AD?style=flat-square" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/version-2.0.0--beta.11-7460D6?style=flat-square" alt="Beta 11">
+  <img src="https://img.shields.io/badge/channel-Beta-D6A14D?style=flat-square" alt="Beta channel">
+  <img src="https://img.shields.io/badge/Tauri-2-229AB6?style=flat-square" alt="Tauri 2">
+  <img src="https://img.shields.io/badge/React-TypeScript-4D78C2?style=flat-square" alt="React and TypeScript">
 </p>
 
 ---
 
-## ✦ Made for your media
+## Meet Auralis 2.0 Beta 11
 
-**Auralis** makes supported, authorized media-saving workflows easier to manage. It brings source inspection, playlist selection, download preferences, and queue monitoring into one deliberately styled desktop interface.
+Auralis started as a better way to work with your media. I wanted one application for local files, music, movies, pictures, reading and everyday tasks, without the feeling of constantly switching between unrelated programs.
 
-The focus is simple: a calm workspace, useful controls, and responsive interactions—without unnecessary clutter.
+**Beta 11 is the next step in that direction.** It has a bigger local-media workspace, more library controls, a redesigned interface, built-in players and a collection of practical tools. There's still work to do—and the repository's feature tracker makes that visible.
 
 > [!IMPORTANT]
-> **Version available in this repository: v0.5.0 (early preview).** This README describes the checked-in code, not unreleased development builds. Auralis is under active development; successful compilation does not guarantee compatibility with every media site or source.
+> **This is a beta, not the finished 285-feature release.** Automated source and logic tests pass, but not every feature has been checked in the Windows installer. The release is only downloadable when the GitHub Actions installer build finishes successfully. See [release notes](RELEASE_NOTES.md).
 
-## The experience
+## The main features
 
-<table>
-<tr>
-<td width="50%" valign="top">
+| Section | What you can explore |
+| --- | --- |
+| **Music** | Local audio, playlists, player controls, lyrics timing and LRC/M3U import/export. |
+| **Video** | Built-in video playback workspace with a queue and practical player controls. |
+| **Photos** | Local image browsing and photo tools, including a source-level RGB histogram preview. |
+| **Books** | Book and PDF workspace with local reading and organization controls. |
+| **Library** | Search, sorting, favorites, ratings, file information and duplicate-candidate analysis. |
+| **Media Studio** | Utilities for local media operations and conversions, subject to format support. |
+| **Downloads** | Source inspection, playlist selection, queue progress and quality controls for authorized media. |
+| **Interface** | Glass-inspired surfaces, coordinated themes, animated interactions and performance adjustments. |
 
-### 🎵 Music
-- Convert supported sources to MP3
-- Request available metadata and thumbnail artwork
-- Select a destination folder
+Specific formats and actions vary. Some features are partial or experimental; see [FEATURES.md](FEATURES.md).
 
-</td>
-<td width="50%" valign="top">
+## Download for Windows
 
-### 🎬 Video
-- Choose maximum resolution, up to 4K when available
-- Use Best Available, 1440p, 1080p and other presets
-- Let FFmpeg handle compatible stream merging
+**[Download Auralis 2.0 Beta 11 from GitHub Releases →](https://github.com/MrDINO01/Auralis/releases/tag/v2.0.0-beta.11)**
 
-</td>
-</tr>
-<tr>
-<td valign="top">
+When the Beta 11 Windows build succeeds, its release is configured to include `Auralis_2.0.0-beta.11_x64-setup.exe`. Run it on Windows 10/11 (64-bit).
 
-### 📚 Playlists & library workflow
-- Inspect supported playlists
-- Choose individual entries or entire lists
-- Organize output using a native folder picker
+If the release does not exist yet, or if the build fails, check the [Windows build workflow](https://github.com/MrDINO01/Auralis/actions/workflows/build-windows.yml). **Don't use an older v0.5.0 installer and assume it contains the Beta 11 features.**
 
-</td>
-<td valign="top">
+This is preview software. Save your important local libraries and settings before upgrading. An unsigned installer may trigger Windows SmartScreen; only run a file you've obtained from a source you trust.
 
-### ✨ Interface & controls
-- Translucent, liquid-glass-inspired surfaces
-- Selectable accent palettes
-- Download progress, speed, ETA and cancellation when available
-- Reduced-motion and reduced-transparency accommodations
+## What this beta can—and can't—claim
 
-</td>
-</tr>
-</table>
+The source archive includes a **285-item development tracker**: 29 marked source-supported, 65 partial and 191 planned. Those numbers describe tracked code status; they are not a substitute for hands-on Windows testing.
 
-*Availability depends on the source, supported extractors, and bundled media tools.*
-
-## Download & install
-
-**[Open Auralis Windows builds →](https://github.com/MrDINO01/Auralis/actions/workflows/build-windows.yml)**
-
-1. Sign in to GitHub if asked, then open a successful **Build Auralis for Windows** run.
-2. Find **Artifacts** and download **`Auralis-Windows-Installer`**.
-3. Extract the artifact ZIP and run the Windows installer inside.
-
-These are automated build artifacts, not official signed releases. GitHub artifacts can expire. The in-app updater also needs a configured signing key and release endpoint before it can be relied upon.
-
-**System:** Windows 10/11 (64-bit). Auralis uses Tauri 2, React, TypeScript, Rust, yt-dlp, and FFmpeg.
-
-## How Auralis works
-
-```text
-Auralis interface
-React 19 · TypeScript · Motion
-          │
-          ▼
-       Tauri 2
-          │
-          ▼
-     Rust commands
-       ├── yt-dlp  · inspect and download authorized media
-       └── FFmpeg  · convert, merge, and process metadata
-```
-
-The installer workflow also downloads Deno and the supported media tools during its build.
+The built-in music module does **not** execute arbitrary third-party Android extensions. Embedded video and other media features likewise need real-device testing. For details, see [VERSIONS.md](VERSIONS.md) and [V2-FEATURE-TRACKER.md](V2-FEATURE-TRACKER.md).
 
 ## Build from source
 
-Install **Node.js**, **Rust**, and the [Tauri 2 Windows prerequisites](https://v2.tauri.app/start/prerequisites/).
+Requires Node.js 22, Rust, Windows build prerequisites for [Tauri 2](https://v2.tauri.app/start/prerequisites/), and the downloadable media tools used by the build workflow.
 
 ```powershell
-npm install
-npm run tauri dev
+npm ci
+npm run verify:source
+npm run verify:logic
+npm run verify:ui
+npm run verify:screenbox
+npm run verify:download
+npm run build
+npx tauri build --bundles nsis
 ```
 
-For a packaged Windows installer:
+On Windows, run `npm run setup:media-tools` before building the installer if the media tools aren't already staged under `src-tauri/resources`.
 
-```powershell
-npm run tauri build
-```
+## Versions and backups
 
-The repo also has [GitHub Actions build automation](.github/workflows/build-windows.yml) if you'd rather build remotely.
+| Version | Status |
+| --- | --- |
+| **2.0.0 Beta 11** | Current `main` development source; Windows installer CI is the release gate. |
+| **0.5.0** | Previously verified installer build, preserved on [`backup/windows-v0.5.0-working`](https://github.com/MrDINO01/Auralis/tree/backup/windows-v0.5.0-working). |
 
-<details>
-<summary><strong>Project structure</strong></summary>
+More historical source archives are covered in [VERSIONS.md](VERSIONS.md).
 
-```text
-src/                    React UI, view state and interactions
-src-tauri/src/          Rust backend and media-tool integration
-src-tauri/tauri.conf.json
-                        Window, bundle and updater configuration
-assets/                 Auralis branding assets
-.github/workflows/      Windows installer build
-CHANGELOG.md            Confirmed changes in the repo version
-UPDATER-SETUP.md         Release signing and updater requirements
-```
+## Creator and licensing
 
-</details>
+**Auralis Media Studio — Shevon Charles.**
 
-## What's next
+Auralis uses open-source dependencies with separate copyright and license requirements. Their notices must remain intact; source distributions include third-party notices for embedded media components. This desktop repository does not currently have a general reuse license.
 
-The broader Auralis vision includes a unified experience for **music, video, photos, books, and library management**. Those modules are **not claimed as finished in v0.5.0**.
+Please report reproducible bugs in [Issues](https://github.com/MrDINO01/Auralis/issues), with the version, Windows release, relevant logs and steps to reproduce. Don't post passwords, private links, tokens or personal files.
 
-See the [development roadmap](ROADMAP.md) for the distinction between what is checked in and what is planned.
-
-## Contributing & support
-
-Suggestions, bug reports, and focused improvements are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). When reporting an issue, include the app version, Windows version, reproduction steps, and error text. Don't upload login credentials or private download links.
-
-Auralis is for media you own or are authorized to download. Respect creators' rights and source-site terms; the project is not intended to bypass DRM or access restrictions.
-
-## Creator & licensing
-
-**Auralis Media Studio — created by Shevon Charles.**
-
-Auralis uses independent open-source components, including Tauri, React, Motion, yt-dlp, and FFmpeg. Their respective licenses and copyrights remain with their authors.
-
-**Repository license:** Not selected yet. Unless a license is added, do not assume the source can be redistributed or reused beyond applicable law.
+Use Auralis for media you're permitted to download or modify. Respect copyright, source service terms and access restrictions.
 
 ---
 
-<p align="center">
-  <strong>AURALIS</strong><br />
-  <sub>Designed for a smoother media workflow.</sub>
-</p>
+<p align="center"><strong>AURALIS MEDIA STUDIO</strong><br><sub>One place for the media that matters.</sub></p>
