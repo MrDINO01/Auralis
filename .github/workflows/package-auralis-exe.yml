@@ -66,7 +66,7 @@ jobs:
         with:
           name: Auralis-Windows-Setup-EXE
           path: |
-            output/Auralis_Windows_v1.0_Setup.exe
+            output/Auralis_Windows_v1.0.1_Setup.exe
             output/SHA256.txt
           retention-days: 14
           if-no-files-found: error
