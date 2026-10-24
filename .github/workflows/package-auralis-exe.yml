@@ -56,7 +56,7 @@ jobs:
           if (-not (Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
           & $compiler 'cloud-build\auralis-installer.iss'
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed to create installer EXE' }
-          $exe=Get-Item 'output\Auralis_Windows_v1.0_Setup.exe' -ErrorAction Stop
+          $exe=Get-Item 'output\Auralis_Windows_v1.0.1_Setup.exe' -ErrorAction Stop
           Write-Host "Created $($exe.FullName) ($($exe.Length) bytes)"
           $hash=Get-FileHash $exe.FullName -Algorithm SHA256
           "$($hash.Hash.ToLowerInvariant())  $($exe.Name)" | Set-Content 'output\SHA256.txt'
