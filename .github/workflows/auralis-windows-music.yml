@@ -83,8 +83,12 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
-          if (Test-Path "source/.git") { Remove-Item "source/.git" -Recurse -Force }
-          Compress-Archive -Path source -DestinationPath artifacts/Auralis-Windows-Music-Source.zip -CompressionLevel Optimal
+          # Exclude large compilation outputs and Git history; keep matching source and license.
+          New-Item -ItemType Directory -Force -Path artifacts/source | Out-Null
+          robocopy source artifacts/source /E /XD .git .gradle build /XF *.class *.exe *.msi *.dll *.so *.dylib | Out-Null
+          if ($LASTEXITCODE -gt 7) { throw "Source copy failed: robocopy exit code $LASTEXITCODE" }
+          Compress-Archive -Path artifacts/source -DestinationPath artifacts/Auralis-Windows-Music-Source.zip -CompressionLevel Optimal
+          Remove-Item artifacts/source -Recurse -Force
 
       - name: Upload Windows installer (preview artifact)
         uses: actions/upload-artifact@v4
