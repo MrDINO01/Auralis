@@ -198,8 +198,8 @@ def main() -> None:
     if not (root / "desktopApp/build.gradle.kts").exists():
         raise SystemExit("Expected an unpacked upstream desktop checkout")
     packaging(root)
-    xml_count,kt_count = brand_strings(root)
     privacy_and_updates(root)
+    xml_count,kt_count = brand_strings(root)
     credits(root)
     art(root)
     audit(root)
