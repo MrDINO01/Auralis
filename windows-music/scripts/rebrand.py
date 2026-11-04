@@ -53,19 +53,19 @@ def brand_strings(root: Path) -> tuple[int, int]:
             # Avoid modifying manifests or Android-only identifiers.
             if "resources" not in f.parts and "res" not in f.parts:
                 continue
-            original = f.read_text(encoding="utf-8")
+            original = f.read_bytes().decode("utf-8", errors="surrogateescape")
             new = xml_visible_strings(original)
             if new != original:
-                f.write_text(new, encoding="utf-8")
+                f.write_bytes(new.encode("utf-8", errors="surrogateescape"))
                 xml_count += 1
         for f in base.rglob("*.kt"):
             # Shared business logic includes network protocols: only the UI & desktop code.
             if module not in ("desktopApp", "desktopUi"):
                 continue
-            original = f.read_text(encoding="utf-8")
+            original = f.read_bytes().decode("utf-8", errors="surrogateescape")
             new = kotlin_visible_strings(original)
             if new != original:
-                f.write_text(new, encoding="utf-8")
+                f.write_bytes(new.encode("utf-8", errors="surrogateescape"))
                 kt_count += 1
     return xml_count, kt_count
 
