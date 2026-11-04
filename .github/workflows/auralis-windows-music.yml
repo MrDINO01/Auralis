@@ -1,0 +1,103 @@
+name: Auralis Windows Music Preview
+
+on:
+  push:
+    branches: [auralis-windows-music]
+    paths:
+      - 'windows-music/**'
+      - '.github/workflows/auralis-windows-music.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auralis-windows-music
+  cancel-in-progress: true
+
+jobs:
+  build-windows-music:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      UPSTREAM_REPOSITORY: https://github.com/Inventor365/BitChord-PlusPC.git
+      UPSTREAM_SHA: 37a1d54019208be82fa4917fc8786f2cae2f4dc2
+      APP_VERSION: 0.1.0-beta.1
+    steps:
+      - name: Checkout Auralis build scripts
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install icon generation dependency
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+
+      - name: Fetch pinned desktop foundation
+        shell: pwsh
+        run: |
+          git clone --filter=blob:none "$env:UPSTREAM_REPOSITORY" source
+          git -C source checkout --detach "$env:UPSTREAM_SHA"
+          $actual = (git -C source rev-parse HEAD).Trim()
+          if ($actual -ne $env:UPSTREAM_SHA) { throw "Pinned upstream SHA mismatch: $actual" }
+
+      - name: Apply Auralis branding and credits
+        run: python windows-music/scripts/rebrand.py --source source
+
+      - name: Check Windows packaging prerequisites
+        shell: pwsh
+        run: |
+          java -version
+          $wix = Get-Command candle.exe -ErrorAction SilentlyContinue
+          if (-not $wix) {
+            Write-Host "Installing WiX 3 for Windows .exe packaging"
+            choco install wixtoolset --version=3.14.1 -y --no-progress
+          }
+          $wixLocation = "C:\Program Files (x86)\WiX Toolset v3.14\bin"
+          if (Test-Path $wixLocation) { $wixLocation | Out-File -FilePath $env:GITHUB_PATH -Append }
+          $wixLocationOld = "C:\Program Files (x86)\WiX Toolset v3.11\bin"
+          if (Test-Path $wixLocationOld) { $wixLocationOld | Out-File -FilePath $env:GITHUB_PATH -Append }
+
+      - name: Build native Auralis Windows installer
+        working-directory: source
+        shell: pwsh
+        run: |
+          .\gradlew.bat --no-daemon :desktopApp:packageExe "-Pbitchord.target=windows" "-Pbitchord.version=$env:APP_VERSION" --stacktrace
+
+      - name: Ensure Windows installer exists
+        shell: pwsh
+        run: |
+          $items = Get-ChildItem "source/desktopApp/build/compose/binaries/main/exe" -Filter *.exe -Recurse -ErrorAction Stop
+          if (-not $items) { throw "Build did not produce a Windows installer" }
+          $items | Select-Object FullName,Length
+
+      - name: Archive corresponding GPL source and build patches
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          if (Test-Path "source/.git") { Remove-Item "source/.git" -Recurse -Force }
+          Compress-Archive -Path source -DestinationPath artifacts/Auralis-Windows-Music-Source.zip -CompressionLevel Optimal
+
+      - name: Upload Windows installer (preview artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Auralis-Windows-Music-Preview
+          path: source/desktopApp/build/compose/binaries/main/exe/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload source distribution (GPL)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Auralis-Windows-Music-Source
+          path: artifacts/Auralis-Windows-Music-Source.zip
+          if-no-files-found: error
+          retention-days: 14
