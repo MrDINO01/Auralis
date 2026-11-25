@@ -1,0 +1,175 @@
+<div align="center">
+  <h1>BitChord</h1>
+  <p><strong>A fast, native YouTube Music desktop app — rebuilt in Rust.</strong></p>
+  <p>Built with egui and rodio. No Electron, no embedded browser player, and light on memory while playing.</p>
+
+<p>
+    <a href="https://github.com/LoserDenji/Bitchord-Desktop-Revived/releases/latest"><img src="https://img.shields.io/github/v/release/LoserDenji/Bitchord-Desktop-Revived?style=flat-square&color=a855f7&labelColor=0d1117" alt="Latest release"></a>
+    <a href="https://github.com/LoserDenji/Bitchord-Desktop-Revived/releases"><img src="https://img.shields.io/github/downloads/LoserDenji/Bitchord-Desktop-Revived/total?style=flat-square&color=a855f7&labelColor=0d1117" alt="Downloads"></a>
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-333?style=flat-square&labelColor=0d1117" alt="Platforms">
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/LoserDenji/Bitchord-Desktop-Revived?style=flat-square&color=333&labelColor=0d1117" alt="License: GPL-3.0"></a>
+    <a href="https://discord.gg/bn2u89xUeH"><img src="https://img.shields.io/badge/Discord-Join%20Server-5865F2?style=flat-square&labelColor=0d1117&logo=discord&logoColor=white" alt="Discord"></a>
+  </p>
+  join my very kool server : https://discord.gg/bn2u89xUeH
+
+  <p>
+    <a href="https://github.com/LoserDenji/Bitchord-Desktop-Revived/releases/latest">Download</a> ·
+    <a href="#features">Features</a> ·
+    <a href="#installation">Installation</a> ·
+    <a href="#building-from-source">Build from source</a>
+  </p>
+</div>
+
+> BitChord is an independent, unofficial client. It is not affiliated with, endorsed by, or connected to YouTube, Google, or Apple.
+
+> **BitChord Desktop Revived is a fork of [ytm-rs](https://github.com/grapedjuice/ytm-rs) by [grapedjuice](https://github.com/grapedjuice)** — most of the code it runs, from the playback engine and UI to the jam sync and installers, comes from ytm-rs, and this project wouldn't exist without it. It continues the desktop line of [BitChord-PC-Continued](https://github.com/jackychan4891/BitChord-PC-Continued) by [jackychan4891](https://github.com/jackychan4891), in the style of the [BitChord Android app](https://github.com/kushagrasinghx/BitChord) by kushagrasinghx. See [Acknowledgements](#acknowledgements) for the full credits.
+
+## Screenshots (thx [unwrten](https://github.com/unwrten))
+
+<table>
+  <tr>
+    <td width="50%"><img src="https://cdn.discordapp.com/attachments/1565450418471833781/1569333528259203203/Screenshot_2026-11-09_at_18.20.57.png?ex=6af901fd&is=6af7b07d&hm=42d0ea37750dd142aa2ce2c95beba1d7673637db09a617bd2360f23b5eb1576d&" alt="Full player with artwork, lyrics and controls"></td>
+    <td width="50%"><img src="https://cdn.discordapp.com/attachments/1565450418471833781/1569333526027964567/Screenshot_2026-11-09_at_18.19.42.png?ex=6af901fd&is=6af7b07d&hm=8adf5beb5d230d352acf02ca7752c9a9077be2841eac78fd7290245b49b5d9f2&" alt="Browse view with shelves and playback controls"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Player</b> — artwork, lyrics, queue and playback in one view</td>
+    <td align="center"><b>Browse</b> — your music, shelves and navigation</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="https://media.discordapp.net/attachments/1565450418471833781/1569333526925672529/Screenshot_2026-11-09_at_18.20.25.png?ex=6af901fd&is=6af7b07d&hm=b2b330b95238ee21839aa46ba3c4730031bf27cd9dfb9c4e756046805241f6b1" alt="BitChord interface and playback" width="100%"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Desktop experience</b> — native UI, fast playback, and quality controls</td>
+  </tr>
+</table>
+
+## Features
+
+**Playback**
+- **YouTube Music, natively** — search, browse, albums, playlists, artist pages, radio, mixes, charts and your library.
+- **Lossless / Hi-Res Lossless / Dolby Atmos** — play higher-quality copies from configured hi-res addon sources when a matching copy is available, with YouTube audio as the fallback.
+- **Quality controls in the player** — see the active audio quality, prefer Dolby Atmos when available, and revert or upgrade quality from the player menu.
+- **Automix and crossfade** — DJ-style transitions between songs, with a mixing state shown in the player during transitions.
+- **Playback speed** — play songs faster or slower from a button in the player bar, from 0.5× to 2×. The pitch goes with the speed, like a record, and lyrics stay in time.
+- **Queue and playback controls** — shuffle, repeat, autoplay, song radio, next-track prefetch, volume normalization, and output device selection.
+- **Downloads** — save songs for offline playback.
+
+**Lyrics and interface**
+- **Synced lyrics** — timed lyrics with provider fallbacks, timing controls, romanization and translation options.
+- **Native Rust desktop UI** — a fast egui/rodio interface with system media controls, tray integration, song notifications while the window is in the background, and keyboard-friendly navigation.
+- **Discord Rich Presence** — show what you’re listening to on Discord.
+- **Last.fm scrobbling** — connect your Last.fm account in Settings.
+
+**Accounts and library**
+- **Google sign-in** — unlock your YouTube Music feed, likes, playlists, history and recommendations.
+- **Library and uploads** — access saved music and uploaded tracks where available.
+- **Listen Together / jams** — start or join a shared listening session.
+- **Spotify transfer** — bring playlists and liked music over from Spotify.
+
+## Installation
+
+Download the latest build from [Releases](https://github.com/LoserDenji/Bitchord-Desktop-Revived/releases/latest).
+
+- **Windows** — download the Windows release asset (`bitchord-setup-<version>.exe`, or `-arm64` on ARM, or `bitchord-portable-<version>.zip`), extract/install it, and run `bitchord.exe`.
+
+  If Windows SmartScreen appears for an unsigned build, choose **More info → Run anyway**.
+  
+- **macOS** — Download `bitchord-setup-<version>-macos-aarch64.dmg` (Apple silicon) or `-macos-x86_64.dmg` (Intel), open it, and drag **bitchord** to Applications. Requires macOS 11 or later.
+
+The app isn't notarized, so the first time, right-click it and pick **Open**, or run:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/bitchord.app
+```
+
+Sign-ins are kept in your login Keychain. Jam links don't open the app on macOS yet; type the code on the **Listen together** page instead.
+  The build is unsigned, so the first launch needs one extra step: right-click BitChord → **Open**, or allow it under System Settings → Privacy & Security → **Open Anyway**.
+  
+<div align="center">
+  <video src="https://github.com/user-attachments/assets/8d1dba0a-c2f7-45e4-991d-602cc7095af8" width="100%" controls>
+  </video>
+  <p><em>macOS installation walkthrough</em></p>
+</div>
+
+- **Linux** —
+```sh
+curl -fsSL https://raw.githubusercontent.com/LoserDenji/Bitchord-Desktop-Revived/main/linux/install.sh | sh
+```
+
+This installs bitchord for your user (no root) in `~/.local/lib/bitchord`, with a `bitchord` command and an app menu entry. If WebKitGTK, other required libraries or desktop-file-utils (which lets the browser open party links in the app) are missing, it installs them too (that step asks for your password). You can also download `bitchord-<version>-linux-x86_64.tar.gz`, extract it and run `./install.sh`.
+
+On Debian, Ubuntu and their derivatives you can instead download `bitchord_<version>_amd64.deb` and open it, or run `sudo apt install ./bitchord_<version>_amd64.deb`. It doesn't update itself: when a new version is out, the app says so and links to the new `.deb`, which installs over the old one. To uninstall it, run `sudo apt remove bitchord`.
+
+Sign-ins are kept in your keyring (GNOME Keyring or KWallet). To uninstall, run `~/.local/lib/bitchord/install.sh --uninstall`.
+
+**Updating from 2.0.2 or earlier:** your settings, queue, downloads and sign-ins move to the app's own data folder automatically the first time the new version starts — nothing to do, and nothing is deleted. (Before 2.0.3 the app kept its data, and its Discord and Last.fm links, under the names of its origin project, ytm-rs; it no longer does. Last.fm asks you to link it once more, and Discord presence needs the project's own Discord application, which the maintainers register separately.) If BitChord had taken over `ytm-rs://` links on your machine, the update gives them back to ytm-rs.
+
+## Building from source
+
+You need the [Rust toolchain](https://rustup.rs/).
+
+```sh
+git clone https://github.com/LoserDenji/Bitchord-Desktop-Revived.git
+cd Bitchord-Desktop-Revived
+cargo build --release
+```
+
+The built app will be in `target/release/`.
+
+Platform builds may require native dependencies (audio/system libraries and toolchain components used by sign-in or platform integrations). Check the repository’s platform docs and release workflow for the exact prerequisites.
+
+## Logs
+
+The app writes `bitchord.log` beside its settings, keeping the previous run as `bitchord.prev.log` — attach both (secrets removed) to a bug report. Panics, warnings and errors are captured in it on Windows, macOS and Linux. Find it at:
+
+- **Windows** — `%APPDATA%\bitchord\data\bitchord.log` (portable builds: a `data` folder next to the exe; a pre-2.0.3 install: `%APPDATA%\ytm-rs\data\`)
+- **macOS** — `~/Library/Application Support/bitchord/data/bitchord.log`
+- **Linux** — `~/.local/share/bitchord/data/bitchord.log`
+
+The sign-in windows are separate processes and log to `bitchord-login.log`, `bitchord-spotify.log` and `bitchord-turnstile.log` in the same folder.
+
+Two launch flags help when the tray icon misbehaves (taskbar replacements can keep it from ever showing):
+
+- `bitchord --show` — bring a running copy's window back up (a plain launch does this too).
+- `bitchord --no-tray` — start a session where × quits for real instead of hiding to the tray.
+
+## Notes
+
+- Audio and the main interface are native (Rust + egui + rodio). Sign-in and some web flows may open a system webview window.
+- Hi-res/Lossless/Atmos playback depends on configured addon sources and whether a matching, playable copy exists for the selected track.
+- BitChord Desktop Revived does not bypass subscriptions, DRM, or regional restrictions. Availability depends on the services and sources you use.
+- Third-party services (YouTube Music, lyrics providers, Discord, Last.fm, Spotify, addon sources) can change behavior over time.
+
+## Contributing
+
+Bug reports and pull requests are welcome. Please open an issue with clear reproduction steps, platform details, and relevant logs (with secrets/tokens removed).
+
+## License
+
+BitChord Desktop Revived is licensed under [GPL-3.0](LICENSE).
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=loserdenji%2Fbitchord-desktop-revived&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=loserdenji/bitchord-desktop-revived&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=loserdenji/bitchord-desktop-revived&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=loserdenji/bitchord-desktop-revived&type=date&legend=top-left" />
+ </picture>
+</a>
+
+## Acknowledgements
+
+BitChord Desktop Revived stands on the work of others:
+
+- **[ytm-rs](https://github.com/grapedjuice/ytm-rs) by [grapedjuice](https://github.com/grapedjuice)** — the app this is. Most of the code (playback, UI, jam sync, installers, updater) comes from ytm-rs, ported forward and built upon here. The jam relay in `server/` is built on ytm-rs's jam server design.
+- **[BitChord-PC-Continued](https://github.com/jackychan4891/BitChord-PC-Continued) by [jackychan4891](https://github.com/jackychan4891)** — the desktop fork line this project continues, which brought the ytm-rs app to BitChord's feature set.
+- **[BitChord for Android](https://github.com/kushagrasinghx/BitChord) by kushagrasinghx** — the Liquid Glass icon, the Listen Together relay that parties run on (`api.bitchord.kushagrasingh.in`), and the wire protocol its backend speaks.
+- **[nxfu](https://github.com/nxfu)** — the customizable Discord Rich Presence card ([PR #6](https://github.com/LoserDenji/Bitchord-Desktop-Revived/pull/6)), and co-maintainer of this repo.
+- **[unwrten](https://github.com/unwrten)** — the screenshots above.
+- **ForkChord** — the extra lyrics sources, the tray and the artist-page hero follow its providers and layout.
+- **[Sonora](https://github.com/sonorahq/sonora)** and **[Mochy-Music](https://github.com/realidkroo/Mochy-Music)** — optimization and feature inspirations, and the recommendation and gacha systems.
+- **[egui](https://github.com/emilk/egui)** for the interface, **[rodio](https://github.com/RustAudio/rodio)** and Symphonia for audio playback and decoding, and the maintainers of every crate in `Cargo.toml`.
+- A Linux CI fix came from GitHub Copilot ([PR #3](https://github.com/LoserDenji/Bitchord-Desktop-Revived/pull/3)); CodeRabbit reviewed pull requests.
+
+Lyrics, metadata, playback, and integrations depend on the upstream libraries and third-party services used by this project.
