@@ -1128,6 +1128,9 @@ fn hline(ui: &mut Ui) {
 }
 
 pub fn github_link(ui: &mut Ui) {
+    if crate::update::RELEASES.is_empty() {
+        return;
+    }
     ui.hyperlink_to(egui::RichText::new("Full release notes on GitHub").font(theme::regular(13.0)).color(if theme::light() { Color32::from_rgb(0, 102, 204) } else { Color32::from_rgb(62, 166, 255) }), crate::update::RELEASES);
 }
 
@@ -1163,7 +1166,7 @@ pub fn dialog(app: &mut App, ctx: &egui::Context) {
                 ui.label(j);
             });
             ui.add_space(8.0);
-            ui.label(egui::RichText::new(format!("BitChord {}", d.version)).font(theme::bold(26.0)).color(theme::text()));
+            ui.label(egui::RichText::new(format!("Auralis {}", d.version)).font(theme::bold(26.0)).color(theme::text()));
             ui.add_space(3.0);
             ui.label(egui::RichText::new("by Loserdenji").font(theme::semibold(13.0)).color(accent));
             ui.add_space(3.0);
@@ -1211,7 +1214,9 @@ pub fn dialog(app: &mut App, ctx: &egui::Context) {
                     close = widgets::pill(ui, "Close", None, true).clicked();
                 }
                 // Where the news lands first, beside whatever else the bar offers.
-                if widgets::pill(ui, "Join the Discord server", Some(icon::USERS), false).clicked() {
+                if !crate::discord::DISCORD_INVITE.is_empty()
+                    && widgets::pill(ui, "Join the Discord server", Some(icon::USERS), false).clicked()
+                {
                     ui.ctx().open_url(egui::OpenUrl::new_tab(crate::discord::DISCORD_INVITE));
                 }
             });

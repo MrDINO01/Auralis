@@ -463,14 +463,14 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
             let title = if available { "Update available" } else { "Restart to update" };
             let mut resp = named(resp, title).on_hover_cursor(egui::CursorIcon::PointingHand);
             if collapsed {
-                resp = resp.on_hover_text(if available { format!("BitChord {v} is out") } else { format!("Restart to update to BitChord {v}") });
+                resp = resp.on_hover_text(if available { format!("Auralis {v} is out") } else { format!("Restart to update to Auralis {v}") });
             }
             let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered(), 0.15);
             ui.painter().rect_filled(rect, 12.0, theme::with_alpha(look.accent, 0.22 + 0.12 * h));
             glyphs::draw(ui, pos2(rect.left() + ICON_X, rect.center().y), LUCIDE, glyphs::SPARKLES, theme::text());
             if a > 0.0 {
                 ui.painter().text(pos2(rect.left() + 46.0, rect.top() + 17.0), Align2::LEFT_CENTER, title, theme::semibold(13.5), theme::with_alpha(theme::text(), a));
-                ui.painter().text(pos2(rect.left() + 46.0, rect.top() + 35.0), Align2::LEFT_CENTER, format!("BitChord {v}"), theme::regular(12.0), theme::with_alpha(theme::text(), 0.75 * a));
+                ui.painter().text(pos2(rect.left() + 46.0, rect.top() + 35.0), Align2::LEFT_CENTER, format!("Auralis {v}"), theme::regular(12.0), theme::with_alpha(theme::text(), 0.75 * a));
             }
             if resp.clicked() && available {
                 app.notes_dialog = Some(super::notes::NotesDialog { version: v.clone(), ready: true });
@@ -807,7 +807,7 @@ fn suggestion_text(ui: &Ui, pos: Pos2, text: &str, typed: &str, width: f32) {
 // ------------------------------------------------------------------ player bar
 
 /// The player: one frosted capsule floating over the bottom of the window, as in the
-/// BitChord desktop app. Transport on the left, the sleeve with its titles and seek
+/// Auralis's desktop app. Transport on the left, the sleeve with its titles and seek
 /// line in the middle, favourites / lyrics / queue / volume on the right.
 pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64, frosted: bool) {
     let full = ui.max_rect();
@@ -1018,7 +1018,7 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64, frosted: bool) {
     // the times, which take the same row so nothing overlaps.
     let (title, _) = match &track {
         Some(t) => (t.title.clone(), ()),
-        None => ("BitChord".to_owned(), ()),
+        None => ("Auralis".to_owned(), ()),
     };
     let fade = 1.0 - 0.7 * focus;
     let afade = 1.0 - focus;
@@ -1225,14 +1225,14 @@ fn tempo_button(app: &mut App, ui: &mut Ui, resp: egui::Response, accent: Color3
 
 /// The bundled app icon fitted into the sidebar and the idle player sleeve.
 fn app_logo(ui: &Ui, r: Rect, tint: Color32) {
-    let key = egui::Id::unique("bitchord-logo");
+    let key = egui::Id::unique("auralis-logo");
     let tex = match ui.ctx().data(|d| d.get_temp::<egui::TextureHandle>(key)) {
         Some(t) => t,
         None => {
             let Ok(img) = image::load_from_memory(crate::appicon::PNG) else { return };
             let img = img.into_rgba8();
             let color = egui::ColorImage::from_rgba_unmultiplied([img.width() as usize, img.height() as usize], img.as_raw());
-            let t = ui.ctx().load_texture("bitchord-logo", color, egui::TextureOptions::LINEAR);
+            let t = ui.ctx().load_texture("auralis-logo", color, egui::TextureOptions::LINEAR);
             ui.ctx().data_mut(|d| d.insert_temp(key, t.clone()));
             t
         }

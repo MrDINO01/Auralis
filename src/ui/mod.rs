@@ -359,7 +359,7 @@ type SourceTest = Option<Option<(bool, String)>>;
 /// once its probe answers (`None` while it runs), so both show on their own lines.
 #[derive(Clone, Debug, Default)]
 pub(super) struct ProviderVerdicts {
-    /// The Bitchord addon format (manifest + search + stream).
+    /// The BitChord addon format (manifest + search + stream).
     pub bitchord: Option<(bool, String)>,
     /// The Monochrome protocol (search + track streamer or relay).
     pub mono: Option<(bool, String)>,
@@ -703,7 +703,7 @@ pub struct App {
     signature_missed: std::collections::HashMap<String, std::time::Instant>,
     /// Signature lookups already in flight.
     signature_waiting: std::collections::HashSet<String>,
-    /// Settings › Music sources: the listener's Bitchord addon links, in the order given.
+    /// Settings › Music sources: the listener's BitChord addon links, in the order given.
     hires_sources: Vec<String>,
     /// Each addon's on/off switch, parallel to [`Self::hires_sources`].
     hires_enabled: Vec<bool>,
@@ -719,7 +719,7 @@ pub struct App {
     hires_tests: HashMap<String, Arc<std::sync::Mutex<SourceTest>>>,
     /// Ask the addons for Dolby Atmos renditions.
     prefer_atmos: bool,
-    /// Settings › Music sources: whether the whole Bitchord addons row is on, and the
+    /// Settings › Music sources: whether the whole BitChord addons row is on, and the
     /// providers ported from Mochy-Music. Monochrome's built-in streamer and the servers
     /// the listener added are separate rows in the sources' priority list.
     addons_on: bool,
@@ -1372,7 +1372,7 @@ impl App {
             upgrade_asked: false,
             disable_direct_stream,
             art_changed: -10.0,
-            accent: theme::RED,
+            accent: theme::BRAND,
             theme_id: crate::preset::DEFAULT_ID.to_owned(),
             chrome_applied: None,
             // Dev hook: YTM_APPEARANCE=light|dark|system tries a mode without saving it.
@@ -2869,7 +2869,12 @@ pub fn system_device_label() -> &'static str {
 /// can't change while running, and the check touches the disk, so it runs once.
 fn updatable() -> bool {
     static UPDATABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *UPDATABLE.get_or_init(|| crate::update::installed() || crate::update::portable_dir().is_some() || crate::update::packaged())
+    *UPDATABLE.get_or_init(|| {
+        // 1.0.0 has no release feed; a dev build pointing YTM_UPDATE_FEED somewhere
+        // can still exercise the updater.
+        (crate::update::ENABLED || std::env::var_os("YTM_UPDATE_FEED").is_some())
+            && (crate::update::installed() || crate::update::portable_dir().is_some() || crate::update::packaged())
+    })
 }
 
 pub fn fmt_time(secs: u32) -> String {

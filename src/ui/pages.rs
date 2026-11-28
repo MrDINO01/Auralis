@@ -1368,7 +1368,7 @@ fn download_run(ui: &mut Ui, r: &crate::backend::DownloadRun, thumbs: &[crate::m
     widgets::text_at(ui, pos2(x, rect.top() + 30.0), &if r.cancelled { "Stopping\u{2026}".to_owned() } else { format!("{} of {} songs", r.done, r.total) }, theme::regular(12.5), theme::text_dim(), w);
     let bar = Rect::from_min_size(pos2(x, rect.bottom() - 12.0), vec2(w, 3.0));
     let f = theme::anim(ui.ctx(), ("download-run-bar", &r.key), r.done as f32 / r.total.max(1) as f32, 0.4);
-    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::RED);
+    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::BRAND);
     p.rect_filled(bar, 1.5, theme::glass(0.1));
     p.rect_filled(Rect::from_min_size(bar.min, vec2(w * f, bar.height())), 1.5, accent);
     if r.cancelled {
@@ -2428,7 +2428,7 @@ fn settings_playback(app: &mut App, ui: &mut Ui) {
 fn settings_tempo(app: &mut App, ui: &mut Ui) {
     let jam = app.jam.active();
     settings_section(ui, "Playback speed", None, jam.then_some(TEMPO_IN_JAM), |ui| {
-        setting_row(ui, "Playback speed", Some("Play songs faster or slower, also from a button in the player bar. Faster sounds higher and slower lower, like a record. Lyrics stay in time. Back to 1× each time BitChord starts."), |ui| {
+        setting_row(ui, "Playback speed", Some("Play songs faster or slower, also from a button in the player bar. Faster sounds higher and slower lower, like a record. Lyrics stay in time. Back to 1× each time Auralis starts."), |ui| {
             toggle(ui, &mut app.tempo_on, "Playback speed");
         });
         ui.add_enabled_ui(app.tempo_on && !jam, |ui| {
@@ -2454,7 +2454,7 @@ pub(super) fn times(v: f32) -> String {
 fn settings_equalizer(app: &mut App, ui: &mut Ui) {
     use crate::audio::eq;
     settings_section(ui, "Equalizer", None, None, |ui| {
-        setting_row(ui, "Equalizer", Some("Shape the sound from deep bass to treble, on everything BitChord plays. Only what you hear changes: not downloads, or what others in a jam hear."), |ui| {
+        setting_row(ui, "Equalizer", Some("Shape the sound from deep bass to treble, on everything Auralis plays. Only what you hear changes: not downloads, or what others in a jam hear."), |ui| {
             if toggle(ui, &mut app.eq_on, "Equalizer").changed() {
                 app.set_eq();
             }
@@ -2505,7 +2505,7 @@ fn eq_bands(ui: &mut Ui, gains: &mut crate::audio::eq::Gains) -> bool {
     const GUTTER: f32 = 34.0;
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 210.0), Sense::hover());
     let fade = if ui.is_enabled() { 1.0 } else { 0.45 };
-    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::RED);
+    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::BRAND);
     let p = ui.painter();
     let top = rect.top() + 26.0;
     let bottom = rect.bottom() - 30.0;
@@ -2574,7 +2574,7 @@ fn eq_bands(ui: &mut Ui, gains: &mut crate::audio::eq::Gains) -> bool {
 
 /// The addon list: one line per addon with its on/off switch and its Test, and
 /// "+ Add a source" below it that opens a fresh line for the next one. Test
-/// health-checks the link (BitChord's source editor's Test, [`crate::hires::Client::probe`]),
+/// health-checks the link (the source editor's Test, [`crate::hires::Client::probe`]),
 /// whether or not it's saved. A switched-off addon stays in the list, but no song
 /// is looked up on it.
 fn bitchord_addons_editor(app: &mut App, ui: &mut Ui) {
@@ -2586,7 +2586,7 @@ fn bitchord_addons_editor(app: &mut App, ui: &mut Ui) {
     for i in 0..app.hires_sources.len() {
         let link = app.hires_sources[i].trim().to_owned();
         // One addon: switch, field, Test and × are one unit in a search.
-        if !filter_show(ui, &format!("Bitchord addon {link} test")) {
+        if !filter_show(ui, &format!("Addon server {link} test")) {
             continue;
         }
         ui.horizontal(|ui| {
@@ -2662,7 +2662,7 @@ fn bitchord_addons_editor(app: &mut App, ui: &mut Ui) {
         app.backend.set_hires_source(&live_sources(app));
     }
     if app.hires_adding {
-        if filter_show(ui, "Bitchord addon add a source link test") {
+        if filter_show(ui, "Addon server add a source link test") {
             let resp = super::text_field(ui, "", &mut app.hires_draft, false, "https://your-addon.example");
             if app.hires_focus {
                 resp.request_focus();
@@ -2692,7 +2692,7 @@ fn bitchord_addons_editor(app: &mut App, ui: &mut Ui) {
             }
             ui.add_space(6.0);
         }
-    } else if filter_show(ui, "Bitchord addon add a source") && pill(ui, "+  Add a source", None, false).clicked() {
+    } else if filter_show(ui, "Addon server add a source") && pill(ui, "+  Add a source", None, false).clicked() {
         app.hires_adding = true;
         app.hires_focus = true;
         app.hires_draft.clear();
@@ -2879,7 +2879,7 @@ fn settings_sources(app: &mut App, ui: &mut Ui) {
 /// One source's row: what it is and what turning it off means.
 fn source_blurb(kind: crate::backend::MusicSource) -> &'static str {
     match kind {
-        crate::backend::MusicSource::Addons => "The Bitchord addon servers below: links that serve hi-res copies of songs, the same ones the BitChord Android app takes.",
+        crate::backend::MusicSource::Addons => "The addon servers below: links that serve hi-res copies of songs, in the BitChord addon format.",
         crate::backend::MusicSource::MonoServers => "Monochrome-format servers you've added below. A link's kind is found when its first search runs.",
         crate::backend::MusicSource::Monochrome => "Monochrome's own track streamer: lossless FLAC, no account needed, no setup.",
         crate::backend::MusicSource::JioSaavn => "JioSaavn's catalog in AAC up to 320 kbps, no account needed. Strongest on Indian music; it misses many big international labels.",
@@ -2888,13 +2888,13 @@ fn source_blurb(kind: crate::backend::MusicSource) -> &'static str {
 }
 
 /// Adding a custom provider, one button for both formats: whatever is pasted is asked in
-/// the Bitchord addon protocol and in the Monochrome protocol at the same time, and the
+/// the BitChord addon protocol and in the Monochrome protocol at the same time, and the
 /// link is added wherever it answered — both, if both speak it — with each format's
 /// verdict (its Test, which asks for real search results) on its own line. Which of them
 /// wins for a song is the priority list's say.
 fn settings_provider_add(app: &mut App, ui: &mut Ui) {
     settings_section(ui, "Add a custom provider", None, None, |ui| {
-        let desc = "Paste an addon server's link and BitChord tries it as a Bitchord addon and as a Monochrome server at the same time, adding it to the formats that answer. Each verdict tells you whether search really works there.";
+        let desc = "Paste an addon server's link and Auralis tries it as a BitChord-format addon and as a Monochrome server at the same time, adding it to the formats that answer. Each verdict tells you whether search really works there.";
         let adding_text = format!("One link, both formats {desc}");
         setting_row(ui, "One link, both formats", Some(desc), |ui| {
             if !app.provider_adding && pill(ui, "+  Add a custom provider", None, false).clicked() {
@@ -2954,7 +2954,7 @@ fn settings_provider_add(app: &mut App, ui: &mut Ui) {
         {
             ui.add_space(6.0);
             if let Some((good, msg)) = &v.bitchord {
-                ui.label(RichText::new(verdict_line("Bitchord addon", *good, msg)).font(theme::regular(12.5)).color(if *good { theme::GREEN } else { theme::RED }));
+                ui.label(RichText::new(verdict_line("Addon server", *good, msg)).font(theme::regular(12.5)).color(if *good { theme::GREEN } else { theme::RED }));
             }
             if let Some((good, msg)) = &v.mono {
                 ui.label(RichText::new(verdict_line("Monochrome", *good, msg)).font(theme::regular(12.5)).color(if *good { theme::GREEN } else { theme::RED }));
@@ -3002,18 +3002,18 @@ fn provider_verdicts(app: &mut App, ui: &mut Ui, typed: &str, state: &Option<Opt
     app.provider_adding = false;
     app.provider_draft.clear();
     if let Some((good, msg)) = &v.bitchord {
-        ui.label(RichText::new(verdict_line("Bitchord addon", *good, msg)).font(theme::regular(12.5)).color(if *good { theme::GREEN } else { theme::RED }));
+        ui.label(RichText::new(verdict_line("Addon server", *good, msg)).font(theme::regular(12.5)).color(if *good { theme::GREEN } else { theme::RED }));
     }
     if let Some((good, msg)) = &v.mono {
         ui.label(RichText::new(verdict_line("Monochrome", *good, msg)).font(theme::regular(12.5)).color(if *good { theme::GREEN } else { theme::RED }));
     }
 }
 
-/// The providers already added: the Bitchord addons, then the Monochrome servers, each
+/// The providers already added: the addon servers, then the Monochrome servers, each
 /// row with its Test and its switch; removing is the ×. New ones come from the one
 /// button above, which asks both formats at once.
 fn settings_sources_lists(app: &mut App, ui: &mut Ui) {
-    settings_section(ui, "Bitchord addons", None, Some("Addon servers that serve hi-res copies of songs. A switched-off addon keeps its place in the list, but no song is looked up on it."), |ui| {
+    settings_section(ui, "Addon servers", None, Some("Addon servers that serve hi-res copies of songs in the BitChord addon format. A switched-off addon keeps its place in the list, but no song is looked up on it."), |ui| {
         bitchord_addons_editor(app, ui);
     });
     settings_section(ui, "Monochrome servers", None, Some("Monochrome-format servers you've added, tried before Monochrome's own streamer — they were added for a reason. A site's link is read for the server it plays from. New servers come from \"Add a custom provider\" above, which asks both formats at once."), |ui| {
@@ -3106,6 +3106,12 @@ fn live_mono_servers(app: &App) -> String {
 /// break at any time. Stable follows the finished releases only.
 fn settings_updates(app: &mut App, ui: &mut Ui) {
     use crate::update::State;
+    if !crate::update::ENABLED && std::env::var_os("YTM_UPDATE_FEED").is_none() {
+        settings_section(ui, "Updates", None, None, |ui| {
+            setting_row(ui, "Automatic updates", Some("Off in Auralis 1.0.0: there is no Auralis release feed yet. A later version will check for updates again."), |_| {});
+        });
+        return;
+    }
     let mut channel = None;
     settings_section(ui, "Updates", None, None, |ui| {
         let desc = "Stable: finished releases, ready for everyday listening.\nNightly: experimental. It can break at any time.";
@@ -3158,11 +3164,11 @@ fn settings_about(ui: &mut Ui) {
     settings_section(ui, "About", None, None, |ui| {
         about_row(ui, "A fork of ytm-rs", "By grapedjuice — most of the code this app runs, from playback to the installers, comes from ytm-rs.", "github.com/grapedjuice/ytm-rs", "https://github.com/grapedjuice/ytm-rs");
         divider(ui);
-        about_row(ui, "It continues BitChord-PC-Continued", "By jackychan4891 — in the style of the BitChord Android app by kushagrasinghx, which made the icon and hosts the Listen Together relay.", "github.com/jackychan4891/BitChord-PC-Continued", "https://github.com/jackychan4891/BitChord-PC-Continued");
+        about_row(ui, "It continues BitChord-PC-Continued", "By jackychan4891 — in the style of the BitChord Android app by kushagrasinghx, which hosts the Listen Together relay.", "github.com/jackychan4891/BitChord-PC-Continued", "https://github.com/jackychan4891/BitChord-PC-Continued");
         divider(ui);
-        about_row(ui, "Credits", "Changes and additions by LoserDenji and nxfu, with lyrics providers following ForkChord and ideas from Sonora and Mochy-Music. The full list is in the README's Acknowledgements.", "github.com/LoserDenji/Bitchord-Desktop-Revived", "https://github.com/LoserDenji/Bitchord-Desktop-Revived");
+        about_row(ui, "Credits", "Changes and additions by LoserDenji and nxfu, with lyrics providers following ForkChord and ideas from Sonora and Mochy-Music. The full list is in the README's Acknowledgements.", "", "");
         divider(ui);
-        about_row(ui, "License", "BitChord Desktop Revived is free software under the GPL-3.0 license.", "gnu.org/licenses/gpl-3.0", "https://www.gnu.org/licenses/gpl-3.0");
+        about_row(ui, "License", "Auralis is free software under the GPL-3.0 license, built on BitChord Desktop Revived and ytm-rs.", "gnu.org/licenses/gpl-3.0", "https://www.gnu.org/licenses/gpl-3.0");
     });
 }
 
@@ -3577,6 +3583,9 @@ fn settings_zoom(ui: &mut Ui) {
 /// Settings › General's first card: the project's Discord server — the same place the
 /// update catalogue's news lands first.
 fn settings_community(ui: &mut Ui) {
+    if crate::discord::DISCORD_INVITE.is_empty() {
+        return;
+    }
     settings_section(ui, "Community", None, None, |ui| {
         setting_row(ui, "Join the Discord server", Some("Release news as it happens, help with the app, and the talk the project runs on."), |ui| {
             if pill(ui, "Join server", Some(icon::USERS), true).clicked() {
@@ -3589,7 +3598,7 @@ fn settings_community(ui: &mut Ui) {
 /// Settings › Window.
 fn settings_window(app: &mut App, ui: &mut Ui) {
     settings_section(ui, "Window", None, None, |ui| {
-        setting_row(ui, "Close to tray", Some("Clicking × hides the window and keeps the music playing. The tray icon is always up: left-click brings the window back, and its menu has the transport buttons, Launch at login and Quit. If the icon never shows up, launching BitChord again brings the window back; --no-tray starts a session without an icon, where × quits for real. On Linux, clicking the song in the system's media controls brings it back too, and Ctrl+Q quits."), |ui| {
+        setting_row(ui, "Close to tray", Some("Clicking × hides the window and keeps the music playing. The tray icon is always up: left-click brings the window back, and its menu has the transport buttons, Launch at login and Quit. If the icon never shows up, launching Auralis again brings the window back; --no-tray starts a session without an icon, where × quits for real. On Linux, clicking the song in the system's media controls brings it back too, and Ctrl+Q quits."), |ui| {
             toggle(ui, &mut app.close_to_tray, "Close to tray");
         });
         if let Some(e) = &app.tray_error {
@@ -3611,7 +3620,7 @@ fn settings_window(app: &mut App, ui: &mut Ui) {
             });
         }
         divider(ui);
-        setting_row(ui, "Launch at login", Some("Start BitChord when the computer does. The OS keeps this: the Run key on Windows, an autostart entry on Linux, a launch agent on macOS — and the tray menu's own Launch at login item flips the same switch."), |ui| {
+        setting_row(ui, "Launch at login", Some("Start Auralis when the computer does. The OS keeps this: the Run key on Windows, an autostart entry on Linux, a launch agent on macOS — and the tray menu's own Launch at login item flips the same switch."), |ui| {
             if toggle(ui, &mut app.launch_at_login, "Launch at login").changed() {
                 crate::autostart::set(app.launch_at_login);
             }
@@ -3621,7 +3630,7 @@ fn settings_window(app: &mut App, ui: &mut Ui) {
             use super::titlebar::Choice;
             let dir = app.backend.data_dir().to_owned();
             let saved = Choice::load(&dir);
-            setting_row(ui, "Title bar", Some("Who draws the window's title bar and buttons. Automatic uses Bitchord's where the desktop draws none (GNOME on Wayland)."), |ui| {
+            setting_row(ui, "Title bar", Some("Who draws the window's title bar and buttons. Automatic uses Auralis's where the desktop draws none (GNOME on Wayland)."), |ui| {
                 let btn = dropdown_button(ui, saved.label(), 120.0, "Title bar");
                 egui::Popup::menu(&btn).show(|ui| {
                     ui.set_width(120.0);
@@ -3684,10 +3693,14 @@ fn settings_window(app: &mut App, ui: &mut Ui) {
 /// Settings › Account › Connections: Last.fm scrobbling.
 fn settings_connections(app: &mut App, ui: &mut Ui) {
     settings_section(ui, "Connections", None, None, |ui| {
+        if !crate::lastfm::configured() {
+            setting_row(ui, "Last.fm", Some("Off in Auralis 1.0.0: it needs Auralis's own Last.fm API key and secret, which this build doesn't have yet."), |_| {});
+            return;
+        }
         let busy = app.lastfm_busy.load(Ordering::Relaxed);
         let desc = match &app.lastfm_user {
             Some(name) => format!("Scrobbling what you play to {name}'s profile."),
-            None if busy => "Allow BitChord on the Last.fm page that opened in your browser.".to_owned(),
+            None if busy => "Allow Auralis on the Last.fm page that opened in your browser.".to_owned(),
             None => "Scrobble what you play to your Last.fm profile.".to_owned(),
         };
         let (mut lf_connect, mut lf_disconnect) = (false, false);
@@ -3715,7 +3728,7 @@ fn network(app: &mut App, ui: &mut Ui) {
     use crate::proxy::{self, Setting};
     let same = |a: &Setting, b: &Setting| std::mem::discriminant(a) == std::mem::discriminant(b);
     let mut pick = None;
-    setting_row(ui, "Proxy", Some("Send everything BitChord fetches through a proxy: songs, lyrics, sign-in and Listen together."), |ui| {
+    setting_row(ui, "Proxy", Some("Send everything Auralis fetches through a proxy: songs, lyrics, sign-in and Listen together."), |ui| {
         let btn = dropdown_button(ui, app.proxy_mode.label(), 220.0, "Proxy");
         egui::Popup::menu(&btn).show(|ui| {
             ui.set_width(220.0);
@@ -3750,13 +3763,13 @@ fn network(app: &mut App, ui: &mut Ui) {
                     setting_row(ui, "System proxy", Some(&format!("Windows is set to use {}.", proxy::redact(&p))), |_| {});
                 }
                 (None, true) => {
-                    setting_row(ui, "System proxy", Some("Windows isn't set to use a proxy, so BitChord connects directly."), |_| {});
+                    setting_row(ui, "System proxy", Some("Windows isn't set to use a proxy, so Auralis connects directly."), |_| {});
                 }
                 (Some(p), false) => {
                     setting_row(ui, "System proxy", Some(&format!("The environment sets {}.", proxy::redact(&p))), |_| {});
                 }
                 (None, false) => {
-                    setting_row(ui, "System proxy", Some("No HTTPS_PROXY or ALL_PROXY is set, so BitChord connects directly."), |_| {});
+                    setting_row(ui, "System proxy", Some("No HTTPS_PROXY or ALL_PROXY is set, so Auralis connects directly."), |_| {});
                 }
             }
         }
@@ -4135,7 +4148,7 @@ pub(super) fn toggle(ui: &mut Ui, on: &mut bool, name: &str) -> egui::Response {
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
     let t = theme::anim_bool(ui.ctx(), resp.id.with("t"), value, 0.16);
     let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered(), 0.12);
-    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::RED);
+    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::BRAND);
     let fade = if ui.is_enabled() { 1.0 } else { 0.4 };
     let off = theme::glass(0.16 + 0.06 * h);
     ui.painter().rect_filled(rect, 13.0, theme::with_alpha(theme::lerp_color(off, accent, t), fade));
@@ -4188,7 +4201,7 @@ pub(super) fn slider_track(ui: &mut Ui, v: &mut f32, (lo, hi, step): (f32, f32, 
     resp.widget_info(|| egui::WidgetInfo::slider(ui.is_enabled(), value as f64, name));
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
     let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered() || resp.dragged(), 0.12);
-    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::RED);
+    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::BRAND);
     let x = |v: f32| egui::lerp(track.left()..=track.right(), (v - lo) / (hi - lo));
     let knob = pos2(x(value), track.center().y);
     let from = x(from.unwrap_or(lo));

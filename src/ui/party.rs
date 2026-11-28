@@ -53,7 +53,7 @@ pub struct Session {
     conn: Option<Arc<Party>>,
     /// The code typed on the page (a code, or a whole invite link).
     code_input: String,
-    /// A custom party server (empty: BitChord's).
+    /// A custom party server (empty: the default relay).
     pub server: String,
     /// The name others see (saved); empty: the account's name.
     pub nickname: String,
@@ -1208,7 +1208,7 @@ fn lobby(app: &mut App, ui: &mut Ui) {
             ui,
             "Party server",
             Some(
-                "Leave empty to use BitChord's. Anyone joining your party uses the server it's on.",
+                "Leave empty to use the default relay. Anyone joining your party uses the server it's on.",
             ),
             |ui| {
                 let (rect, _) = ui.allocate_exact_size(vec2(220.0, 36.0), Sense::hover());

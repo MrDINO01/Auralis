@@ -232,16 +232,16 @@ pub fn idle_server(custom: &str) -> String {
     sanitize_server_url(custom).unwrap_or_else(|| DEFAULT_SERVER.to_owned())
 }
 
-/// An invite link, a `bitchord://party/` link, or a bare code: the party it names,
-/// and the custom server it names, if any.
+/// An invite link, an `auralis://party/` (or legacy `bitchord://party/`) link, or a
+/// bare code: the party it names, and the custom server it names, if any.
 pub fn parse_invite(value: &str) -> Option<(String, Option<String>)> {
     let value = value.trim().trim_matches('"');
     let (scheme, rest) = value.split_once("://")?;
     let rest = rest.split('#').next().unwrap_or("");
     let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
     let server = sanitize_server_url(&query_param(query, "server").unwrap_or_default());
-    if scheme.eq_ignore_ascii_case("bitchord") {
-        // `party/CODE` — everything after `bitchord://`.
+    if scheme.eq_ignore_ascii_case("auralis") || scheme.eq_ignore_ascii_case("bitchord") {
+        // `party/CODE` — everything after the scheme.
         let (host, code) = path.split_once('/').unwrap_or((path, ""));
         if !host.eq_ignore_ascii_case("party") {
             return None;
@@ -1415,6 +1415,10 @@ mod tests {
     fn invites() {
         assert_eq!(
             parse_invite("bitchord://party/ABC123"),
+            Some(("ABC123".to_owned(), None))
+        );
+        assert_eq!(
+            parse_invite("auralis://party/ABC123"),
             Some(("ABC123".to_owned(), None))
         );
         assert_eq!(

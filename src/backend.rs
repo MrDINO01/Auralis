@@ -346,7 +346,7 @@ pub struct ArtistPage {
     pub albums: Vec<Card>,
     /// Their songs in your library ("From your library"); signed in only.
     pub library: Vec<Card>,
-    /// The "Singles & EPs" shelf, kept apart from the albums since BitChord's
+    /// The "Singles & EPs" shelf, kept apart from the albums since the fork's
     /// artist page gives each its own Show all.
     pub singles: Vec<Card>,
     pub playlists: Vec<Card>,
@@ -3298,7 +3298,7 @@ enum Found {
 /// YouTube plays as usual.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MusicSource {
-    /// The listener's Bitchord addon servers, shared as links (see `hires`).
+    /// The listener's addon servers (BitChord format), shared as links (see `hires`).
     Addons,
     /// Monochrome-format servers the listener added (see `providers::Monochrome`).
     MonoServers,
@@ -3331,7 +3331,7 @@ impl MusicSource {
     /// The row's name, as Settings shows it.
     pub fn label(self) -> &'static str {
         match self {
-            Self::Addons => "Bitchord addons",
+            Self::Addons => "Addon servers",
             Self::MonoServers => "Monochrome servers",
             Self::Monochrome => "Monochrome",
             Self::JioSaavn => "JioSaavn",

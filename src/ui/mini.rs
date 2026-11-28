@@ -478,9 +478,9 @@ impl Mini {
             VIDEO.store(video, std::sync::atomic::Ordering::Relaxed);
         }
         // Named like a browser's picture in picture while it's one. Wayland lets no app put
-        // itself above others: a KDE window rule for this title (and the app, BitChord) can.
+        // itself above others: a KDE window rule for this title (and the app, Auralis) can.
         if video_active() {
-            ctx.send_viewport_cmd(ViewportCommand::Title(if to_mini { "Picture in picture" } else { "BitChord" }.into()));
+            ctx.send_viewport_cmd(ViewportCommand::Title(if to_mini { "Picture in picture" } else { "Auralis" }.into()));
         }
         let mut step = Step::Resize;
         if to_mini {

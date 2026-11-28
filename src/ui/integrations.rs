@@ -238,7 +238,7 @@ impl App {
     /// behind a fresh iframe is captured and filed in the vault, then the account is
     /// asked who it is (for the row's name and picture).
     pub(super) fn link_discord(&mut self) {
-        if self.discord_link_busy {
+        if self.discord_link_busy || !crate::discord_link::configured() {
             return;
         }
         self.discord_link_busy = true;
@@ -359,6 +359,9 @@ impl App {
     /// only offered as a notice; nothing installs until the user restarts for it.
     pub(super) fn tick_updates(&mut self, ctx: &egui::Context, now: f64) {
         use crate::update::{State, Updater};
+        if !super::updatable() {
+            return;
+        }
         if self.updater.is_none() {
             let c = ctx.clone();
             self.updater = Some(Updater::new(self.backend.data_dir(), self.update_nightly, move || c.request_repaint()));

@@ -419,7 +419,7 @@ mod tests {
     fn an_added_song_carries_its_cover() {
         let mut png = Vec::new();
         image::RgbImage::from_pixel(5, 4, image::Rgb([200, 40, 90])).write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
-        let dir = std::env::temp_dir().join("bitchord-local-covers");
+        let dir = std::env::temp_dir().join("auralis-local-covers");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("song.mp3"), mp3(Some(&png))).unwrap();

@@ -114,7 +114,7 @@ const SECTIONS: [(&str, SettingsTab); 33] = {
         ("How songs play", Sources),
         ("Source priority", Sources),
         ("Add a custom provider", Sources),
-        ("Bitchord addons", Sources),
+        ("Addon servers", Sources),
         ("Monochrome servers", Sources),
         ("Lyrics", Lyrics),
         ("Appearance", Appearance),

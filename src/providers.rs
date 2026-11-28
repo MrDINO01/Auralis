@@ -814,7 +814,7 @@ impl Monochrome {
 
     /// Same as `find`, but without outage checks or per-server miss caching — used by
     /// addons that *might* speak the Monochrome protocol so a single bad minute doesn't
-    /// poison the Bitchord addon cache. If this also returns `None`, the caller falls
+    /// poison the BitChord addon cache. If this also returns `None`, the caller falls
     /// through to the addon protocol (search + `/stream`).
     pub async fn resolve_addon_as_mono(http: &reqwest::Client, server: &Server, query: &Query<'_>) -> Option<Found> {
         // The kind is remembered after the first ask (a failure falls back as before,

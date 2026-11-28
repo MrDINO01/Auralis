@@ -25,7 +25,7 @@ use crate::stream::Format;
 /// release line's agent (`BitChord/v1.x`) and answer `403 UA_BLOCKED` to anything else,
 /// so this build's own name goes first and the release line's is what a refusal falls
 /// back to.
-pub const USER_AGENT: &str = "Bitchord-Desktop-Revived";
+pub const USER_AGENT: &str = concat!("Auralis/", env!("CARGO_PKG_VERSION"));
 const RELEASE_AGENT: &str = "BitChord/v1.9";
 /// Set once an addon has refused our own name: it keeps the release line's agent for the
 /// rest of the session instead of being refused on every request.

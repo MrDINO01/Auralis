@@ -38,7 +38,7 @@ impl Choice {
     pub fn label(self) -> &'static str {
         match self {
             Self::Auto => "Automatic",
-            Self::Own => "Bitchord's",
+            Self::Own => "Auralis's",
             Self::System => "System's",
         }
     }
