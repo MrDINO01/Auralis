@@ -1,4 +1,4 @@
-/* bitchord site. No framework, no build step. */
+/* Auralis site. No framework, no build step. */
 (() => {
   "use strict";
 
@@ -479,7 +479,7 @@ void main(){
   }));
 
   /* ---------------- live GitHub data ---------------- */
-  const REPO = "grapedjuice/ytm-rs";
+  const REPO = "LoserDenji/Auralis";
   const cached = (key, url) => {
     try {
       const hit = JSON.parse(sessionStorage.getItem(key) || "null");
@@ -490,7 +490,7 @@ void main(){
       .then((data) => { try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch {} return data; });
   };
   // stars are fetched fresh (GitHub caches 60 s) and again when you come back to the tab, e.g. after starring
-  try { sessionStorage.removeItem("ytmrs-repo"); } catch {} // stale count saved by an older version of this script
+  try { sessionStorage.removeItem("auralis-repo"); } catch {} // stale count saved by an older version of this script
   let starsAt = 0;
   const loadStars = () => {
     if (Date.now() - starsAt < 30000) return;
@@ -511,7 +511,7 @@ void main(){
     $$("[data-os-label]").forEach((el) => (el.textContent = `Download for ${name}`));
     $$(`[data-os="${os}"]`).forEach((el) => el.classList.add("is-yours"));
   }
-  cached("ytmrs-release", `https://api.github.com/repos/${REPO}/releases/latest`).then((rel) => {
+  cached("auralis-release", `https://api.github.com/repos/${REPO}/releases/latest`).then((rel) => {
     if (!rel || !rel.tag_name) return;
     $$("[data-version]").forEach((el) => (el.textContent = rel.tag_name));
     const assets = rel.assets || [];
@@ -519,7 +519,7 @@ void main(){
     const builds = {
       windows: { x86: find(/setup-[\d.]+\.exe$/i), arm: find(/setup-[\d.]+-arm64\.exe$/i) },
       macos: { arm: find(/setup-[\d.]+-macos-aarch64\.dmg$/i), x86: find(/setup-[\d.]+-macos-x86_64\.dmg$/i) },
-      linux: { x86: find(/^bitchord-[\d.]+-linux-x86_64\.tar\.gz$/i) },
+      linux: { x86: find(/^auralis-[\d.]+-linux-x86_64\.tar\.gz$/i) },
     };
     const show = (os, file) => {
       if (!file) return;

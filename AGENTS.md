@@ -2,18 +2,35 @@
 
 ## What this is
 
-BitChord Desktop Revived (`bitchord`) is a native desktop music client in
-Rust — `egui`/`eframe` 0.37 for the UI, `rodio`/`symphonia` for audio, an
-opt-in `wgpu` renderer, embedded `wry` WebViews for sign-ins. It plays from
-YouTube Music and the fork's own sources (JioSaavn, MonoServers, addons),
-Dolby Atmos from hi-res addons, and has Listen Together / jam sync through
-its own relay server (`server/`).
+Auralis (`auralis`) is a native desktop music client in Rust — `egui`/`eframe`
+0.37 for the UI, `rodio`/`symphonia` for audio, an opt-in `wgpu` renderer,
+embedded `wry` WebViews for sign-ins. It plays from YouTube Music and the
+fork's own sources (JioSaavn, MonoServers, addons), Dolby Atmos from hi-res
+addons, and has Listen Together / jam sync through the BitChord relay.
 
-It is a **daughter fork of [ytm-rs](https://github.com/grapedjuice/ytm-rs)**
-and a sister fork of [BitChord-PC-Continued](https://github.com/jackychan4891/BitChord-PC-Continued) the style of the fork has to match Bitchord-PC-Continued rather than ytm-rs
+It is a rebrand of **BitChord Desktop Revived**, itself a **daughter fork of
+[ytm-rs](https://github.com/grapedjuice/ytm-rs)** and a sister fork of
+[BitChord-PC-Continued](https://github.com/jackychan4891/BitChord-PC-Continued).
+The style of the fork has to match BitChord-PC-Continued rather than ytm-rs.
 
-most code comes from upstream, and new upstream commits get ported in
+Most code comes from upstream, and new upstream commits get ported in
 regularly. The fork's own features sit on top and must never be lost.
+
+## Brand and compatibility
+
+- Data lives in the `auralis` `ProjectDirs` (`%APPDATA%\auralis`,
+  `~/.local/share/auralis`, `~/Library/Application Support/auralis`). Never
+  import, move, overwrite or delete a `bitchord` or `ytm-rs` profile; Auralis
+  installs side by side with BitChord.
+- 1.0.0 ships with automatic updates off (`update::ENABLED = false`) and
+  Discord / Last.fm off until Auralis has its own credentials. Never fall
+  back to BitChord's Discord application ID or API keys.
+- These are protocol or compatibility identifiers and must not be renamed:
+  `bitchordAuth`, `bitchord_auth`, `RELEASE_AGENT = "BitChord/v1.9"`,
+  `bitchord.v1`, `bitchord.token.*`, the relay hosts
+  (`api.bitchord.kushagrasingh.in`, `bitchord.kushagrasingh.in`), legacy
+  `bitchord://` / `ytm-rs://` parsing, and the Fluent preset's `BitChord`
+  creator credit. Register only `auralis://`.
 
 **Commit as:** `LoserDenji <loserdenji@proton.me>`
 
@@ -116,7 +133,7 @@ cargo check --tests      # also type-check the tests
 cargo test --no-run      # compile tests — needs the .so files above
 cargo test               # compile and run everything
 cargo test module_name:: # one module's tests
-cargo build              # target/debug/bitchord — run with the exports' LD_LIBRARY_PATH
+cargo build              # target/debug/auralis — run with the exports' LD_LIBRARY_PATH
 ```
 
 `cargo check --tests` is the quick loop for fixing compile errors: it
@@ -146,25 +163,25 @@ provides one; Mesa's llvmpipe draws it in software, so no GPU either.
 ```bash
 Xvfb :99 -screen 0 1920x1080x24 &   # if one isn't already up; screen ≥ window
 DISPLAY=:99 YTM_BACKGROUND=1 YTM_DATA_DIR=/tmp/profile YTM_SIZE=1400x900 \
-  YTM_MUTE=1 ./target/debug/bitchord
+  YTM_MUTE=1 ./target/debug/auralis
 ```
 
 - `YTM_BACKGROUND` opens the window off-screen, unfocused, off the taskbar,
   and stops eframe from persisting window state — the run leaves no trace
   in the profile.
 - `YTM_DATA_DIR` is a separate profile: settings in `<dir>/app.ron`, the
-  log in `<dir>/bitchord.log` (rotated to `bitchord.prev.log`), renderer
+  log in `<dir>/auralis.log` (rotated to `auralis.prev.log`), renderer
   choice in `<dir>/renderer`, caches and sign-ins beside them. A fresh
   empty dir is a signed-out first launch — the state screenshots want.
-  Without it, everything lands in `~/.local/share/bitchord` (an install
-  from before 2.0.3 kept it in `~/.local/share/ytm-rs`; `src/migrate.rs`
-  moves that over once, on the first launch of a newer version).
+  Without it, everything lands in `~/.local/share/auralis` (or
+  `%APPDATA%\auralis\data` on Windows, `~/Library/Application
+  Support/auralis` on macOS).
 - `YTM_SIZE=WxH` sets the window in points (background mode defaults to
   1920x1057; first-launch default is 1200x780, minimum 760x480). The Xvfb
   screen must be at least as big as the window.
 - **One copy per user.** The single-instance socket is per-user, not
   per-profile: if any copy is already running, a new launch hands over and
-  exits silently — check `pgrep -f target/debug/bitchord` and kill strays
+  exits silently — check `pgrep -f target/debug/auralis` and kill strays
   first. This bites even with different `YTM_DATA_DIR`s.
 - Renderer: OpenGL by default; the choice is cached in `<dir>/renderer`
   (`opengl`/`wgpu`). Under Xvfb the log's `gl:` line names llvmpipe —
@@ -203,7 +220,7 @@ Xvfb :99 -screen 0 1500x1000x24 &    # if not already up
 mkdir -p /tmp/shots /tmp/profile
 DISPLAY=:99 YTM_DATA_DIR=/tmp/profile YTM_BACKGROUND=1 YTM_SIZE=1400x900 \
   YTM_PAGE=settings YTM_SCRIPT_DIR=/tmp/shots YTM_SCRIPT='5:s:settings;5.5:q' \
-  ./target/debug/bitchord     # exits 0; the shot is /tmp/shots/settings.png
+  ./target/debug/auralis     # exits 0; the shot is /tmp/shots/settings.png
 ```
 
 ---
@@ -263,9 +280,7 @@ screenshot/script/probe machinery itself is `src/ui/dev.rs`.
   `src/ytmapi.rs` the YouTube Music API; `src/cache.rs` storage
   measure/clear; `src/downloads.rs` the download index;
   `src/audio.rs` rodio output; `src/theme.rs` theming and fonts;
-  `src/preset.rs` theme presets; `src/login.rs` the webview sign-ins;
-  `src/migrate.rs` the one-time move from the pre-2.0.3 (ytm-rs-named) data
-  folder and credential service.
+  `src/preset.rs` theme presets; `src/login.rs` the webview sign-ins.
 - `server/` the jam relay (separate crate, with its own smoke tests);
   `site/discord` the Discord card's artwork (bundled, and fetched from this
   repo's raw files); `docs/readme` the README images;
@@ -285,7 +300,7 @@ checklist; it fails naming exactly what's missing.
 
 1. Read the upstream diff: `git -C <ytm-rs> show <commit> -- src/`.
 2. Never copy a whole file over the fork's version — the fork's files carry
-   BitChord features upstream doesn't have. Apply the change surgically.
+   Auralis/BitChord features upstream doesn't have. Apply the change surgically.
 3. A cherry-pick's conflicts resolved to the upstream side is the classic
    way features get silently lost; when in doubt, keep the fork's hunk and
    re-apply upstream's change on top of it.

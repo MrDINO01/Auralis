@@ -1,6 +1,6 @@
 {
-  "name": "bitchord",
-  "short_name": "bitchord",
+  "name": "Auralis",
+  "short_name": "Auralis",
   "description": "A fast, native YouTube Music desktop app written in Rust.",
   "start_url": "./",
   "display": "browser",
