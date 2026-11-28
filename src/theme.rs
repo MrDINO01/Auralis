@@ -16,7 +16,9 @@ const BG_LIGHT: Color32 = Color32::from_rgb(246, 244, 248);
 const TEXT_LIGHT: Color32 = Color32::from_rgb(22, 20, 26);
 const TEXT_DIM_LIGHT: Color32 = Color32::from_rgb(86, 82, 94);
 const TEXT_FAINT_LIGHT: Color32 = Color32::from_rgb(124, 118, 132);
-/// Default accent until a cover provides one (BitChord pink).
+/// Default accent until a cover provides one: the Auralis mark's purple.
+pub const BRAND: Color32 = Color32::from_rgb(0x73, 0x50, 0xF0);
+/// Errors and destructive actions (also the pre-cover fallback of older builds).
 pub const RED: Color32 = Color32::from_rgb(0xFA, 0x58, 0x6A);
 /// A check's colour: source Tests and other "that worked" lines (Apple's system green).
 pub const GREEN: Color32 = Color32::from_rgb(0x30, 0xD1, 0x58);

@@ -14,27 +14,11 @@ pub struct Variant {
     ico: &'static [u8],
 }
 
-macro_rules! variant {
-    ($id:literal) => {
-        Variant { id: $id, ico: include_bytes!(concat!("../assets/icon/variants/", $id, ".ico")) }
-    };
-}
-
 pub const CLASSIC: &str = "classic";
 pub const PNG: &[u8] = include_bytes!("../assets/icon/icon.png");
 
-pub static ALL: &[Variant] = &[
-    Variant { id: CLASSIC, ico: include_bytes!("../assets/icon/icon.ico") },
-    variant!("official"),
-    variant!("smilering"),
-    variant!("gear"),
-    variant!("wave"),
-    variant!("vinyl"),
-    variant!("lyrics"),
-    variant!("duet"),
-    variant!("kawarp"),
-    variant!("fluent"),
-];
+// The Auralis mark is the only 1.0.0 icon; the picker stays for later variants.
+pub static ALL: &[Variant] = &[Variant { id: CLASSIC, ico: include_bytes!("../assets/icon/icon.ico") }];
 
 pub fn get(id: &str) -> &'static Variant {
     ALL.iter().find(|v| v.id == id).unwrap_or(&ALL[0])
@@ -223,7 +207,7 @@ mod shortcuts {
     /// Returns the link when it had to be written.
     fn start_menu(exe: &Path, icon: &Path) -> anyhow::Result<Option<PathBuf>> {
         let Some(dir) = known_folder(&FOLDERID_Programs) else { return Ok(None) };
-        let lnk = dir.join("BitChord.lnk");
+        let lnk = dir.join("Auralis.lnk");
         if lnk.exists() && !points_elsewhere(&lnk, exe) {
             // The link is ours: only the icon may need catching up with the theme.
             return Ok(update(&lnk, exe, icon)?.then_some(lnk));
@@ -235,7 +219,7 @@ mod shortcuts {
             if let Some(dir) = exe.parent() {
                 link.SetWorkingDirectory(&HSTRING::from(dir.as_os_str()))?;
             }
-            link.SetDescription(&HSTRING::from("BitChord"))?;
+            link.SetDescription(&HSTRING::from("Auralis"))?;
             link.SetIconLocation(&HSTRING::from(icon.as_os_str()), 0)?;
             let file: IPersistFile = link.cast()?;
             file.Save(&HSTRING::from(lnk.as_os_str()), true)?;
@@ -358,7 +342,7 @@ mod shortcuts {
 
 /// Linux: GNOME and KDE show the icon of the app's .desktop file, not the window's
 /// (a Wayland window has none), so the chosen icon goes there (#146): into the user's
-/// own bitchord.desktop, install.sh's, or else a copy of the system's (the .deb's, the
+/// own auralis.desktop, install.sh's, or else a copy of the system's (the .deb's, the
 /// Arch package's) that goes again for Classic. Only an entry that launches this exe.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 mod desktop {
@@ -366,11 +350,11 @@ mod desktop {
 
     use super::Variant;
 
-    const FILE: &str = "bitchord.desktop";
-    /// The icon the entry comes with: the theme's bitchord, the classic one.
-    const CLASSIC_ICON: &str = "bitchord";
+    const FILE: &str = "auralis.desktop";
+    /// The icon the entry comes with: the theme's auralis, the classic one.
+    const CLASSIC_ICON: &str = "auralis";
     /// Marks a copy of the system's entry as ours, so Classic removes it again.
-    const COPY: &str = "X-bitchord-Icon-Copy=true";
+    const COPY: &str = "X-auralis-Icon-Copy=true";
 
     /// How many entries were changed (0 or 1).
     pub fn sync(v: &Variant, data_dir: &Path) -> anyhow::Result<usize> {
@@ -385,7 +369,7 @@ mod desktop {
         let apps = data_home.join("applications");
         let changed = sync_at(icon.as_deref(), &apps, &system, &std::env::current_exe()?)?;
         if changed {
-            // GLib finds the `bitchord://` handler in the MIME cache of the entry's own
+            // GLib finds the `auralis://` handler in the MIME cache of the entry's own
             // folder, and a copy here hides the system's entry along with its cache line.
             let _ = std::process::Command::new("update-desktop-database").arg("-q").arg(&apps).status();
         }
@@ -506,10 +490,10 @@ mod desktop {
     mod tests {
         use super::*;
 
-        const ENTRY: &str = "[Desktop Entry]\nType=Application\nName=BitChord\nExec=EXE\nIcon=bitchord\nStartupWMClass=bitchord\nMimeType=x-scheme-handler/bitchord;\n\n[Desktop Action x]\nIcon=other\n";
+        const ENTRY: &str = "[Desktop Entry]\nType=Application\nName=Auralis\nExec=EXE\nIcon=auralis\nStartupWMClass=auralis\nMimeType=x-scheme-handler/auralis;\n\n[Desktop Action x]\nIcon=other\n";
 
         fn scratch(name: &str) -> PathBuf {
-            let dir = std::env::temp_dir().join(format!("bitchord-desktop-{name}-{}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("auralis-desktop-{name}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).unwrap();
             dir
@@ -529,7 +513,7 @@ mod desktop {
             assert_eq!(icon_line(&f), "Icon=/d/icons/wave.png");
             assert!(is_copy(&f) && f.ends_with("[Desktop Action x]\nIcon=other\n"));
             // Back again: as it was.
-            assert_eq!(with_icon(&f, "bitchord", false), ENTRY);
+            assert_eq!(with_icon(&f, "auralis", false), ENTRY);
             assert_eq!(icon_line(&with_icon("[Desktop Entry]\nName=x\n", "a.png", false)), "Icon=a.png");
         }
 
@@ -573,7 +557,7 @@ mod desktop {
         fn another_copy_of_the_apps_entry_is_left_alone() {
             let dir = scratch("other");
             let (user, system, exe) = (dir.join("user"), dir.join("system"), std::env::current_exe().unwrap());
-            let other = dir.join("bitchord");
+            let other = dir.join("auralis");
             std::fs::write(&other, b"not this exe").unwrap();
             for d in [&user, &system] {
                 std::fs::create_dir_all(d).unwrap();

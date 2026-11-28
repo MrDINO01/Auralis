@@ -9,12 +9,12 @@
 
 use std::path::Path;
 
-const SERVICE: &str = "bitchord";
+const SERVICE: &str = "auralis";
 
 #[cfg(windows)]
 pub(crate) fn install_profile_dir() -> anyhow::Result<std::path::PathBuf> {
     let dirs = directories::ProjectDirs::from("", "", SERVICE).ok_or_else(|| anyhow::anyhow!("no profile directory"))?;
-    // On Windows ProjectDirs uses %AppData%\bitchord\data.
+    // On Windows ProjectDirs uses %AppData%\auralis\data.
     Ok(dirs.data_dir().parent().expect("data directory has a parent").to_owned())
 }
 
@@ -121,14 +121,16 @@ fn is_default_credential(name: &str) -> bool {
 #[cfg(test)]
 #[test]
 fn reset_matches_only_default_credential_targets() {
-    for target in ["google session.bitchord", "spotify sp_dc #2.BITCHORD", "discord token #15.bitchord", "lastfm.bitchord", "proxy.bitchord"] {
+    for target in ["google session.auralis", "spotify sp_dc #2.AURALIS", "discord token #15.auralis", "lastfm.auralis", "proxy.auralis"] {
         assert!(is_default_credential(target), "{target}");
     }
     for target in [
-        r"google session (C:\BitChord\data).bitchord",
-        r"spotify sp_dc (D:\alt.profile #2) #3.bitchord",
-        "proxy #1.bitchord", "proxy #02.bitchord", "proxy #x.bitchord",
-        "unrelated.bitchord", "lastfm.ytm-rs",
+        r"google session (C:\Auralis\data).auralis",
+        r"spotify sp_dc (D:\alt.profile #2) #3.auralis",
+        "proxy #1.auralis", "proxy #02.auralis", "proxy #x.auralis",
+        "unrelated.auralis", "lastfm.ytm-rs",
+        // BitChord's credentials are a different service: a reset must leave them.
+        "google session.bitchord", "spotify sp_dc #2.BITCHORD", "lastfm.bitchord",
     ] {
         assert!(!is_default_credential(target), "{target}");
     }
@@ -138,7 +140,7 @@ fn reset_matches_only_default_credential_targets() {
 /// default one (`YTM_DATA_DIR` dev profiles, tests), so those never share or touch
 /// the real sign-ins.
 fn key(name: &str, data_dir: &Path) -> String {
-    let default = directories::ProjectDirs::from("", "", "bitchord").map(|d| d.data_dir().to_path_buf());
+    let default = directories::ProjectDirs::from("", "", "auralis").map(|d| d.data_dir().to_path_buf());
     if default.as_deref() == Some(data_dir) {
         name.to_owned()
     } else {
@@ -340,7 +342,7 @@ pub fn delete(name: &str, data_dir: &Path) {
 mod tests {
     #[test]
     fn round_trip_across_chunks() {
-        let key = &format!("bitchord vault test {}", std::process::id());
+        let key = &format!("auralis vault test {}", std::process::id());
         for len in [0, 10, 2560, 2561, 6000, 100] {
             let secret: Vec<u8> = (0..len).map(|i| (i % 251) as u8).collect();
             super::store::set(key, &secret).unwrap();
@@ -361,7 +363,7 @@ mod stress {
             .map(|t| {
                 std::thread::spawn(move || {
                     for round in 0..15 {
-                        let key = format!("bitchord stress {pid} {t}");
+                        let key = format!("auralis stress {pid} {t}");
                         super::store::set(&key, &vec![7u8; 6000]).unwrap();
                         super::store::set(&key, &[7u8; 100]).unwrap();
                         assert_eq!(super::store::get(&key).unwrap().unwrap().len(), 100, "round {round}");
@@ -383,7 +385,7 @@ mod stress {
 mod unix_tests {
     #[test]
     fn round_trip_in_keyring_or_file() {
-        let dir = std::env::temp_dir().join(format!("bitchord-vault-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("auralis-vault-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         for len in [0, 10, 2560, 2561, 6000, 100] {
             let secret: Vec<u8> = (0..len).map(|i| (i % 251) as u8).collect();
@@ -410,7 +412,7 @@ mod unix_tests {
     /// in one entry and removes the old parts.
     #[test]
     fn parts_from_earlier_versions() {
-        let key = &format!("bitchord vault parts test {}", std::process::id());
+        let key = &format!("auralis vault parts test {}", std::process::id());
         let old: Vec<u8> = (0..2660).map(|i| (i % 251) as u8).collect();
         let (first, second) = old.split_at(2560);
         let part = |i| super::store::tests_entry(key, i);
