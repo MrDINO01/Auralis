@@ -5,9 +5,9 @@
 
 /// The value name in the Run key (also the .desktop entry's file name and the
 /// launch agent's Label).
-const NAME: &str = "BitChord";
+const NAME: &str = "Auralis";
 
-/// Whether the OS would start BitChord at login.
+/// Whether the OS would start Auralis at login.
 pub fn enabled() -> bool {
     #[cfg(windows)]
     {
@@ -161,8 +161,8 @@ fn desktop_entry() -> String {
         "[Desktop Entry]\n\
          Type=Application\n\
          Version=1.0\n\
-         Name=BitChord\n\
-         Comment=Native BitChord client\n\
+         Name=Auralis\n\
+         Comment=Native Auralis client\n\
          Exec={exe}\n\
          Terminal=false\n\
          X-GNOME-Autostart-enabled=true\n"
@@ -175,7 +175,7 @@ fn desktop_entry() -> String {
 #[cfg(target_os = "macos")]
 fn plist() -> Option<std::path::PathBuf> {
     let home = directories::UserDirs::new()?.home_dir().to_path_buf();
-    Some(home.join("Library").join("LaunchAgents").join(format!("com.bitchord.{NAME}.plist")))
+    Some(home.join("Library").join("LaunchAgents").join("com.auralis.desktop.plist"))
 }
 
 #[cfg(target_os = "macos")]
@@ -186,7 +186,7 @@ fn agent() -> String {
          <!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n\
          <plist version=\"1.0\">\n\
          <dict>\n\
-         \x20 <key>Label</key><string>com.bitchord.{NAME}</string>\n\
+         \x20 <key>Label</key><string>com.auralis.desktop</string>\n\
          \x20 <key>ProgramArguments</key>\n\
          \x20 <array><string>{exe}</string></array>\n\
          \x20 <key>RunAtLoad</key><true/>\n\

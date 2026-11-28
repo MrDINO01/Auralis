@@ -104,7 +104,7 @@ impl Media {
         // This app's own name on the desktop's media controls: until 2.0.3 it
         // registered as ytm-rs's `ytm_rs`, and only one of the two apps could ever
         // hold the media keys.
-        let config = PlatformConfig { display_name: "BitChord", dbus_name: "bitchord", desktop_entry: Some("bitchord"), hwnd };
+        let config = PlatformConfig { display_name: "Auralis", dbus_name: "auralis", desktop_entry: Some("auralis"), hwnd };
         let mut controls = MediaControls::new(config)
             .map_err(|e| log::warn!("media controls unavailable: {e:?}"))
             .ok()?;

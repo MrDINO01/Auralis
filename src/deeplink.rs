@@ -80,7 +80,8 @@ impl Invite {
 
 /// What a launch argument names, if it is a room link:
 /// `ytm-rs://jam/CODE[/]` (any case) or the jam share link with `?c=CODE` for a jam,
-/// `bitchord://party/CODE` or an `/invite/<CODE>` link for a party.
+/// `auralis://party/CODE` (or a legacy `bitchord://party/CODE`) or an
+/// `/invite/<CODE>` link for a party.
 pub fn parse(arg: &str) -> Option<Invite> {
     let arg = arg.trim().trim_matches('"');
     let (scheme, rest) = arg.split_once("://")?;
@@ -98,7 +99,11 @@ pub fn parse(arg: &str) -> Option<Invite> {
         }
         return query_param(query, "c").and_then(normalize).map(Invite::Jam);
     }
-    if scheme.eq_ignore_ascii_case("https") || scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("bitchord") {
+    if scheme.eq_ignore_ascii_case("https")
+        || scheme.eq_ignore_ascii_case("http")
+        || scheme.eq_ignore_ascii_case("auralis")
+        || scheme.eq_ignore_ascii_case("bitchord")
+    {
         let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
         let lower = path.to_ascii_lowercase();
         let path = lower.trim_end_matches('/').trim_end_matches("/index.html");
@@ -106,7 +111,8 @@ pub fn parse(arg: &str) -> Option<Invite> {
             return query_param(query, "c").and_then(normalize).map(Invite::Jam);
         }
         // A Listen Together invite: `…/invite/<CODE>` on the origin that hosts it,
-        // or `bitchord://party/CODE`, with the custom server it names, if any.
+        // or `auralis://party/CODE` (and legacy `bitchord://party/CODE`), with the
+        // custom server it names, if any.
         return crate::party::parse_invite(arg).map(|(code, server)| Invite::Party(code, server));
     }
     None
@@ -178,9 +184,8 @@ fn channel_id() -> String {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
         .collect();
-    // This app's own channel name: until 2.0.3 it was ytm-rs's, and the two apps
-    // handed their launches to whichever of them held it.
-    let mut name = format!("bitchord-jam-{}", if user.is_empty() { "default".to_owned() } else { user });
+    // Auralis's own channel: a running BitChord must not take its launches.
+    let mut name = format!("auralis-jam-{}", if user.is_empty() { "default".to_owned() } else { user });
     if let Some(dir) = std::env::var_os("YTM_DATA_DIR") {
         use std::hash::{Hash, Hasher};
         let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -197,7 +202,7 @@ fn channel_id() -> String {
 fn runtime_dir(xdg: Option<std::ffi::OsString>, tmp: &std::path::Path, uid: u32) -> std::path::PathBuf {
     match xdg.map(std::path::PathBuf::from) {
         Some(dir) if dir.has_root() => dir,
-        _ => tmp.join(format!("bitchord-{uid}")),
+        _ => tmp.join(format!("auralis-{uid}")),
     }
 }
 
@@ -596,20 +601,18 @@ mod win {
     }
 }
 
-/// Register the `bitchord:` URL protocol for this user, pointing at this exe. The
-/// party's invite links (`bitchord://party/CODE`) need it. Call only from an
-/// installed copy, so dev builds don't take the protocol over. A `ytm-rs:` class an
-/// earlier version wrote is dropped when it opens this exe — ytm-rs's own
-/// registration is left alone.
+/// Register the `auralis:` URL protocol for this user, pointing at this exe. The
+/// party's invite links (`auralis://party/CODE`) need it. Call only from an
+/// installed copy, so dev builds don't take the protocol over. BitChord's and
+/// ytm-rs's own classes are never touched: they belong to those apps.
 #[cfg(windows)]
 pub fn register_protocol() {
     match std::env::current_exe() {
         Ok(exe) => {
             let exe = exe.to_string_lossy();
-            if let Err(e) = win::register_at(HKEY_CURRENT_USER, r"Software\Classes\bitchord", &exe) {
-                log::warn!("registering the bitchord: protocol: {e}");
+            if let Err(e) = win::register_at(HKEY_CURRENT_USER, r"Software\Classes\auralis", &exe) {
+                log::warn!("registering the auralis: protocol: {e}");
             }
-            win::unregister_if_ours(HKEY_CURRENT_USER, r"Software\Classes\ytm-rs", &exe);
         }
         Err(e) => log::warn!("registering the link protocols: {e}"),
     }
@@ -636,6 +639,7 @@ mod tests {
         assert_eq!(parse("ytm-rs://jam/ABC0I1"), Some(Invite::Jam("ABC011".into())));
         assert_eq!(parse("ytm-rs://jam/ABCOIL"), Some(Invite::Jam("ABC011".into())));
         assert_eq!(parse("bitchord://party/XYZ789"), Some(Invite::Party("XYZ789".into(), None)));
+        assert_eq!(parse("auralis://party/XYZ789"), Some(Invite::Party("XYZ789".into(), None)));
         assert_eq!(
             parse("https://bitchord.kushagrasingh.in/invite/xyz789?server=party.example.com"),
             Some(Invite::Party("XYZ789".into(), Some("https://party.example.com".into())))
@@ -691,7 +695,7 @@ mod tests {
     #[test]
     fn channel_name_is_per_user() {
         let name = channel_id();
-        assert!(name.starts_with("bitchord-jam-"), "{name}");
+        assert!(name.starts_with("auralis-jam-"), "{name}");
         // The Windows pipe form keeps its prefix; the Unix socket form is a plain name.
         assert!(!name.contains('\\'));
     }
@@ -702,7 +706,7 @@ mod tests {
         assert_eq!(runtime_dir(Some("/run/user/1000".into()), tmp, 1000), std::path::Path::new("/run/user/1000"));
         // Unset, empty or relative: our own directory in the temp dir, never the working one.
         for xdg in [None, Some("".into()), Some("run".into())] {
-            assert_eq!(runtime_dir(xdg, tmp, 1000), std::path::Path::new("/tmp/bitchord-1000"));
+            assert_eq!(runtime_dir(xdg, tmp, 1000), std::path::Path::new("/tmp/auralis-1000"));
         }
     }
 
@@ -711,7 +715,7 @@ mod tests {
     fn single_instance_socket() {
         use std::os::unix::fs::PermissionsExt;
         use std::os::unix::net::{UnixListener, UnixStream};
-        let dir = std::env::temp_dir().join(format!("bitchord-deeplink-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("auralis-deeplink-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir(&dir).unwrap();
         let uid = unsafe { libc::getuid() };
@@ -756,10 +760,10 @@ mod tests {
     fn register_under_scratch_key() {
         use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegDeleteTreeW, RegGetValueW};
         use windows::core::HSTRING;
-        let key = format!(r"Software\Classes\bitchord-deeplink-test-{}", std::process::id());
+        let key = format!(r"Software\Classes\auralis-deeplink-test-{}", std::process::id());
         // `register_at` lives in `mod win` (`pub(super)`): reachable from here only
         // through the module path, not via `use super::*`.
-        win::register_at(HKEY_CURRENT_USER, &key, r"C:\x\bitchord.exe").unwrap();
+        win::register_at(HKEY_CURRENT_USER, &key, r"C:\x\auralis.exe").unwrap();
         let read = |sub: &str, name: &str| -> String {
             let mut buf = [0u16; 256];
             let mut len = (buf.len() * 2) as u32;
@@ -785,8 +789,8 @@ mod tests {
         }
         assert_eq!(results.0, format!("URL:{} Protocol", key.rsplit('\\').next().unwrap()));
         assert_eq!(results.1, "");
-        assert_eq!(results.2, r#""C:\x\bitchord.exe",0"#);
-        assert_eq!(results.3, r#""C:\x\bitchord.exe" "%1""#);
+        assert_eq!(results.2, r#""C:\x\auralis.exe",0"#);
+        assert_eq!(results.3, r#""C:\x\auralis.exe" "%1""#);
     }
 
     #[cfg(windows)]

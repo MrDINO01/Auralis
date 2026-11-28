@@ -280,12 +280,12 @@ mod tests {
 
     #[test]
     fn clears_the_cache_and_keeps_the_rest() {
-        let dir = std::env::temp_dir().join("bitchord-cache-test");
+        let dir = std::env::temp_dir().join("auralis-cache-test");
         let _ = std::fs::remove_dir_all(&dir);
         for (path, len) in [
             ("thumbs/a", 100),
             ("webview-lyrics/EBWebView/Default/Cookies", 50),
-            ("updates/bitchord-setup.exe", 1000),
+            ("updates/auralis-setup.exe", 1000),
             ("lyrics/song.lrc", 7),
             ("webview/Cookies", 9),
             ("app.ron", 3),
@@ -297,7 +297,7 @@ mod tests {
         }
         assert_eq!(size(&dir), 1150);
         assert_eq!(clear(&dir, true), 150);
-        assert!(dir.join("updates/bitchord-setup.exe").exists());
+        assert!(dir.join("updates/auralis-setup.exe").exists());
         assert!(dir.join("thumbs").is_dir() && !dir.join("thumbs/a").exists());
         assert!(!dir.join("webview-lyrics/EBWebView").exists());
         assert_eq!(clear(&dir, false), 1000);
@@ -321,7 +321,7 @@ mod tests {
 
     #[test]
     fn usage_splits_into_its_parts() {
-        let root = std::env::temp_dir().join(format!("bitchord-usage-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("auralis-usage-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let (data, songs) = (root.join("data"), root.join("music"));
         for (path, len) in [

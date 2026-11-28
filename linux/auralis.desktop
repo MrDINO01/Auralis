@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Auralis
+GenericName=Music Player
+Comment=Native Auralis music client
+Exec=auralis %u
+Icon=auralis
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=music;player;
+StartupWMClass=auralis
+MimeType=x-scheme-handler/auralis;

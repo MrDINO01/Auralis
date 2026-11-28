@@ -120,7 +120,7 @@ impl Tray {
         let (w, h) = png.dimensions();
         let icon = TrayIconBuilder::new()
             .with_icon(tray_icon::Icon::from_rgba(png.into_raw(), w, h)?)
-            .with_tooltip("BitChord")
+            .with_tooltip("Auralis")
             .with_menu(Box::new(menu.menu))
             .with_menu_on_left_click(false)
             .build()?;
@@ -166,11 +166,11 @@ impl Tray {
     }
 }
 
-/// "BitChord", with the song under it. Windows cuts a tooltip off at 127 characters
+/// "Auralis", with the song under it. Windows cuts a tooltip off at 127 characters
 /// (UTF-16 ones), so a long one ends in "…" there instead.
 fn tooltip(song: Option<&str>) -> String {
-    let Some(song) = song else { return "BitChord".to_owned() };
-    cut(&format!("BitChord\n{song}"), 127, |g| g.encode_utf16().count())
+    let Some(song) = song else { return "Auralis".to_owned() };
+    cut(&format!("Auralis\n{song}"), 127, |g| g.encode_utf16().count())
 }
 
 /// The song line at the top of the menu. The menu is as wide as its widest item, so a
@@ -216,12 +216,12 @@ struct TrayMenu {
 impl TrayMenu {
     fn new(playing: bool, autostart_on: bool) -> Self {
         let song = MenuItem::with_id("song", "Nothing playing", false, None);
-        let open = MenuItem::with_id("show", "Open BitChord", true, None);
+        let open = MenuItem::with_id("show", "Open Auralis", true, None);
         let previous = MenuItem::with_id("previous", "Previous", false, None);
         let play = MenuItem::with_id("play-pause", if playing { "Pause" } else { "Play" }, false, None);
         let next = MenuItem::with_id("next", "Next", false, None);
         let autostart = CheckMenuItem::with_id("autostart", "Launch at login", true, autostart_on, None);
-        let quit = MenuItem::with_id("quit", "Quit BitChord", true, None);
+        let quit = MenuItem::with_id("quit", "Quit Auralis", true, None);
         let menu = Menu::with_items(&[
             &song,
             &PredefinedMenuItem::separator(),
@@ -253,7 +253,7 @@ fn build(png: image::RgbaImage, playing: bool, autostart_on: bool) -> anyhow::Re
     let (w, h) = png.dimensions();
     let icon = TrayIconBuilder::new()
         .with_icon(tray_icon::Icon::from_rgba(png.into_raw(), w, h)?)
-        .with_tooltip("BitChord")
+        .with_tooltip("Auralis")
         .with_menu(Box::new(menu.menu))
         .with_menu_on_left_click(false)
         .build()?;
@@ -431,15 +431,15 @@ mod tests {
 
     #[test]
     fn tooltip_fits_windows() {
-        assert_eq!(tooltip(None), "BitChord");
-        assert_eq!(tooltip(Some("Song — Artist")), "BitChord\nSong — Artist");
+        assert_eq!(tooltip(None), "Auralis");
+        assert_eq!(tooltip(Some("Song — Artist")), "Auralis\nSong — Artist");
         // Just fits: left as it is.
-        let fits = "a".repeat(127 - 9);
-        assert_eq!(tooltip(Some(&fits)), format!("BitChord\n{fits}"));
-        assert_eq!(tooltip(Some(&"a".repeat(200))), format!("BitChord\n{}…", "a".repeat(117)));
+        let fits = "a".repeat(127 - 8);
+        assert_eq!(tooltip(Some(&fits)), format!("Auralis\n{fits}"));
+        assert_eq!(tooltip(Some(&"a".repeat(200))), format!("Auralis\n{}…", "a".repeat(118)));
         // Cut between characters, never inside one (an emoji is two UTF-16 ones).
         let emoji = tooltip(Some(&"😀".repeat(100)));
-        assert_eq!(emoji, format!("BitChord\n{}…", "😀".repeat(58)));
+        assert_eq!(emoji, format!("Auralis\n{}…", "😀".repeat(59)));
         assert!(emoji.encode_utf16().count() <= 127);
     }
 
