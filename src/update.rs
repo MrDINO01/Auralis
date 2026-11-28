@@ -1,5 +1,10 @@
 //! Automatic updates from GitHub releases.
 //!
+//! Auralis 1.0.0 has no release repository yet, so [`ENABLED`] is false: no check
+//! runs at launch, and Settings says updates are off. The machinery below stays
+//! intact for 1.1, when a feed exists; a dev build can still point
+//! `YTM_UPDATE_FEED` at a release list to exercise it.
+//!
 //! The installed app (Inno Setup, per-user) checks the latest release at startup and
 //! every few hours, downloads a newer installer in the background, and runs it
 //! silently when the app closes, or right away when the user picks "Restart to
@@ -9,7 +14,7 @@
 //! tarball and renames the new binary over itself as it closes. On macOS, the copy
 //! installed from the disk image downloads the new one and puts the app from it in
 //! place of its own as it closes. A copy from the Linux .deb (a `deb.txt` beside the
-//! binary, in /usr/lib/bitchord) can't replace itself: it only says a new version is
+//! binary, in /usr/lib/auralis) can't replace itself: it only says a new version is
 //! out ([`State::Available`]), and the new .deb installs over it. The Arch package (a
 //! `pacman.txt` there instead) does the same with the new package. Every platform has
 //! a portable build too (a `portable.txt` marker; inside the app bundle on macOS),
@@ -27,10 +32,17 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-const LATEST: &str = "https://api.github.com/repos/LoserDenji/Bitchord-Desktop-Revived/releases/latest";
-const ALL_RELEASES: &str = "https://api.github.com/repos/LoserDenji/Bitchord-Desktop-Revived/releases";
-const BY_TAG: &str = "https://api.github.com/repos/LoserDenji/Bitchord-Desktop-Revived/releases/tags/v";
-pub const RELEASES: &str = "https://github.com/LoserDenji/Bitchord-Desktop-Revived/releases";
+/// Whether this release looks for updates. Off until Auralis has a release feed of
+/// its own; `YTM_UPDATE_FEED` turns the checks on for a dev build.
+pub const ENABLED: bool = false;
+
+/// The release feed. Empty until the Auralis repository exists: nothing here may
+/// point at BitChord's releases.
+const LATEST: &str = "";
+const ALL_RELEASES: &str = "";
+const BY_TAG: &str = "";
+/// The project's releases page, for the notes' "on GitHub" link. Hidden while empty.
+pub const RELEASES: &str = "";
 
 /// Release notes by version: `None` while fetching or when there are none.
 type Notes = Arc<Mutex<std::collections::HashMap<String, Option<String>>>>;
@@ -44,7 +56,7 @@ pub enum State {
     /// `url` is its .deb download.
     Available { version: String, url: String },
     Downloading { version: String, percent: u8 },
-    /// `installer` is the setup exe, or for the portable build the new bitchord.exe.
+    /// `installer` is the setup exe, or for the portable build the new auralis.exe.
     Ready { version: String, installer: PathBuf },
     Failed(String),
 }
@@ -95,7 +107,7 @@ pub fn installed() -> bool {
 }
 
 /// Whether this copy was installed from the .deb, which marks it with `deb.txt` beside
-/// the binary (/usr/lib/bitchord). Apt owns it, so it never replaces itself.
+/// the binary (/usr/lib/auralis). Apt owns it, so it never replaces itself.
 pub fn deb() -> bool {
     static DEB: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *DEB.get_or_init(|| {
@@ -127,7 +139,7 @@ pub fn package_step() -> &'static str {
     }
 }
 
-/// The `.app` bundle a binary is in (`bitchord.app/Contents/MacOS/bitchord`).
+/// The `.app` bundle a binary is in (`auralis.app/Contents/MacOS/auralis`).
 fn bundle_of(exe: &Path) -> Option<&Path> {
     exe.ancestors().nth(3).filter(|a| a.extension().is_some_and(|x| x == "app"))
 }
@@ -142,7 +154,7 @@ fn deb_version(version: &str) -> String {
 /// a nightly (`2.0.2-nightly.20261114`) is `2.0.2.nightly.20261114`, which pacman puts
 /// after its version too.
 fn pacman_package(version: &str, arch: &str) -> String {
-    format!("bitchord-{}-1-{arch}.pkg.tar.zst", version.replace('-', "."))
+    format!("auralis-{}-1-{arch}.pkg.tar.zst", version.replace('-', "."))
 }
 
 /// The release asset this copy updates from. The release workflow names them all
@@ -161,11 +173,11 @@ fn asset_name(version: &str) -> String {
     }
     if cfg!(target_os = "linux") && deb() {
         let arch = if arch == "x86_64" { "amd64" } else if arch == "aarch64" { "arm64" } else { arch };
-        return format!("bitchord_{}_{arch}.deb", deb_version(version));
+        return format!("auralis_{}_{arch}.deb", deb_version(version));
     }
     if cfg!(target_os = "linux") {
         let kind = if portable { "portable-" } else { "" };
-        return format!("bitchord-{kind}{version}-linux-{arch}.tar.gz");
+        return format!("auralis-{kind}{version}-linux-{arch}.tar.gz");
     }
     // ARM64 Windows builds have their own assets; x64 keeps the original names.
     let (suffix, setup) = if cfg!(target_os = "macos") {
@@ -173,7 +185,7 @@ fn asset_name(version: &str) -> String {
     } else {
         (if cfg!(target_arch = "aarch64") { "-arm64" } else { "" }.to_owned(), "exe")
     };
-    if portable { format!("bitchord-portable-{version}{suffix}.zip") } else { format!("bitchord-setup-{version}{suffix}.{setup}") }
+    if portable { format!("auralis-portable-{version}{suffix}.zip") } else { format!("auralis-setup-{version}{suffix}.{setup}") }
 }
 
 /// The portable build's folder: the download ships a `portable.txt` beside the exe
@@ -263,6 +275,9 @@ impl Updater {
     /// they're asked for; `None` until they arrive, or if the release has none.
     pub fn notes(&self, version: &str) -> Option<String> {
         let version = version.trim_start_matches('v').to_owned();
+        if BY_TAG.is_empty() {
+            return None;
+        }
         {
             let mut notes = self.notes.lock().unwrap();
             if let Some(n) = notes.get(&version) {
@@ -344,7 +359,12 @@ impl Updater {
     async fn run(&self, nightly: bool) -> anyhow::Result<State> {
         let http = client()?;
         // Nightlies are prereleases, which the latest release never is: they're in the list.
-        let feed = std::env::var("YTM_UPDATE_FEED").unwrap_or_else(|_| if nightly { format!("{ALL_RELEASES}?per_page=30") } else { LATEST.to_owned() });
+        let feed = match std::env::var("YTM_UPDATE_FEED") {
+            Ok(feed) if !feed.is_empty() => feed,
+            _ if ALL_RELEASES.is_empty() => anyhow::bail!("no Auralis release feed yet"),
+            _ if nightly => format!("{ALL_RELEASES}?per_page=30"),
+            _ => LATEST.to_owned(),
+        };
         let feed: serde_json::Value = http.get(feed).send().await?.error_for_status()?.json().await?;
         let release = Self::pick_release(feed, nightly).ok_or_else(|| anyhow::anyhow!("no releases found"))?;
         let tag = release["tag_name"].as_str().unwrap_or_default();
@@ -410,7 +430,7 @@ impl Updater {
                 }
             }
         }
-        let unpacked = self.dir.join(format!("bitchord-{version}"));
+        let unpacked = self.dir.join(format!("auralis-{version}"));
         let ready = if cfg!(target_os = "macos") {
             // The macOS release ships a dmg (installed copies and portable ones alike).
             open_dmg(&path, &unpacked)?
@@ -465,7 +485,7 @@ impl Updater {
             return;
         }
         // A running setup executable cannot be deleted by the profile reset.
-        if let Err(e) = launch_staged_installer(installer, exe, script("%BITCHORD_UPDATE_SETUP%", "%BITCHORD_UPDATE_APP%")) {
+        if let Err(e) = launch_staged_installer(installer, exe, script("%AURALIS_UPDATE_SETUP%", "%AURALIS_UPDATE_APP%")) {
             log::warn!("update: couldn't start the installer: {e:#}");
         }
     }
@@ -485,15 +505,15 @@ fn launch_staged_installer(installer: &Path, exe: &Path, mut script: String) -> 
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
         Err(e) => return Err(e.into()),
     }
-    let stage = tempfile::Builder::new().prefix("bitchord-update-").tempdir_in(&temp)?;
+    let stage = tempfile::Builder::new().prefix("auralis-update-").tempdir_in(&temp)?;
     let setup = stage.path().join("setup.exe");
     std::fs::copy(installer, &setup)?;
     // The detached command owns the copy once it starts; remove it on either setup exit path.
-    script += r#" & del "%BITCHORD_UPDATE_SETUP%" & rd "%BITCHORD_UPDATE_STAGE%""#;
+    script += r#" & del "%AURALIS_UPDATE_SETUP%" & rd "%AURALIS_UPDATE_STAGE%""#;
     log::info!("update: installing {}", setup.display());
     detached_cmd().arg("/D").arg("/V:OFF").arg("/C").raw_arg(script)
-        .current_dir(temp).env("BITCHORD_UPDATE_SETUP", setup).env("BITCHORD_UPDATE_APP", exe)
-        .env("BITCHORD_UPDATE_STAGE", stage.path()).spawn()?;
+        .current_dir(temp).env("AURALIS_UPDATE_SETUP", setup).env("AURALIS_UPDATE_APP", exe)
+        .env("AURALIS_UPDATE_STAGE", stage.path()).spawn()?;
     let _ = stage.keep();
     Ok(())
 }
@@ -528,7 +548,7 @@ fn swap_exe(new: &Path, exe: &Path, relaunch: bool) {
 #[cfg(unix)]
 fn replace_binary(new: &Path, exe: &Path, relaunch: bool) {
     use std::os::unix::fs::PermissionsExt;
-    let tmp = exe.with_file_name(".bitchord.new");
+    let tmp = exe.with_file_name(".auralis.new");
     if std::env::var_os("YTM_UPDATE_DRYRUN").is_some() {
         log::info!("update (dry run): {} over {}", new.display(), exe.display());
         return;
@@ -554,7 +574,7 @@ fn replace_binary(new: &Path, exe: &Path, relaunch: bool) {
 #[cfg(target_os = "macos")]
 fn replace_bundle(new: &Path, app: &Path, relaunch: bool) {
     let parent = app.parent().unwrap_or(Path::new("/"));
-    let (tmp, old) = (parent.join(".bitchord.app.new"), parent.join(".bitchord.app.old"));
+    let (tmp, old) = (parent.join(".auralis.app.new"), parent.join(".auralis.app.old"));
     if std::env::var_os("YTM_UPDATE_DRYRUN").is_some() {
         log::info!("update (dry run): {} in place of {}", new.display(), app.display());
         return;
@@ -592,16 +612,16 @@ fn open_dmg(dmg: &Path, dir: &Path) -> anyhow::Result<PathBuf> {
     std::fs::create_dir_all(&mnt)?;
     let attached = std::process::Command::new("hdiutil").args(["attach", "-nobrowse", "-readonly", "-noautoopen", "-quiet", "-mountpoint"]).arg(&mnt).arg(dmg).status()?;
     anyhow::ensure!(attached.success(), "couldn't open {}", dmg.display());
-    let copied = std::process::Command::new("ditto").arg(mnt.join("bitchord.app")).arg(dir.join("bitchord.app")).status();
+    let copied = std::process::Command::new("ditto").arg(mnt.join("auralis.app")).arg(dir.join("auralis.app")).status();
     let _ = std::process::Command::new("hdiutil").args(["detach", "-quiet"]).arg(&mnt).status();
-    let exe = dir.join("bitchord.app/Contents/MacOS/bitchord");
+    let exe = dir.join("auralis.app/Contents/MacOS/auralis");
     anyhow::ensure!(copied.is_ok_and(|s| s.success()) && exe.exists(), "couldn't copy the app out of {}", dmg.display());
     Ok(exe)
 }
 
 /// The new binary from a downloaded update (the portable zip, or on Linux the tarball),
 /// unpacked into `dir` with tar (on Windows, its own). Both downloads keep everything
-/// one folder down (`BitChord\` in the zip, `bitchord-<version>-linux-x86_64/` in the
+/// one folder down (`Auralis\` in the zip, `auralis-<version>-linux-x86_64/` in the
 /// tarball), so the binary is looked for at the top level and one level in.
 fn unzip_exe(zip: &Path, dir: &Path) -> anyhow::Result<PathBuf> {
     let _ = std::fs::remove_dir_all(dir);
@@ -625,17 +645,17 @@ fn unzip_exe(zip: &Path, dir: &Path) -> anyhow::Result<PathBuf> {
     #[cfg(windows)]
     let exe = std::fs::read_dir(dir)?
         .flatten()
-        .map(|e| if e.path().is_dir() { e.path().join("bitchord.exe") } else { e.path() })
-        .find(|p| p.is_file() && p.file_name().is_some_and(|n| n == "bitchord.exe"))
-        .unwrap_or_else(|| dir.join("bitchord.exe"));
+        .map(|e| if e.path().is_dir() { e.path().join("auralis.exe") } else { e.path() })
+        .find(|p| p.is_file() && p.file_name().is_some_and(|n| n == "auralis.exe"))
+        .unwrap_or_else(|| dir.join("auralis.exe"));
     // On macOS the tarball would carry the app bundle; the release's downloads are
-    // tarballs on Linux and zips on Windows, so this branch sees `bitchord` binaries.
+    // tarballs on Linux and zips on Windows, so this branch sees `auralis` binaries.
     #[cfg(not(windows))]
     let exe = std::fs::read_dir(dir)?
         .flatten()
-        .flat_map(|e| [e.path().join("bitchord"), e.path().join("bitchord.app/Contents/MacOS/bitchord")])
+        .flat_map(|e| [e.path().join("auralis"), e.path().join("auralis.app/Contents/MacOS/auralis")])
         .find(|p| p.is_file())
-        .unwrap_or_else(|| dir.join("bitchord"));
+        .unwrap_or_else(|| dir.join("auralis"));
     anyhow::ensure!(status.success() && exe.exists(), "couldn't unpack {}", zip.display());
     Ok(exe)
 }
@@ -670,7 +690,7 @@ fn run_detached(script: &str) {
 }
 
 fn client() -> anyhow::Result<reqwest::Client> {
-    Ok(crate::proxy::apply(reqwest::Client::builder()).user_agent(concat!("bitchord/", env!("CARGO_PKG_VERSION"))).connect_timeout(std::time::Duration::from_secs(10)).read_timeout(std::time::Duration::from_secs(30)).build()?)
+    Ok(crate::proxy::apply(reqwest::Client::builder()).user_agent(concat!("auralis/", env!("CARGO_PKG_VERSION"))).connect_timeout(std::time::Duration::from_secs(10)).read_timeout(std::time::Duration::from_secs(30)).build()?)
 }
 
 #[cfg(test)]
@@ -701,9 +721,9 @@ mod tests {
     fn package_names() {
         assert_eq!(deb_version("2.0.2"), "2.0.2");
         assert_eq!(deb_version("2.0.2-nightly.20261114"), "2.0.2+nightly.20261114");
-        assert_eq!(pacman_package("2.0.2", "x86_64"), "bitchord-2.0.2-1-x86_64.pkg.tar.zst");
-        assert_eq!(pacman_package("2.0.2-nightly.20261114", "x86_64"), "bitchord-2.0.2.nightly.20261114-1-x86_64.pkg.tar.zst");
-        assert_eq!(pacman_package("2.0.2-nightly.20261114.2", "x86_64"), "bitchord-2.0.2.nightly.20261114.2-1-x86_64.pkg.tar.zst");
+        assert_eq!(pacman_package("2.0.2", "x86_64"), "auralis-2.0.2-1-x86_64.pkg.tar.zst");
+        assert_eq!(pacman_package("2.0.2-nightly.20261114", "x86_64"), "auralis-2.0.2.nightly.20261114-1-x86_64.pkg.tar.zst");
+        assert_eq!(pacman_package("2.0.2-nightly.20261114.2", "x86_64"), "auralis-2.0.2.nightly.20261114.2-1-x86_64.pkg.tar.zst");
     }
 
     #[test]

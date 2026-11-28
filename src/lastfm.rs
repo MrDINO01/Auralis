@@ -1,7 +1,7 @@
 //! Last.fm scrobbling: "now playing" when a song starts, and a scrobble once it has
 //! played half its length or 4 minutes (Last.fm's rule; songs under 30 s don't count).
 //!
-//! Sign-in is Last.fm's desktop flow: get a token, let the user allow BitChord in the
+//! Sign-in is Last.fm's desktop flow: get a token, let the user allow Auralis in the
 //! browser, then trade the token for a session key (kept in Credential Manager).
 //! Scrobbles that can't be sent (offline, Last.fm down) wait in `lastfm_queue.json`
 //! and go out with the next one.
@@ -14,22 +14,26 @@ use md5::{Digest, Md5};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// This build's API credentials, from the account this project registered at
+/// This build's API credentials, from an account registered at
 /// <https://www.last.fm/api/accounts/create> and set at build time
-/// (`BITCHORD_LASTFM_API_KEY` / `BITCHORD_LASTFM_SECRET`). Until 2.0.3 the fork sent
-/// ytm-rs's key: users approved "ytm-rs" on Last.fm and their scrobbles counted
-/// against its quota. A build without its own (empty here) keeps scrobbling off
-/// rather than do that again.
-const API_KEY: &str = match option_env!("BITCHORD_LASTFM_API_KEY") {
+/// (`AURALIS_LASTFM_API_KEY` / `AURALIS_LASTFM_SECRET`). A build without its own
+/// (empty here) keeps scrobbling off rather than borrow another project's key and
+/// spend its quota.
+const API_KEY: &str = match option_env!("AURALIS_LASTFM_API_KEY") {
     Some(k) if !k.is_empty() => k,
     _ => "",
 };
-const SECRET: &str = match option_env!("BITCHORD_LASTFM_SECRET") {
+const SECRET: &str = match option_env!("AURALIS_LASTFM_SECRET") {
     Some(s) if !s.is_empty() => s,
     _ => "",
 };
 /// Whether this build can talk to Last.fm as itself.
 const CONFIGURED: bool = !API_KEY.is_empty() && !SECRET.is_empty();
+
+/// Whether this build has Auralis's own Last.fm credentials (off in 1.0.0).
+pub const fn configured() -> bool {
+    CONFIGURED
+}
 const ROOT: &str = "https://ws.audioscrobbler.com/2.0/";
 const VAULT: &str = "lastfm";
 /// Last.fm takes up to 50 scrobbles per request.
@@ -100,7 +104,7 @@ pub fn sign_out() {
     crate::vault::delete(VAULT, &st.data_dir);
 }
 
-/// Ask the user to allow BitChord on last.fm (in their browser) and wait until they
+/// Ask the user to allow Auralis on last.fm (in their browser) and wait until they
 /// do. Returns the account name.
 pub async fn sign_in(http: &reqwest::Client) -> anyhow::Result<String> {
     if !CONFIGURED {

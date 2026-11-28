@@ -26,9 +26,18 @@ use serde_json::{Value, json};
 use tokio::sync::Mutex;
 use tokio_tungstenite::tungstenite::Message;
 
-/// BitChord's own Discord application (DiscordApplication.kt): what buttons and
-/// the external-artwork mirror are filed under.
-pub const APPLICATION_ID: &str = "1543679166967193620";
+/// Auralis's own Discord application: what buttons and the external-artwork mirror
+/// are filed under. Empty until the app exists; a build without one keeps account
+/// linking off rather than file Auralis's cards under BitChord's application.
+pub const APPLICATION_ID: &str = match option_env!("AURALIS_DISCORD_APPLICATION_ID") {
+    Some(id) if !id.is_empty() => id,
+    _ => "",
+};
+
+/// Whether this build can link an account at all.
+pub const fn configured() -> bool {
+    !APPLICATION_ID.is_empty()
+}
 const GATEWAY: &str = "wss://gateway.discord.gg/?v=9&encoding=json";
 const API: &str = "https://discord.com/api/v9";
 
@@ -116,7 +125,7 @@ fn gateway_activity(c: &crate::discord::Card, large: Option<String>, small: Opti
         }
         activity["assets"] = assets;
     }
-    if activity.get("assets").is_some() || !c.buttons.is_empty() {
+    if (activity.get("assets").is_some() || !c.buttons.is_empty()) && configured() {
         activity["application_id"] = json!(APPLICATION_ID);
     }
     if !c.buttons.is_empty() {
@@ -473,6 +482,9 @@ impl Service {
     /// cached (ArtworkCache). A mirror that wouldn't come keeps the raw URL, as
     /// RpcImage.ExternalImage does.
     async fn external_asset(&self, token: &str, image_url: &str) -> Option<String> {
+        if !configured() {
+            return None;
+        }
         let mut cache = self.artwork.lock().await;
         if let Some((asset, _)) = cache.get(image_url).filter(|(asset, at)| asset.is_some() || at.elapsed() < Duration::from_secs(60)) {
             return asset.clone();
@@ -671,7 +683,7 @@ mod tests {
     fn gateway_card_preserves_small_image_links_and_elapsed_time() {
         let mut c = crate::discord::Card::default();
         c.kind = crate::discord::Kind::Playing;
-        c.name = Some("BitChord Test".into());
+        c.name = Some("Auralis Test".into());
         c.status = crate::discord::Status::Line1;
         c.lines[0] = Some(crate::discord::Line { text: "Song".into(), url: Some("https://example.com/song".into()) });
         c.lines[2] = Some(crate::discord::Line { text: "Cover".into(), url: None });
@@ -680,7 +692,7 @@ mod tests {
         c.times = Some((50, None));
         c.buttons = vec![("Link".into(), "https://example.com".into())];
         let activity = gateway_activity(&c, Some("mp:large".into()), Some("mp:small".into()));
-        assert_eq!(activity["application_id"], APPLICATION_ID);
+        assert!(activity.get("application_id").is_none());
         assert_eq!(activity["type"], 0);
         assert_eq!(activity["status_display_type"], 2);
         assert_eq!(activity["timestamps"], json!({"start": 50}));

@@ -16,6 +16,14 @@ const LINKED_W: f32 = CONTROL_W + 8.0 + 34.0;
 const CARD_W: f32 = 340.0;
 
 pub(super) fn settings(app: &mut App, ui: &mut Ui) {
+    // 1.0.0 ships without an Auralis Discord application, and BitChord's is not
+    // borrowed: with neither, there is nothing here that could work.
+    if !discord::configured() && !crate::discord_link::configured() {
+        settings_section(ui, "Discord", None, None, |ui| {
+            setting_row(ui, "Rich Presence", Some("Off in Auralis 1.0.0: it needs an Auralis Discord application, which this build doesn't have yet."), |_| {});
+        });
+        return;
+    }
     connection(app, ui);
     let mut prefs = app.discord_prefs.clone();
     let mut enabled = app.discord_enabled;
@@ -55,6 +63,12 @@ pub(super) fn settings(app: &mut App, ui: &mut Ui) {
 }
 
 fn connection(app: &mut App, ui: &mut Ui) {
+    if !crate::discord_link::configured() {
+        settings_section(ui, "Discord connection", None, None, |ui| {
+            setting_row(ui, "Link Discord", Some("Off in this build: account linking needs an Auralis Discord application."), |_| {});
+        });
+        return;
+    }
     let linked = app.discord_link_token.is_some();
     let (mut connect, mut disconnect) = (false, false);
     settings_section(ui, "Discord connection", None, None, |ui| {
@@ -108,7 +122,7 @@ fn rest(app: &App, ui: &mut Ui, prefs: &mut Prefs) {
             dropdown(ui, "Activity type", &mut prefs.kind, &[Kind::Listening, Kind::Playing], |k| k.label().into());
         });
         divider(ui);
-        setting_row(ui, "App name", Some("Leave blank for BitChord PC. Supports the same variables as the activity text."), |ui| {
+        setting_row(ui, "App name", Some("Leave blank for Auralis. Supports the same variables as the activity text."), |ui| {
             text_field(ui, "Discord app name", &mut prefs.app_name, discord::APP_NAME, 256);
         });
         ui.add_enabled_ui(on, |ui| {
@@ -145,7 +159,10 @@ fn rest(app: &App, ui: &mut Ui, prefs: &mut Prefs) {
                         if prefs.links[i] {
                             divider(ui);
                             setting_row(ui, "Metadata link", None, |ui| {
-                                let pages = [Page::Song, Page::Artist, Page::Album, Page::Jam, Page::Project];
+                                let pages: Vec<Page> = [Page::Song, Page::Artist, Page::Album, Page::Jam, Page::Project]
+                                    .into_iter()
+                                    .filter(|p| *p != Page::Project || !discord::PROJECT_URL.is_empty())
+                                    .collect();
                                 dropdown(ui, "Metadata link", &mut prefs.template_links[i], &pages, |p| p.label().into());
                             });
                         }
@@ -289,7 +306,8 @@ fn image_mode(app: &App, ui: &mut Ui, prefs: &mut discord_artwork::ImagePrefs, s
 fn button_settings(ui: &mut Ui, prefs: &mut Prefs, i: usize, name: &str) {
     divider(ui);
     setting_row(ui, name, None, |ui| {
-        dropdown(ui, name, &mut prefs.buttons[i], &Page::ALL, |p| p.label().into());
+        let pages: Vec<Page> = Page::ALL.into_iter().filter(|p| *p != Page::Project || !discord::PROJECT_URL.is_empty()).collect();
+        dropdown(ui, name, &mut prefs.buttons[i], &pages, |p| p.label().into());
     });
     if prefs.buttons[i] == Page::None {
         return;
@@ -375,7 +393,7 @@ fn link_toggle(ui: &mut Ui, on: &mut bool, name: &str, enabled: bool) {
     let t = theme::anim_bool(ui.ctx(), resp.id.with("t"), value && enabled, 0.16);
     let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered() && enabled, 0.12);
     // On, it's the accent, like the switches.
-    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::RED);
+    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::BRAND);
     let fade = if enabled { 1.0 } else { 0.45 };
     let off = theme::glass(0.06 + 0.06 * h);
     ui.painter().circle_filled(rect.center(), 17.0, theme::with_alpha(theme::lerp_color(off, accent, t), fade));
@@ -414,7 +432,7 @@ fn example() -> Presence {
         artist_id: None,
         album: Some("Album".into()),
         album_id: None,
-        art: Some(discord::ICON.into()),
+        art: None,
         artist_art: None,
         quality: Some("Lossless - 1411 kbps - 44.1 kHz".into()),
         duration_ms: 205_000,
@@ -665,10 +683,9 @@ fn paint_picture(ui: &Ui, r: Rect, picture: &Picture, radius: f32, slot: &str, a
 }
 
 fn preview_uri<'a>(ui: &Ui, url: &'a str) -> &'a str {
-    if url == discord::ICON {
-        const URI: &str = "bytes://discord-app-icon.png";
-        ui.ctx().include_bytes(URI, discord::ICON_BYTES);
-        URI
+    if url == discord::ICON_PREVIEW || (!discord::ICON.is_empty() && url == discord::ICON) {
+        ui.ctx().include_bytes(discord::ICON_PREVIEW, discord::ICON_BYTES);
+        discord::ICON_PREVIEW
     } else {
         url
     }
@@ -737,7 +754,7 @@ fn member_row(ui: &mut Ui, c: &Card, name: &str, avatar: Option<&str>, width: f3
     let (rect, _) = ui.allocate_exact_size(vec2(width, 52.0), Sense::hover());
     ui.painter().rect_filled(rect, 8.0, theme::glass(0.07));
     let pic = Rect::from_center_size(pos2(rect.left() + 26.0, rect.center().y), Vec2::splat(34.0));
-    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::RED);
+    let accent = ui.ctx().data(|d| d.get_temp::<Color32>(egui::Id::unique("accent"))).unwrap_or(theme::BRAND);
     ui.painter().circle_filled(pic.center(), 17.0, accent);
     if let Some(url) = avatar {
         widgets::paint_remote(ui, url, pic, 17.0, full_uv(), Color32::WHITE);

@@ -26,7 +26,7 @@ const MAX_GIF: usize = 4 * 1024 * 1024;
 const MAX_IMAGE: usize = 16 * 1024 * 1024;
 const MAX_CLIP: usize = 24 * 1024 * 1024;
 const RETRY: Duration = Duration::from_secs(600);
-const ASSETS: &str = "https://raw.githubusercontent.com/LoserDenji/Bitchord-Desktop-Revived/main/site/discord";
+const ASSETS: &str = "";
 const STATUS_RENDERER: &str = "https://kroki.io/graphviz/png";
 // Material icons (Apache-2.0) keep play and pause distinct during an asset outage.
 const PLAY_FALLBACK: &str =
@@ -71,7 +71,7 @@ impl Mode {
             Self::Off => "Off",
             Self::Album => "Album artwork",
             Self::Artist => "Artist artwork",
-            Self::Logo => "BitChord icon",
+            Self::Logo => "Auralis icon",
             Self::Status => "Playback status",
             Self::SpinAlbum => "Rotating album artwork",
             Self::SpinArtist => "Rotating artist artwork",
@@ -234,7 +234,14 @@ impl Artwork {
         let options = &prefs.artwork;
         let img = &prefs.images[slot];
         let host = options.host && track.is_some() && !preview;
-        let logo = || Some(Picture { url: Some(ICON.into()), fallback: Some(ICON_SOURCE.into()), ..Default::default() });
+        let logo = || {
+            if ICON.is_empty() {
+                // Nothing is hosted for Auralis yet: the preview can still draw the
+                // bundled mark, but a real card has no URL to give Discord.
+                return preview.then(|| Picture { url: Some(crate::discord::ICON_PREVIEW.into()), ..Default::default() });
+            }
+            Some(Picture { url: Some(ICON.into()), fallback: Some(ICON_SOURCE.into()), ..Default::default() })
+        };
         let album = p.art.as_deref().and_then(Picture::web);
         let mut source = p.art.as_deref().and_then(|url| web_url(url, 2048));
         if (host || preview) && source.is_none() {
@@ -265,7 +272,7 @@ impl Artwork {
                     let job = Job::Still(source?);
                     return self.generated(backend, job, host, preview, track, fallback);
                 }
-                // Keep BitChord's existing large album slot absent when there is no cover.
+                // Keep the existing large album slot absent when there is no cover.
                 if slot == 0 && img.mode == Mode::Album && prefs.images[1].mode == Mode::Off { album } else { fallback }
             }
             Mode::SpinAlbum | Mode::SpinArtist => {
@@ -403,7 +410,7 @@ fn status_badge(position_ms: u64, duration_ms: u64, paused: bool, source: Option
     let step = (fraction * 20.0).round().clamp(0.0, 20.0) as u8;
     let (state, fallback) = if paused { ("paused", PAUSE_FALLBACK) } else { ("playing", PLAY_FALLBACK) };
     let url = match source {
-        Some(ASSETS) => Some(format!("{ASSETS}/{state}-{step:02}.png")),
+        Some(ASSETS) if !ASSETS.is_empty() => Some(format!("{ASSETS}/{state}-{step:02}.png")),
         Some(STATUS_RENDERER) => web_url(rendered_badge(step, paused), 300),
         _ => None,
     };
@@ -714,7 +721,8 @@ async fn render(backend: &Backend, job: &Job, track: Option<&Track>) -> anyhow::
 async fn run(backend: &Backend, job: &Job, host: bool, preview: bool, track: Option<&Track>, publish: &AtomicBool) -> anyhow::Result<(ResultImage, Duration)> {
     if *job == Job::StatusAssets {
         let probe = format!("{ASSETS}/playing-00.png");
-        let available = backend.http().head(probe.as_str()).timeout(Duration::from_secs(3)).send().await.is_ok_and(|response| response.status().is_success());
+        let available = !ASSETS.is_empty()
+            && backend.http().head(probe.as_str()).timeout(Duration::from_secs(3)).send().await.is_ok_and(|response| response.status().is_success());
         let url = if available {
             Some(ASSETS)
         } else {
@@ -855,7 +863,7 @@ mod tests {
 
     #[test]
     fn cache_pruning_removes_old_entries_and_partial_work() {
-        let dir = std::env::temp_dir().join(format!("bitchord-presence-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("auralis-presence-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         for (name, size) in [("old", MAX_CACHE), ("new", 100), ("partial", 0)] {
             let path = dir.join(name);
@@ -900,15 +908,17 @@ mod tests {
             assert_eq!(paused.ipc_url(true), Some(PAUSE_FALLBACK));
         }
 
+        // No Auralis artwork is hosted yet: even the asset slot falls back to the
+        // Material badge, which is the same picture the preview draws.
         let published = status_badge(5, 10, true, Some(ASSETS));
-        assert!(published.ipc_url(false).unwrap().ends_with("/paused-10.png"));
+        assert_eq!(published.ipc_url(false), Some(PAUSE_FALLBACK));
         assert_eq!(published.ipc_url(true), Some(PAUSE_FALLBACK));
         assert_eq!(status_badge(5, 10, true, None).ipc_url(false), Some(PAUSE_FALLBACK));
     }
 
     #[test]
     fn selected_file_is_saved_and_decoded_for_an_immediate_preview() {
-        let dir = std::env::temp_dir().join(format!("bitchord-presence-custom-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("auralis-presence-custom-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("selected.png");
         let pixels = RgbaImage::from_pixel(128, 96, Rgba([43, 196, 110, 255]));

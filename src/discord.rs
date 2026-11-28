@@ -1,8 +1,8 @@
 //! Discord Rich Presence: "Listening to <song>" with cover art and a progress bar, laid
 //! out as the listener sets it in Settings › Discord. A port of
 //! ytm-rs's card model, with the fork's own two additions kept: the audio-quality line
-//! BitChord-PC-Continued shows on the cover (BitChord's hi-res pipeline), and the
-//! project button that opens this repo.
+//! BitChord-PC-Continued shows on the cover (the hi-res pipeline), and the project
+//! button that opens the Auralis page once there is one.
 //!
 //! A worker thread owns the IPC pipe so a missing or restarting Discord never blocks the
 //! UI. The UI sends the wanted state whenever it changes; the worker coalesces bursts
@@ -21,31 +21,39 @@ use serde::{Deserialize, Serialize};
 use crate::discord_artwork::{ImagePrefs, Picture};
 
 /// Application ID from the Discord Developer Portal. Its name is what Discord shows
-/// as "Listening to <name>" in the profile card. This project's own, set at build
-/// time (`BITCHORD_DISCORD_CLIENT_ID`): until 2.0.3 the fork rode on ytm-rs's
-/// application, showing its users as ytm-rs on Discord. A build without one of its
-/// own (empty here) keeps the card off rather than do that again.
-const CLIENT_ID: &str = match option_env!("BITCHORD_DISCORD_CLIENT_ID") {
+/// as "Listening to <name>" in the profile card. Set at build time
+/// (`AURALIS_DISCORD_CLIENT_ID`) once Auralis has its own application; a build
+/// without one (empty here) keeps the card off rather than borrow BitChord's.
+const CLIENT_ID: &str = match option_env!("AURALIS_DISCORD_CLIENT_ID") {
     Some(id) if !id.is_empty() => id,
     _ => "",
 };
 
+/// Whether this build can show a card of its own.
+pub const fn configured() -> bool {
+    !CLIENT_ID.is_empty()
+}
+
 /// That application's name, unless the listener gives another.
-pub const APP_NAME: &str = "BitChord PC";
+pub const APP_NAME: &str = "Auralis";
 pub const STATUS_QUALITY: &str = "{status} · {quality}";
 
-/// The fork's own page, for the card's project button and Settings' example song.
-pub const PROJECT_URL: &str = "https://github.com/LoserDenji/Bitchord-Desktop-Revived";
+/// The project's own page, for the card's project button and Settings' example song.
+/// Empty until the Auralis repository exists; the button is hidden while it is.
+pub const PROJECT_URL: &str = "";
 /// What the project button says; Discord caps button labels at 32 characters.
-pub const PROJECT_BUTTON: &str = "Get BitChord PC";
+pub const PROJECT_BUTTON: &str = "Get Auralis";
 
 /// The project's Discord server: the Join server button in Settings and the update
-/// catalogue both open this.
-pub const DISCORD_INVITE: &str = "https://discord.gg/bn2u89xUeH";
+/// catalogue both open this. Empty until Auralis has one; the links are hidden.
+pub const DISCORD_INVITE: &str = "";
 
-/// Discord fetches the public image. The app renders its own bundled copy.
-pub const ICON: &str = "https://wsrv.nl/?url=raw.githubusercontent.com/kushagrasinghx/BitChord/acf219a7e4a7f52f026d4336d5c7ac5cf7bfafcc/app/src/main/res/mipmap-xxxhdpi/ic_liquid_glass_foreground.png&cx=38&cy=38&cw=356&ch=356&output=png";
-pub const ICON_SOURCE: &str = "https://raw.githubusercontent.com/kushagrasinghx/BitChord/acf219a7e4a7f52f026d4336d5c7ac5cf7bfafcc/app/src/main/res/mipmap-xxxhdpi/ic_liquid_glass_foreground.png";
+/// Discord fetches the public image. Empty until Auralis artwork is hosted; the app
+/// renders its own bundled copy for the preview in the meantime.
+pub const ICON: &str = "";
+pub const ICON_SOURCE: &str = "";
+/// The bundled mark, for the Settings preview while no public copy is hosted.
+pub const ICON_PREVIEW: &str = "bytes://discord-app-icon.png";
 pub const ICON_BYTES: &[u8] = include_bytes!("../assets/icon/discord.png");
 
 const RETRY: Duration = Duration::from_secs(15);
@@ -622,7 +630,7 @@ impl Discord {
     pub fn spawn() -> Option<Self> {
         let id = std::env::var("YTM_DISCORD_ID").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| CLIENT_ID.to_owned());
         if id.is_empty() {
-            log::warn!("discord: no application of this project's own in this build; the card stays off");
+            log::warn!("discord: no Auralis Discord application in this build; the card stays off");
             return None;
         }
         let (tx, rx) = crossbeam_channel::unbounded();
@@ -814,7 +822,7 @@ mod tests {
     fn default_card_links_song_and_artist_and_shows_album_and_quality() {
         let prefs = Prefs::default();
         let p = song();
-        let c = Card::new(&p, &prefs, [p.art.as_deref().and_then(Picture::web), Picture::web(ICON)]);
+        let c = Card::new(&p, &prefs, [p.art.as_deref().and_then(Picture::web), Picture::web("https://img/icon")]);
         assert_eq!(c.lines[0], Some(Line { text: "Believer".into(), url: Some(SONG_URL.into()) }));
         assert_eq!(c.lines[1], Some(Line { text: "Imagine Dragons".into(), url: Some(ARTIST_URL.into()) }));
         assert_eq!(c.lines[2].as_ref().map(|l| l.text.as_str()), Some("Evolve"));
@@ -827,7 +835,7 @@ mod tests {
         assert_eq!(wire["state"], "Imagine Dragons");
         assert_eq!(wire["assets"]["large_text"], p.quality.as_deref().unwrap());
         assert_eq!(c.times, Some((1000, Some(200_000))));
-        assert_eq!(c.buttons, vec![("Listen on YouTube Music".into(), SONG_URL.to_owned()), (PROJECT_BUTTON.into(), PROJECT_URL.to_owned())]);
+        assert_eq!(c.buttons, vec![("Listen on YouTube Music".into(), SONG_URL.to_owned())]);
         assert_eq!(c.status_text(), "Imagine Dragons");
         assert_eq!(c.member_text(), "Imagine Dragons - Believer");
         assert_eq!(c.name(), APP_NAME);
@@ -863,7 +871,7 @@ mod tests {
     #[test]
     fn button_goes_out_within_discords_limits() {
         let a = serde_json::to_value(activity(&card(&song(), &Prefs::default()), false)).unwrap();
-        assert_eq!(a["buttons"], serde_json::json!([{ "label": "Listen on YouTube Music", "url": SONG_URL }, { "label": PROJECT_BUTTON, "url": PROJECT_URL }]));
+        assert_eq!(a["buttons"], serde_json::json!([{ "label": "Listen on YouTube Music", "url": SONG_URL }]));
         for page in Page::ALL {
             assert!(page.button().chars().count() <= 32, "{page:?}");
         }
@@ -914,7 +922,7 @@ mod tests {
     fn jam_button_only_in_a_room() {
         let prefs = Prefs { buttons: [Page::Jam, Page::None], ..Prefs::default() };
         assert!(card(&song(), &prefs).buttons.is_empty());
-        let link = "https://bitchord.example/invite/ABC234";
+        let link = "https://auralis.example/invite/ABC234";
         let c = card(&Presence { jam: Some(link.into()), ..song() }, &prefs);
         assert_eq!(c.buttons, vec![("Listen together".into(), link.to_owned())]);
     }
@@ -987,7 +995,7 @@ mod tests {
         let p = song();
         let mut prefs = Prefs::default();
         prefs.images[1].hover = " ".into();
-        let c = Card::new(&p, &prefs, [Picture::web(ICON), Some(Picture::default())]);
+        let c = Card::new(&p, &prefs, [Picture::web("https://img/cover"), Some(Picture::default())]);
         assert_eq!(c.small_text.as_deref(), Some("Playing · Hi-Res Lossless · FLAC · 1641 kbps · 24-bit · Stereo"));
         let local = serde_json::to_value(activity(&c, false)).unwrap();
         assert!(local["assets"]["small_image"].is_null());
@@ -1017,7 +1025,7 @@ mod tests {
         let p = Presence { title: "{artist} is a song title".into(), album: None, quality: None, paused: true, ..song() };
         assert_eq!(
             p.render(" {song} \n {album} {unrecognized} {quality} {duration} {status} {app} ", 128).as_deref(),
-            Some("{artist} is a song title 3:19 Paused BitChord PC")
+            Some("{artist} is a song title 3:19 Paused Auralis")
         );
         assert_eq!(p.render("{album} {nope}", 128), None);
         assert_eq!(p.render("{name}", 128), p.render("{song}", 128));
@@ -1065,23 +1073,23 @@ mod tests {
         p.images[1].hover = "{status}".into();
         let mut large = Picture::web("https://example.com/cover.gif").unwrap();
         large.fallback = song().art;
-        let small = Picture::web(ICON).unwrap();
+        let small = Picture::web("https://example.com/icon.png").unwrap();
         let pictures = [Some(large.clone()), Some(small.clone())];
         let c = Card::new(&song(), &p, pictures);
         let json = serde_json::to_value(activity(&c, false)).unwrap();
         assert_eq!(json["type"], 0);
-        assert_eq!(json["name"], "Imagine Dragons on BitChord PC");
+        assert_eq!(json["name"], "Imagine Dragons on Auralis");
         assert_eq!(json["details"], "Believer • 3:19");
         assert_eq!(json["state"], "Playing");
         assert_eq!(json["assets"]["large_text"], "Evolve");
         assert_eq!(json["assets"]["large_url"], SONG_URL);
-        assert_eq!(json["assets"]["small_image"], ICON);
+        assert_eq!(json["assets"]["small_image"], "https://example.com/icon.png");
         assert_eq!(json["assets"]["small_text"], "Playing");
         assert_eq!(json["buttons"][0]["url"], "https://example.com/listen");
         assert_eq!(json["timestamps"], serde_json::json!({ "start": 1000 }));
         let fallback = serde_json::to_value(activity(&c, true)).unwrap();
         assert_eq!(fallback["assets"]["large_image"], "https://img/1");
-        assert_eq!(fallback["assets"]["small_image"], ICON);
+        assert_eq!(fallback["assets"]["small_image"], "https://example.com/icon.png");
         assert!(Card::new(&song(), &p, [None, Some(small)]).small_art.is_none());
         p.hide_details = true;
         let hidden = Card::new(&song(), &p, [Some(large), None]);
