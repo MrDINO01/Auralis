@@ -1,6 +1,6 @@
-// The pre-reset updater runs the release asset directly from its profile. Move
-// this loader out of that tree before starting Inno, and wait for Inno so the
-// old updater cannot relaunch BitChord before the reset finishes.
+// The updater runs a downloaded release asset from its profile. Move this loader
+// out of that tree before starting Inno, and wait for Inno so the old updater
+// cannot relaunch Auralis while the install runs.
 #![windows_subsystem = "windows"]
 
 use std::ffi::OsString;
@@ -24,7 +24,7 @@ unsafe extern "system" {
 }
 
 fn roaming_app_data() -> io::Result<PathBuf> {
-    // FOLDERID_RoamingAppData; use the same known folder as the profile reset.
+    // FOLDERID_RoamingAppData; use the same known folder as the app's profile.
     let id = [0x3eb685db, 0x4cf665f9, 0xefe33aa0, 0x3d9f7265];
     let mut path = std::ptr::null_mut();
     // The API allocates a null-terminated string that the caller must free.
@@ -47,21 +47,21 @@ fn inside(path: &Path, profile: &Path) -> bool {
 
 fn launch(args: &[OsString]) -> io::Result<i32> {
     let roaming = roaming_app_data()?.canonicalize()?;
-    let profile = match roaming.join("bitchord").canonicalize() {
+    let profile = match roaming.join("auralis").canonicalize() {
         Ok(path) => path,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => roaming.join("bitchord"),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => roaming.join("auralis"),
         Err(e) => return Err(e),
     };
     let source = std::env::current_exe()?.canonicalize()?;
     let must_move = inside(&source, &profile);
     let outside = profile.parent().ok_or_else(|| io::Error::other("profile has no parent"))?;
     // Renaming a running exe requires the same volume. Use a sibling of the
-    // physical profile for legacy installs, including redirected AppData.
+    // physical profile, including redirected AppData.
     let temp = std::env::temp_dir().canonicalize().ok().filter(|dir| !inside(dir, &profile))
         .unwrap_or_else(|| outside.to_owned());
     let stage_parent = if must_move { outside } else { &temp };
     let stage = (0..128)
-        .map(|n| stage_parent.join(format!("bitchord-setup-{}-{n}", std::process::id())))
+        .map(|n| stage_parent.join(format!("auralis-setup-{}-{n}", std::process::id())))
         .find_map(|dir| match fs::create_dir(&dir) {
             Ok(()) => Some(Ok(dir)),
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => None,
@@ -74,7 +74,7 @@ fn launch(args: &[OsString]) -> io::Result<i32> {
     let mut relocated = false;
     let result = (|| {
         fs::OpenOptions::new().create_new(true).write(true).open(&setup)?
-            .write_all(include_bytes!(env!("BITCHORD_INNO_SETUP")))?;
+            .write_all(include_bytes!(env!("AURALIS_INNO_SETUP")))?;
         if inside(&std::env::current_dir()?.canonicalize()?, &profile) {
             std::env::set_current_dir(&temp)?;
         }
@@ -104,8 +104,8 @@ fn launch(args: &[OsString]) -> io::Result<i32> {
             OsString::from_wide(path)
         };
         let _ = Command::new("cmd.exe").args(["/D", "/V:OFF", "/C"])
-            .raw_arg(r#"ping -n 3 127.0.0.1 >NUL & del /q "%BITCHORD_SETUP_STAGE%\download.exe" & rd "%BITCHORD_SETUP_STAGE%""#)
-            .env("BITCHORD_SETUP_STAGE", path).creation_flags(0x0800_0000).spawn();
+            .raw_arg(r#"ping -n 3 127.0.0.1 >NUL & del /q "%AURALIS_SETUP_STAGE%\download.exe" & rd "%AURALIS_SETUP_STAGE%""#)
+            .env("AURALIS_SETUP_STAGE", path).creation_flags(0x0800_0000).spawn();
     } else {
         let _ = fs::remove_dir(&stage);
     }
@@ -118,8 +118,8 @@ fn main() {
         Ok(code) => std::process::exit(code),
         Err(e) => {
             if !args.iter().any(|arg| arg.to_string_lossy().eq_ignore_ascii_case("/verysilent")) {
-                let text: Vec<_> = format!("Could not start BitChord Setup: {e}\0").encode_utf16().collect();
-                let title: Vec<_> = "BitChord Setup\0".encode_utf16().collect();
+                let text: Vec<_> = format!("Could not start Auralis Setup: {e}\0").encode_utf16().collect();
+                let title: Vec<_> = "Auralis Setup\0".encode_utf16().collect();
                 // Both strings are null-terminated and live until the dialog returns.
                 unsafe { MessageBoxW(0, text.as_ptr(), title.as_ptr(), 0x10); }
             }
