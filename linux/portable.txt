@@ -1,6 +1,6 @@
-This is the portable bitchord. While this file sits next to the bitchord binary, the app
-keeps its settings and caches in the "data" folder here, and updates itself in this
-folder. Sign-ins are kept in your keyring (or, without one, in the data folder).
+This is the portable Auralis. While this file sits next to the auralis binary, the app
+keeps its settings and caches in the "data" folder here. Automatic updates are off in
+this release. Sign-ins are kept in your keyring (or, without one, in the data folder).
 
-Delete this file to use the normal location (~/.local/share/bitchord) instead, or run
-./install.sh from the regular download to install bitchord for your user.
+Delete this file to use the normal location (~/.local/share/auralis) instead, or run
+./install.sh from the regular download to install Auralis for your user.

@@ -31,7 +31,7 @@ let
   inherit (stdenv.hostPlatform) isx86_64;
 in
 rustPlatform.buildRustPackage {
-  pname = "bitchord";
+  pname = "auralis";
   inherit version;
   src = ./..;
   cargoLock.lockFile = ../Cargo.lock;
@@ -85,16 +85,16 @@ rustPlatform.buildRustPackage {
   '';
 
   postInstall = ''
-    install -Dm644 linux/bitchord.desktop $out/share/applications/bitchord.desktop
-    install -Dm644 assets/icon/icon.png $out/share/icons/hicolor/256x256/apps/bitchord.png
-    install -Dm644 LICENSE $out/share/licenses/bitchord/LICENSE
+    install -Dm644 linux/auralis.desktop $out/share/applications/auralis.desktop
+    install -Dm644 assets/icon/icon.png $out/share/icons/hicolor/256x256/apps/auralis.png
+    install -Dm644 LICENSE $out/share/licenses/auralis/LICENSE
   '';
 
   meta = {
-    description = "Native BitChord music client";
-    homepage = "https://github.com/LoserDenji/Bitchord-Desktop-Revived";
+    description = "Native Auralis music client";
+    homepage = "https://github.com/LoserDenji/Auralis";
     license = lib.licenses.gpl3Only;
-    mainProgram = "bitchord";
+    mainProgram = "auralis";
     platforms = lib.platforms.linux;
   };
 }

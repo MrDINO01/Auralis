@@ -111,9 +111,9 @@ jobs:
       VERSION: ${{ needs.prepare.outputs.version }}
       YTM_NIGHTLY: ${{ needs.prepare.outputs.nightly }}
       # This project's own accounts (see CODE_SIGNING.md); unset = feature off.
-      BITCHORD_DISCORD_CLIENT_ID: ${{ vars.BITCHORD_DISCORD_CLIENT_ID }}
-      BITCHORD_LASTFM_API_KEY: ${{ vars.BITCHORD_LASTFM_API_KEY }}
-      BITCHORD_LASTFM_SECRET: ${{ vars.BITCHORD_LASTFM_SECRET }}
+      AURALIS_DISCORD_CLIENT_ID: ${{ vars.AURALIS_DISCORD_CLIENT_ID }}
+      AURALIS_LASTFM_API_KEY: ${{ vars.AURALIS_LASTFM_API_KEY }}
+      AURALIS_LASTFM_SECRET: ${{ vars.AURALIS_LASTFM_SECRET }}
     steps:
       - uses: actions/checkout@v4
 
@@ -129,8 +129,8 @@ jobs:
         shell: bash
         run: |
           cargo_ver=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
-          iss_ver=$(grep -m1 '#define AppVersion' installer/bitchord.iss | cut -d'"' -f2)
-          echo "Cargo.toml $cargo_ver, bitchord.iss $iss_ver"
+          iss_ver=$(grep -m1 '#define AppVersion' installer/auralis.iss | cut -d'"' -f2)
+          echo "Cargo.toml $cargo_ver, auralis.iss $iss_ver"
           [ "$cargo_ver" = "$iss_ver" ] || { echo "version mismatch"; exit 1; }
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$cargo_ver" ]; then
             echo "tag $GITHUB_REF_NAME does not match v$cargo_ver"; exit 1
@@ -146,11 +146,11 @@ jobs:
 
       - name: Build installer
         run: |
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q ${{ matrix.iscc }} "/DAppVersion=$env:VERSION" installer\bitchord.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q ${{ matrix.iscc }} "/DAppVersion=$env:VERSION" installer\auralis.iss
           if ($LASTEXITCODE) { exit 1 }
-          $asset = "installer\Output\bitchord-setup-$env:VERSION${{ matrix.suffix }}.exe"
-          $payload = "installer\Output\bitchord-payload-$env:VERSION${{ matrix.suffix }}.exe"
-          $env:BITCHORD_INNO_SETUP = (Resolve-Path $payload).Path
+          $asset = "installer\Output\auralis-setup-$env:VERSION${{ matrix.suffix }}.exe"
+          $payload = "installer\Output\auralis-payload-$env:VERSION${{ matrix.suffix }}.exe"
+          $env:AURALIS_INNO_SETUP = (Resolve-Path $payload).Path
           rustc --edition 2024 -O ${{ matrix.target && format('--target {0}', matrix.target) }} installer\launcher.rs -o $asset
           if ($LASTEXITCODE) { exit 1 }
           Remove-Item $payload
@@ -160,16 +160,16 @@ jobs:
         run: |
           $out = "installer\Output\portable${{ matrix.suffix }}"
           New-Item -ItemType Directory -Force $out | Out-Null
-          Copy-Item "${{ matrix.bin }}\bitchord.exe", installer\portable.txt, README.md, LICENSE $out
-          & "$env:SystemRoot\System32\tar.exe" -a -c -f "installer\Output\bitchord-portable-$env:VERSION${{ matrix.suffix }}.zip" -C $out bitchord.exe portable.txt README.md LICENSE
+          Copy-Item "${{ matrix.bin }}\auralis.exe", installer\portable.txt, README.md, LICENSE $out
+          & "$env:SystemRoot\System32\tar.exe" -a -c -f "installer\Output\auralis-portable-$env:VERSION${{ matrix.suffix }}.zip" -C $out auralis.exe portable.txt README.md LICENSE
           if ($LASTEXITCODE) { exit 1 }
 
       - uses: actions/upload-artifact@v4
         with:
           name: windows-${{ matrix.name }}
           path: |
-            installer/Output/bitchord-setup-${{ env.VERSION }}${{ matrix.suffix }}.exe
-            installer/Output/bitchord-portable-${{ env.VERSION }}${{ matrix.suffix }}.zip
+            installer/Output/auralis-setup-${{ env.VERSION }}${{ matrix.suffix }}.exe
+            installer/Output/auralis-portable-${{ env.VERSION }}${{ matrix.suffix }}.zip
           if-no-files-found: error
 
   linux:
@@ -181,9 +181,9 @@ jobs:
       VERSION: ${{ needs.prepare.outputs.version }}
       YTM_NIGHTLY: ${{ needs.prepare.outputs.nightly }}
       # This project's own accounts (see CODE_SIGNING.md); unset = feature off.
-      BITCHORD_DISCORD_CLIENT_ID: ${{ vars.BITCHORD_DISCORD_CLIENT_ID }}
-      BITCHORD_LASTFM_API_KEY: ${{ vars.BITCHORD_LASTFM_API_KEY }}
-      BITCHORD_LASTFM_SECRET: ${{ vars.BITCHORD_LASTFM_SECRET }}
+      AURALIS_DISCORD_CLIENT_ID: ${{ vars.AURALIS_DISCORD_CLIENT_ID }}
+      AURALIS_LASTFM_API_KEY: ${{ vars.AURALIS_LASTFM_API_KEY }}
+      AURALIS_LASTFM_SECRET: ${{ vars.AURALIS_LASTFM_SECRET }}
     steps:
       - uses: actions/checkout@v4
 
@@ -204,31 +204,31 @@ jobs:
       # it portable, README and LICENSE. The updater on Linux reads them too.
       - name: Build tarballs
         run: |
-          dir="bitchord-$VERSION-linux-x86_64"
+          dir="auralis-$VERSION-linux-x86_64"
           mkdir -p "out/$dir"
-          cp target/release/bitchord linux/install.sh linux/bitchord.desktop README.md LICENSE "out/$dir/"
-          cp assets/icon/icon.png "out/$dir/bitchord.png"
-          chmod 755 "out/$dir/bitchord" "out/$dir/install.sh"
+          cp target/release/auralis linux/install.sh linux/auralis.desktop README.md LICENSE "out/$dir/"
+          cp assets/icon/icon.png "out/$dir/auralis.png"
+          chmod 755 "out/$dir/auralis" "out/$dir/install.sh"
           tar -czf "out/$dir.tar.gz" -C out "$dir"
-          dir="bitchord-portable-$VERSION-linux-x86_64"
+          dir="auralis-portable-$VERSION-linux-x86_64"
           mkdir -p "out/$dir"
-          cp target/release/bitchord linux/portable.txt README.md LICENSE "out/$dir/"
-          chmod 755 "out/$dir/bitchord"
+          cp target/release/auralis linux/portable.txt README.md LICENSE "out/$dir/"
+          chmod 755 "out/$dir/auralis"
           tar -czf "out/$dir.tar.gz" -C out "$dir"
 
-      # The .deb (bitchord_<version>_amd64.deb, a nightly's as <version>+nightly.<date>),
+      # The .deb (auralis_<version>_amd64.deb, a nightly's as <version>+nightly.<date>),
       # which installs over the last one. It tells you about new versions rather than
       # updating itself.
       - name: Build the .deb
-        run: sh linux/deb.sh target/release/bitchord "$VERSION" out
+        run: sh linux/deb.sh target/release/auralis "$VERSION" out
 
       - uses: actions/upload-artifact@v4
         with:
           name: linux
           path: |
-            out/bitchord-${{ env.VERSION }}-linux-x86_64.tar.gz
-            out/bitchord-portable-${{ env.VERSION }}-linux-x86_64.tar.gz
-            out/bitchord_*_amd64.deb
+            out/auralis-${{ env.VERSION }}-linux-x86_64.tar.gz
+            out/auralis-portable-${{ env.VERSION }}-linux-x86_64.tar.gz
+            out/auralis_*_amd64.deb
           if-no-files-found: error
 
   # Built on archlinux:latest, which moves under it: if this fails, the release and the
@@ -243,30 +243,30 @@ jobs:
       VERSION: ${{ needs.prepare.outputs.version }}
       YTM_NIGHTLY: ${{ needs.prepare.outputs.nightly }}
       # This project's own accounts (see CODE_SIGNING.md); unset = feature off.
-      BITCHORD_DISCORD_CLIENT_ID: ${{ vars.BITCHORD_DISCORD_CLIENT_ID }}
-      BITCHORD_LASTFM_API_KEY: ${{ vars.BITCHORD_LASTFM_API_KEY }}
-      BITCHORD_LASTFM_SECRET: ${{ vars.BITCHORD_LASTFM_SECRET }}
+      AURALIS_DISCORD_CLIENT_ID: ${{ vars.AURALIS_DISCORD_CLIENT_ID }}
+      AURALIS_LASTFM_API_KEY: ${{ vars.AURALIS_LASTFM_API_KEY }}
+      AURALIS_LASTFM_SECRET: ${{ vars.AURALIS_LASTFM_SECRET }}
     steps:
       - uses: actions/checkout@v4
 
       # Build against Arch's current libraries, rather than repackaging the
       # Ubuntu binary. makepkg produces a pacman-installable .pkg.tar.zst
-      # (bitchord-<version>-1-x86_64.pkg.tar.zst, a nightly's as <version>.nightly.<date>),
+      # (auralis-<version>-1-x86_64.pkg.tar.zst, a nightly's as <version>.nightly.<date>),
       # which tells you about new versions rather than updating itself.
       - name: Build the Arch package
         run: |
           docker run --rm \
             -v "$PWD:/src" -w /src \
             -e YTM_NIGHTLY \
-            -e BITCHORD_DISCORD_CLIENT_ID \
-            -e BITCHORD_LASTFM_API_KEY \
-            -e BITCHORD_LASTFM_SECRET \
+            -e AURALIS_DISCORD_CLIENT_ID \
+            -e AURALIS_LASTFM_API_KEY \
+            -e AURALIS_LASTFM_SECRET \
             archlinux:latest bash linux/arch.sh "$VERSION"
 
       - uses: actions/upload-artifact@v4
         with:
           name: arch
-          path: out/bitchord-*-x86_64.pkg.tar.zst
+          path: out/auralis-*-x86_64.pkg.tar.zst
           if-no-files-found: error
           compression-level: 0
 
@@ -285,9 +285,9 @@ jobs:
       VERSION: ${{ needs.prepare.outputs.version }}
       YTM_NIGHTLY: ${{ needs.prepare.outputs.nightly }}
       # This project's own accounts (see CODE_SIGNING.md); unset = feature off.
-      BITCHORD_DISCORD_CLIENT_ID: ${{ vars.BITCHORD_DISCORD_CLIENT_ID }}
-      BITCHORD_LASTFM_API_KEY: ${{ vars.BITCHORD_LASTFM_API_KEY }}
-      BITCHORD_LASTFM_SECRET: ${{ vars.BITCHORD_LASTFM_SECRET }}
+      AURALIS_DISCORD_CLIENT_ID: ${{ vars.AURALIS_DISCORD_CLIENT_ID }}
+      AURALIS_LASTFM_API_KEY: ${{ vars.AURALIS_LASTFM_API_KEY }}
+      AURALIS_LASTFM_SECRET: ${{ vars.AURALIS_LASTFM_SECRET }}
     steps:
       - uses: actions/checkout@v4
 
@@ -335,19 +335,19 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
         run: |
-          bin="target/$ARCH-apple-darwin/release/bitchord"
+          bin="target/$ARCH-apple-darwin/release/auralis"
           stage="out/dmg-$ARCH"
-          dmg="out/bitchord-setup-$VERSION-macos-$ARCH.dmg"
+          dmg="out/auralis-setup-$VERSION-macos-$ARCH.dmg"
           mkdir -p "$stage"
           sh macos/bundle.sh "$bin" "$VERSION" "$stage"
           ln -s /Applications "$stage/Applications"
           # hdiutil on the hosted runners sometimes fails with "Resource busy"; retry.
           for try in 1 2 3; do
-            hdiutil create -volname "BitChord" -srcfolder "$stage" -ov -format UDZO "$dmg" && break
+            hdiutil create -volname "Auralis" -srcfolder "$stage" -ov -format UDZO "$dmg" && break
             sleep 10
           done
           [ -f "$dmg" ]
-          dir="bitchord-portable-$VERSION-macos-$ARCH"
+          dir="auralis-portable-$VERSION-macos-$ARCH"
           mkdir -p "out/$dir"
           sh macos/bundle.sh "$bin" "$VERSION" "out/$dir" portable
           cp README.md LICENSE "out/$dir/"
@@ -357,8 +357,8 @@ jobs:
         with:
           name: macos-${{ matrix.arch }}
           path: |
-            out/bitchord-setup-${{ env.VERSION }}-macos-${{ matrix.arch }}.dmg
-            out/bitchord-portable-${{ env.VERSION }}-macos-${{ matrix.arch }}.zip
+            out/auralis-setup-${{ env.VERSION }}-macos-${{ matrix.arch }}.dmg
+            out/auralis-portable-${{ env.VERSION }}-macos-${{ matrix.arch }}.zip
           if-no-files-found: error
 
   # Waits for the Arch package, but goes ahead without it if it failed.
@@ -384,7 +384,7 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" files/* --clobber
             gh release edit "$GITHUB_REF_NAME" --draft=false --latest
           else
-            gh release create "$GITHUB_REF_NAME" files/* --draft --title "BitChord ${GITHUB_REF_NAME#v}" --notes ""
+            gh release create "$GITHUB_REF_NAME" files/* --draft --title "Auralis ${GITHUB_REF_NAME#v}" --notes ""
           fi
 
   nightly:
@@ -426,7 +426,7 @@ jobs:
             fi
           } > notes.md
           cat notes.md
-          gh release create "$tag" files/* --draft --prerelease --target "$GITHUB_SHA" --title "BitChord $VERSION" --notes-file notes.md
+          gh release create "$tag" files/* --draft --prerelease --target "$GITHUB_SHA" --title "Auralis $VERSION" --notes-file notes.md
           gh release edit "$tag" --draft=false --prerelease
 
       # The newest few nightlies are plenty; delete the rest, tags too.

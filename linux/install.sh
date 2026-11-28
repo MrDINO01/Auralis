@@ -1,20 +1,20 @@
 #!/bin/sh
-# Install bitchord for this user: the app in ~/.local/lib/bitchord, a `bitchord` command in
+# Install auralis for this user: the app in ~/.local/lib/auralis, a `auralis` command in
 # ~/.local/bin, and a menu entry with its icon. Installed this way, the app updates
 # itself. Libraries it needs that are missing get installed with the system's package
 # manager (that step asks for your password).
 #
 # Run it from the extracted download, or straight from the web, which fetches the
 # latest release first:
-#   curl -fsSL https://raw.githubusercontent.com/LoserDenji/Bitchord-Desktop-Revived/main/linux/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/LoserDenji/Auralis/main/linux/install.sh | sh
 # `install.sh --uninstall` removes it again.
 set -e
 
 data=${XDG_DATA_HOME:-$HOME/.local/share}
-lib=$HOME/.local/lib/bitchord
+lib=$HOME/.local/lib/auralis
 bin=$HOME/.local/bin
-desktop=$data/applications/bitchord.desktop
-icon=$data/icons/hicolor/256x256/apps/bitchord.png
+desktop=$data/applications/auralis.desktop
+icon=$data/icons/hicolor/256x256/apps/auralis.png
 
 refresh() {
     update-desktop-database -q "$data/applications" 2>/dev/null || true
@@ -24,43 +24,43 @@ refresh() {
 if [ "$1" = "--uninstall" ]; then
     rm -rf "$lib"
     rm -f "$desktop" "$icon"
-    [ -L "$bin/bitchord" ] && rm -f "$bin/bitchord"
+    [ -L "$bin/auralis" ] && rm -f "$bin/auralis"
     refresh
-    echo "bitchord is uninstalled. Settings are still in $data/bitchord (a pre-2.0.3 install kept them in $data/ytm-rs), and sign-ins in your keyring."
+    echo "Auralis is uninstalled. Settings are still in $data/auralis, and sign-ins in your keyring."
     exit 0
 fi
 
 # The files to install: beside this script, or (run from the web) the latest release.
 here=$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)
-if [ ! -f "$here/bitchord" ]; then
-    repo=LoserDenji/Bitchord-Desktop-Revived
+if [ ! -f "$here/auralis" ]; then
+    repo=LoserDenji/Auralis
     arch=$(uname -m)
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    url=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | grep -o "https://[^\"]*/bitchord-[0-9][^\"/]*-linux-$arch\.tar\.gz" | head -n 1)
+    url=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | grep -o "https://[^\"]*/auralis-[0-9][^\"/]*-linux-$arch\.tar\.gz" | head -n 1)
     [ -n "$url" ] || { echo "No Linux $arch download in the latest release."; exit 1; }
     echo "Downloading $(basename "$url")"
     curl -fL# "$url" | tar -xz -C "$tmp"
-    here=$(dirname "$(find "$tmp" -name bitchord -type f | head -n 1)")
+    here=$(dirname "$(find "$tmp" -name auralis -type f | head -n 1)")
 fi
 
 mkdir -p "$lib" "$bin" "$data/applications" "$(dirname "$icon")"
 # Put the new binary next to the old one and rename it over, so a copy that's
 # running keeps going.
-cp "$here/bitchord" "$lib/bitchord.new"
-chmod 755 "$lib/bitchord.new"
-mv -f "$lib/bitchord.new" "$lib/bitchord"
+cp "$here/auralis" "$lib/auralis.new"
+chmod 755 "$lib/auralis.new"
+mv -f "$lib/auralis.new" "$lib/auralis"
 cp "$here/install.sh" "$lib/install.sh"
 chmod 755 "$lib/install.sh"
-echo "Installed by install.sh. This file lets bitchord update itself." > "$lib/install.txt"
-ln -sf "$lib/bitchord" "$bin/bitchord"
-sed "s|^Exec=bitchord|Exec=$lib/bitchord|" "$here/bitchord.desktop" > "$desktop"
-cp "$here/bitchord.png" "$icon"
+echo "Installed by install.sh. This file lets auralis update itself." > "$lib/install.txt"
+ln -sf "$lib/auralis" "$bin/auralis"
+sed "s|^Exec=auralis|Exec=$lib/auralis|" "$here/auralis.desktop" > "$desktop"
+cp "$here/auralis.png" "$icon"
 refresh
 
 # Libraries: WebKitGTK (sign-in, lyrics), GTK, the tray's appindicator and ALSA. And
-# desktop-file-utils: browsers find the app for `bitchord://` links in its MIME cache.
-missing=$(ldd "$lib/bitchord" 2>/dev/null | awk '/not found/ { print $1 }' | tr '\n' ' ')
+# desktop-file-utils: browsers find the app for `auralis://` links in its MIME cache.
+missing=$(ldd "$lib/auralis" 2>/dev/null | awk '/not found/ { print $1 }' | tr '\n' ' ')
 command -v update-desktop-database >/dev/null || missing="${missing}desktop-file-utils "
 # (Loaded at run time, so ldd doesn't list it. ldconfig is in /sbin, off a user's PATH on Debian.)
 ldconfig=$(command -v ldconfig || echo /sbin/ldconfig)
@@ -71,7 +71,7 @@ fi
 if [ -n "$missing" ]; then
     sudo=""
     [ "$(id -u)" = 0 ] || sudo=sudo
-    echo "bitchord needs these, which aren't installed: $missing"
+    echo "Auralis needs these, which aren't installed: $missing"
     installed=1
     if [ -e /run/ostree-booted ] && command -v rpm-ostree >/dev/null; then
         # Fedora Atomic (Silverblue, Kinoite, Bazzite...): dnf can't change the system,
@@ -91,11 +91,11 @@ if [ -n "$missing" ]; then
         installed=0
     fi
     if [ "$installed" = 0 ]; then
-        echo "Couldn't install them: install them with your package manager, then open bitchord."
+        echo "Couldn't install them: install them with your package manager, then open auralis."
     fi
     # The MIME cache, now that update-desktop-database may be there.
     refresh
 fi
 
-echo "bitchord is installed. Open BitChord from your app menu, or run bitchord."
+echo "Auralis is installed. Open Auralis from your app menu, or run auralis."
 echo "To uninstall: $lib/install.sh --uninstall"

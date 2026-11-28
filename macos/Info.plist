@@ -5,17 +5,17 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>BitChord</string>
+	<string>Auralis</string>
 	<key>CFBundleExecutable</key>
-	<string>bitchord</string>
+	<string>auralis</string>
 	<key>CFBundleIconFile</key>
-	<string>bitchord</string>
+	<string>auralis</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.loserdenji.bitchord</string>
+	<string>com.auralis.desktop</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>BitChord</string>
+	<string>Auralis</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

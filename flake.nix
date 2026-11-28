@@ -1,5 +1,5 @@
 {
-  description = "Native BitChord music client";
+  description = "Native Auralis music client";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -16,13 +16,13 @@
     in
     {
       packages = forAllSystems (system: {
-        bitchord = (pkgs system).callPackage ./linux/package.nix { };
-        default = self.packages.${system}.bitchord;
+        auralis = (pkgs system).callPackage ./linux/package.nix { };
+        default = self.packages.${system}.auralis;
       });
       apps = forAllSystems (system: {
         default = {
           type = "app";
-          program = "${self.packages.${system}.default}/bin/bitchord";
+          program = "${self.packages.${system}.default}/bin/auralis";
         };
       });
       devShells = forAllSystems (system: {
