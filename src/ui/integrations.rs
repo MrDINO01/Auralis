@@ -24,28 +24,67 @@ static LINK_RESULT: std::sync::Mutex<Option<Result<(String, Option<crate::discor
 
 impl App {
     pub(super) fn set_discord_enabled(&mut self, enabled: bool) {
-        self.discord_enabled = enabled;
-        if !enabled {
-            self.discord_artwork.allow_publish(false);
+        self.discord_wanted = enabled;
+        self.apply_discord();
+    }
+
+    /// The application ID as it is being typed. The IPC client is tied to the
+    /// application it connected as, so it is only replaced by `apply_discord` once the
+    /// field is committed, not on every keystroke.
+    pub(super) fn set_discord_id(&mut self, id: String) {
+        let id = id.trim().to_owned();
+        if id != self.discord_client_id {
+            self.discord_client_id = id;
         }
-        if enabled {
-            // A linked account publishes presence through the account's own gateway;
-            // without one, the plain IPC client (the app id's card) does it.
-            if self.discord_link_token.is_some() {
-                if self.discord_link.is_none() {
-                    self.discord_link = Some(Arc::new(crate::discord_link::Service::new(&self.backend)));
-                }
-            } else if self.discord.is_none() {
-                self.discord = crate::discord::Discord::spawn();
-            }
-        } else {
+    }
+
+    /// Reconcile the listener's switch with what can actually carry the card: a valid
+    /// application ID for the IPC path, or the linked account's gateway. Never leaves
+    /// Rich Presence marked on when neither exists.
+    pub(super) fn apply_discord(&mut self) {
+        let linked = self.discord_link_token.is_some();
+        let valid = crate::discord::valid_id(&self.discord_client_id);
+        if !self.discord_wanted || (!valid && !linked) {
+            self.discord_enabled = false;
+            self.discord_artwork.allow_publish(false);
             if let Some(discord) = self.discord.take() {
                 discord.set(None);
             }
+            self.discord_ipc_id.clear();
             if let Some(link) = self.discord_link.take() {
                 link.shutdown();
             }
             self.discord_sent = None;
+            return;
+        }
+        if linked {
+            // The linked account's gateway carries the card; an IPC client left from
+            // before the link would only idle.
+            if let Some(discord) = self.discord.take() {
+                discord.set(None);
+            }
+            self.discord_ipc_id.clear();
+            if self.discord_link.is_none() {
+                self.discord_link = Some(Arc::new(crate::discord_link::Service::new(&self.backend)));
+            }
+            self.discord_enabled = true;
+            return;
+        }
+        // The IPC client is tied to the application it connected as: a new ID takes
+        // the old one down before the card starts again. A failed start is remembered
+        // by `discord_ipc_id`, so it waits for the switch or the ID to change.
+        if self.discord_ipc_id != self.discord_client_id {
+            if let Some(discord) = self.discord.take() {
+                discord.set(None);
+            }
+            self.discord_sent = None;
+            self.discord_ipc_id.clone_from(&self.discord_client_id);
+            self.discord = crate::discord::Discord::spawn(&self.discord_client_id);
+        }
+        // A worker that couldn't start is not Rich Presence.
+        self.discord_enabled = self.discord.is_some();
+        if !self.discord_enabled {
+            self.discord_artwork.allow_publish(false);
         }
     }
 
@@ -285,9 +324,7 @@ impl App {
         self.discord_link_user = None;
         self.discord_sent = None;
         // Fall back to the plain IPC card while presence stays on.
-        if self.discord_enabled && self.discord.is_none() {
-            self.discord = crate::discord::Discord::spawn();
-        }
+        self.apply_discord();
     }
 
     /// Tell Last.fm what's playing, and scrobble it once it has played half its length

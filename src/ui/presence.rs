@@ -16,24 +16,47 @@ const LINKED_W: f32 = CONTROL_W + 8.0 + 34.0;
 const CARD_W: f32 = 340.0;
 
 pub(super) fn settings(app: &mut App, ui: &mut Ui) {
-    // 1.0.0 ships without an Auralis Discord application, and BitChord's is not
-    // borrowed: with neither, there is nothing here that could work.
-    if !discord::configured() && !crate::discord_link::configured() {
-        settings_section(ui, "Discord", None, None, |ui| {
-            setting_row(ui, "Rich Presence", Some("Off in Auralis 1.0.0: it needs an Auralis Discord application, which this build doesn't have yet."), |_| {});
-        });
-        return;
-    }
+    // Account linking is a separate application: it needs a redirect URI registered
+    // with Discord, so it stays a build-time feature. Rich Presence below works with
+    // any Auralis application ID the listener enters.
     connection(app, ui);
-    let mut prefs = app.discord_prefs.clone();
+    let mut id = app.discord_client_id.clone();
+    let valid = discord::valid_id(&id);
+    let linked = app.discord_link_token.is_some();
     let mut enabled = app.discord_enabled;
+    let mut prefs = app.discord_prefs.clone();
     // Off, the rest folds away; a search shows its rows either way.
     let shown = if filtering() { 1.0 } else { theme::anim_bool_soft(ui.ctx(), "discord-settings-shown", enabled, 0.3) };
     // Where `section_label` puts the heading, for Reset at its right end.
     let heading = Rect::from_min_size(ui.cursor().min + vec2(0.0, 30.0), vec2(ui.available_width(), 20.0));
+    let detail = if !valid && !linked {
+        "Off until a valid Application ID is set. Auralis uses its own Discord application, never BitChord's."
+    } else if linked {
+        if enabled {
+            "On. The card shows on the linked account's profile."
+        } else {
+            "Show the song you're playing on the linked Discord account."
+        }
+    } else if enabled {
+        "On. Discord must be running to show the card through the desktop app."
+    } else {
+        "Show the song you're playing on your Discord profile."
+    };
+    let mut id_committed = false;
+    let mut id_focused = false;
     settings_section(ui, "Discord", None, None, |ui| {
-        setting_row(ui, "Rich Presence", Some("Show the song you're playing on your Discord profile. Link the account above to show it on your own profile, without the Discord app running."), |ui| {
-            toggle(ui, &mut enabled, "Rich Presence");
+        setting_row(ui, "Application ID", Some("The application Rich Presence connects as, from the Discord Developer Portal. Digits only."), |ui| {
+            let edit = text_field(ui, "Discord application ID", &mut id, "123456789012345678", 32);
+            // Connecting as a half-typed ID would only fail; wait for the field to be
+            // left or Enter, the way the other text settings settle.
+            id_focused = edit.has_focus();
+            id_committed = edit.lost_focus() || (id_focused && ui.input(|i| i.key_pressed(egui::Key::Enter)));
+        });
+        divider(ui);
+        setting_row(ui, "Rich Presence", Some(detail), |ui| {
+            ui.add_enabled_ui(valid || linked, |ui| {
+                toggle(ui, &mut enabled, "Rich Presence");
+            });
         });
         reveal(ui, "discord-settings-top", shown, |ui| {
             divider(ui);
@@ -46,6 +69,20 @@ pub(super) fn settings(app: &mut App, ui: &mut Ui) {
             });
         });
     });
+    let id_changed = id != app.discord_client_id;
+    if id_changed {
+        app.set_discord_id(id);
+    }
+    // An ID change already reconciled the switch; applying this frame's old value
+    // would undo it.
+    if !id_changed && enabled != app.discord_enabled {
+        app.set_discord_enabled(enabled);
+    }
+    // Connecting as a half-typed ID would only fail: the field settles on Enter or
+    // when it is left, and a page switched away from applies on the next visit.
+    if id_committed || !id_focused {
+        app.apply_discord();
+    }
     if !filtering() && shown > 0.0 && prefs != Prefs::default() && !app.discord_artwork.importing() {
         ui.scope(|ui| {
             ui.multiply_opacity(shown);
@@ -55,9 +92,6 @@ pub(super) fn settings(app: &mut App, ui: &mut Ui) {
         });
     }
     reveal(ui, "discord-settings-rest", shown, |ui| rest(app, ui, &mut prefs));
-    if enabled != app.discord_enabled {
-        app.set_discord_enabled(enabled);
-    }
     // `sync_discord` sends what changed.
     app.discord_prefs = prefs;
 }
@@ -65,7 +99,7 @@ pub(super) fn settings(app: &mut App, ui: &mut Ui) {
 fn connection(app: &mut App, ui: &mut Ui) {
     if !crate::discord_link::configured() {
         settings_section(ui, "Discord connection", None, None, |ui| {
-            setting_row(ui, "Link Discord", Some("Off in this build: account linking needs an Auralis Discord application."), |_| {});
+            setting_row(ui, "Link Discord", Some("Account linking is off in this build; Rich Presence still works with an Application ID below."), |_| {});
         });
         return;
     }
@@ -401,7 +435,7 @@ fn link_toggle(ui: &mut Ui, on: &mut bool, name: &str, enabled: bool) {
     widgets::icon_at(ui, rect.center(), icon::LINK, 16.0, theme::with_alpha(color, fade));
 }
 
-fn text_field(ui: &mut Ui, id: &str, value: &mut String, hint: &str, limit: usize) {
+fn text_field(ui: &mut Ui, id: &str, value: &mut String, hint: &str, limit: usize) -> egui::Response {
     let (rect, _) = ui.allocate_exact_size(vec2(CONTROL_W, 36.0), Sense::hover());
     let bg = ui.painter().add(egui::Shape::Noop);
     let inner = rect.shrink2(vec2(14.0, 4.0));
@@ -416,6 +450,7 @@ fn text_field(ui: &mut Ui, id: &str, value: &mut String, hint: &str, limit: usiz
     let resp = ui.put(inner, edit);
     let focus = theme::anim_bool(ui.ctx(), resp.id.with("focus"), resp.has_focus(), 0.15);
     ui.painter().set(bg, egui::Shape::rect_filled(rect, 10.0, theme::glass(0.08 + 0.03 * focus)));
+    resp
 }
 
 fn now_ms() -> i64 {

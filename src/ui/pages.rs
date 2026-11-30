@@ -3108,7 +3108,7 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
     use crate::update::State;
     if !crate::update::ENABLED && std::env::var_os("YTM_UPDATE_FEED").is_none() {
         settings_section(ui, "Updates", None, None, |ui| {
-            setting_row(ui, "Automatic updates", Some("Off in Auralis 1.0.0: there is no Auralis release feed yet. A later version will check for updates again."), |_| {});
+            setting_row(ui, "Automatic updates", Some("Off until there is an Auralis release feed. A later version will check for updates again."), |_| {});
         });
         return;
     }
@@ -3157,44 +3157,36 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
     }
 }
 
-/// Settings › General › About: where this app comes from. Most of it — the playback
-/// engine, the UI, the jam sync, the installers — is ytm-rs's code, and the credit
-/// for that belongs with ytm-rs. The README's Acknowledgements has the whole list.
+/// Settings › General › About: the app, its creator and its source. Attribution and
+/// the license live in the README and LICENSE, where a reader looking for them goes.
 fn settings_about(ui: &mut Ui) {
     settings_section(ui, "About", None, None, |ui| {
-        about_row(ui, "A fork of ytm-rs", "By grapedjuice — most of the code this app runs, from playback to the installers, comes from ytm-rs.", "github.com/grapedjuice/ytm-rs", "https://github.com/grapedjuice/ytm-rs");
-        divider(ui);
-        about_row(ui, "It continues BitChord-PC-Continued", "By jackychan4891 — in the style of the BitChord Android app by kushagrasinghx, which hosts the Listen Together relay.", "github.com/jackychan4891/BitChord-PC-Continued", "https://github.com/jackychan4891/BitChord-PC-Continued");
-        divider(ui);
-        about_row(ui, "Credits", "Changes and additions by LoserDenji and nxfu, with lyrics providers following ForkChord and ideas from Sonora and Mochy-Music. The full list is in the README's Acknowledgements.", "", "");
-        divider(ui);
-        about_row(ui, "License", "Auralis is free software under the GPL-3.0 license, built on BitChord Desktop Revived and ytm-rs.", "gnu.org/licenses/gpl-3.0", "https://www.gnu.org/licenses/gpl-3.0");
+        if !filter_show(ui, "Auralis creator Shevon Charles GitHub") {
+            return;
+        }
+        let w = ui.available_width();
+        let link = "github.com/MrDINO01/Auralis";
+        let color = if theme::light() { Color32::from_rgb(0, 102, 204) } else { Color32::from_rgb(62, 166, 255) };
+        let link_g = widgets::galley(ui, link, theme::regular(13.5), color, w);
+        const MARK: f32 = 16.0;
+        ui.add_space(18.0);
+        ui.vertical_centered(|ui| {
+            ui.label(RichText::new("Auralis").font(theme::bold(28.0)).color(theme::text()));
+            ui.add_space(2.0);
+            ui.label(RichText::new(format!("Version {}", env!("CARGO_PKG_VERSION"))).font(theme::regular(12.0)).color(theme::text_faint()));
+            ui.add_space(6.0);
+            ui.label(RichText::new("Creator · Shevon Charles").font(theme::regular(13.5)).color(theme::text_dim()));
+            ui.add_space(18.0);
+        });
+        // The GitHub mark and the URL share a line, centred under the creator.
+        let row_w = MARK + 8.0 + link_g.size().x;
+        ui.horizontal(|ui| {
+            ui.add_space(((w - row_w) / 2.0).max(0.0));
+            ui.label(RichText::new(icon::GITHUB.to_string()).font(theme::icon_font(MARK)).color(color));
+            ui.hyperlink_to(link_g, "https://github.com/MrDINO01/Auralis");
+        });
+        ui.add_space(18.0);
     });
-}
-
-/// One About row: like `setting_row`, but the link rides on its own line under the
-/// description instead of in the row's control column — a URL long enough to read
-/// won't fit in there beside the text without running over it.
-fn about_row(ui: &mut Ui, title: &str, desc: &str, label: &str, url: &str) {
-    if !filter_show(ui, &format!("{title} {desc}")) {
-        return;
-    }
-    let w = ui.available_width();
-    let title_g = widgets::galley(ui, title, theme::semibold(14.5), theme::text(), w);
-    let desc_g = widgets::galley_wrapped(ui, desc, theme::regular(12.5), theme::text_dim(), w, 3);
-    let (title_h, desc_h) = (title_g.size().y, desc_g.size().y);
-    let color = if theme::light() { Color32::from_rgb(0, 102, 204) } else { Color32::from_rgb(62, 166, 255) };
-    let link_g = egui::WidgetText::from(RichText::new(label).font(theme::regular(13.5)).color(color))
-        .into_galley(ui, Some(egui::TextWrapMode::Wrap), w, egui::FontSelection::Default);
-    let text_h = title_h + 3.0 + desc_h + 6.0 + link_g.size().y;
-    let h = (text_h + 26.0).max(58.0);
-    let (rect, _) = ui.allocate_exact_size(vec2(w, h), Sense::hover());
-    let top = rect.center().y - text_h / 2.0;
-    ui.painter().galley(pos2(rect.left(), top), title_g, theme::text());
-    ui.painter().galley(pos2(rect.left(), top + title_h + 3.0), desc_g, theme::text_dim());
-    let lrect = Rect::from_min_size(pos2(rect.left(), top + title_h + 3.0 + desc_h + 6.0), vec2(w, link_g.size().y));
-    let mut lui = ui.new_child(egui::UiBuilder::new().max_rect(lrect).layout(egui::Layout::top_down(egui::Align::Min)));
-    lui.hyperlink_to(link_g, url);
 }
 
 /// Settings › Downloads.
@@ -3694,7 +3686,7 @@ fn settings_window(app: &mut App, ui: &mut Ui) {
 fn settings_connections(app: &mut App, ui: &mut Ui) {
     settings_section(ui, "Connections", None, None, |ui| {
         if !crate::lastfm::configured() {
-            setting_row(ui, "Last.fm", Some("Off in Auralis 1.0.0: it needs Auralis's own Last.fm API key and secret, which this build doesn't have yet."), |_| {});
+            setting_row(ui, "Last.fm", Some("Off until Auralis has its own Last.fm API key and secret, which this build doesn't have yet."), |_| {});
             return;
         }
         let busy = app.lastfm_busy.load(Ordering::Relaxed);

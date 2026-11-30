@@ -29,9 +29,23 @@ const CLIENT_ID: &str = match option_env!("AURALIS_DISCORD_CLIENT_ID") {
     _ => "",
 };
 
-/// Whether this build can show a card of its own.
-pub const fn configured() -> bool {
-    !CLIENT_ID.is_empty()
+/// A Discord application ID is a snowflake: digits only. Rejecting anything else
+/// keeps a pasted name or URL from being handed to the IPC client, which would only
+/// fail later and less clearly.
+pub fn valid_id(id: &str) -> bool {
+    let id = id.trim();
+    (15..=21).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// The application ID to connect as: the dev override, else the listener's saved one,
+/// else the ID compiled into this build. May be empty or invalid; callers check
+/// [`valid_id`] before connecting.
+pub fn resolve_id(saved: Option<&str>) -> String {
+    std::env::var("YTM_DISCORD_ID")
+        .ok()
+        .filter(|id| valid_id(id))
+        .or_else(|| saved.map(str::trim).filter(|id| !id.is_empty()).map(str::to_owned))
+        .unwrap_or_else(|| CLIENT_ID.to_owned())
 }
 
 /// That application's name, unless the listener gives another.
@@ -627,12 +641,15 @@ pub struct Discord {
 }
 
 impl Discord {
-    pub fn spawn() -> Option<Self> {
-        let id = std::env::var("YTM_DISCORD_ID").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| CLIENT_ID.to_owned());
-        if id.is_empty() {
-            log::warn!("discord: no Auralis Discord application in this build; the card stays off");
+    /// `id` is the Auralis application to connect as. An empty or malformed one leaves
+    /// the card off: a wrong ID would connect as somebody else's application.
+    pub fn spawn(id: &str) -> Option<Self> {
+        let id = id.trim();
+        if !valid_id(id) {
+            log::warn!("discord: no valid Auralis application ID; the card stays off");
             return None;
         }
+        let id = id.to_owned();
         let (tx, rx) = crossbeam_channel::unbounded();
         let join = std::thread::Builder::new().name("discord".into()).spawn(move || run(&id, rx)).ok()?;
         Some(Self { tx, join: Some(join) })
