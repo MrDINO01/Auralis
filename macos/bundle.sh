@@ -1,6 +1,6 @@
 #!/bin/sh
 # Make auralis.app from a built binary:
-#   macos/bundle.sh target/release/auralis 1.0.0 out [portable]
+#   macos/bundle.sh target/release/auralis 1.0.1 out [portable]
 # With `portable`, the app keeps its data in a folder beside itself (see portable.txt).
 # The app is signed ad hoc (there's no Developer ID), so macOS asks before its first
 # launch: right-click it and pick Open, or run `xattr -dr com.apple.quarantine auralis.app`.
@@ -19,7 +19,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin" "$app/Contents/MacOS/auralis"
 chmod 755 "$app/Contents/MacOS/auralis"
-# macOS wants numbers only: a nightly (1.0.0-nightly.20261114) shows as its base version.
+# macOS wants numbers only: a nightly (1.0.1-nightly.20261114) shows as its base version.
 sed "s/@VERSION@/${version%%-*}/g" "$here/Info.plist" > "$app/Contents/Info.plist"
 
 # The Dock and Finder icon, at each size iconutil takes up to the 256 px source.

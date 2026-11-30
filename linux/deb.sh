@@ -56,7 +56,7 @@ Installed-Size: $(du -sk "$pkg/usr" | cut -f1)
 Depends: $depends
 Section: sound
 Priority: optional
-Homepage: https://github.com/LoserDenji/Auralis
+Homepage: https://github.com/MrDINO01/Auralis
 Description: Native Auralis client
  A YouTube Music desktop client: search, browse and play music from
  YouTube Music, with word-synced lyrics, themes, Listen Together and

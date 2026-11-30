@@ -6,7 +6,7 @@
 #
 # Run it from the extracted download, or straight from the web, which fetches the
 # latest release first:
-#   curl -fsSL https://raw.githubusercontent.com/LoserDenji/Auralis/main/linux/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/MrDINO01/Auralis/main/linux/install.sh | sh
 # `install.sh --uninstall` removes it again.
 set -e
 
@@ -33,7 +33,7 @@ fi
 # The files to install: beside this script, or (run from the web) the latest release.
 here=$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)
 if [ ! -f "$here/auralis" ]; then
-    repo=LoserDenji/Auralis
+    repo=MrDINO01/Auralis
     arch=$(uname -m)
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT

@@ -13,9 +13,11 @@ and pick **Open** the first time (see the README's installation steps).
 
 ## Build-time credentials of the project's own
 
-Auralis has no Discord or Last.fm credentials of its own yet, so 1.0.0 ships with
-both integrations off. Nothing falls back to BitChord's Discord application or API
-keys. When Auralis registers its own, the build takes them from:
+Auralis has no Discord or Last.fm credentials of its own yet, so both integrations
+ship off by default. Discord Rich Presence can use an Application ID entered in
+Settings; account linking and Last.fm need build-time credentials. Nothing falls
+back to BitChord's Discord application or API keys. When Auralis registers its own,
+the build takes them from:
 
 - **Discord** — the application behind Rich Presence, from the
   `AURALIS_DISCORD_CLIENT_ID` variable (Settings → Developer settings in the
@@ -26,7 +28,7 @@ keys. When Auralis registers its own, the build takes them from:
   them, scrobbling stays off.
 
 Set the three as repository variables before cutting a release; a build without them
-ships with both features disabled, which is the 1.0.0 state.
+ships with both features disabled.
 
 ## Privacy
 
@@ -37,7 +39,7 @@ Auralis only talks to the services it needs to play your music:
 - **Lyrics providers** (`lyrics.api.dacubeking.com`, `unison.betterlyrics.org`, `lrc.red`, `lyrics.paxsenix.org`, the LyricsPlus mirrors, `genius.com`) receive the song's title, artist and IDs to find synced lyrics.
 - **Apple Music's catalog** (`music.apple.com`, `amp-api.music.apple.com`) is queried for a song's animated cover.
 - **The jam relay** (`api.bitchord.kushagrasingh.in`, or the server you set in Settings) relays Listen Together control messages — song IDs and positions, never audio, and only while you're in a room.
-- **GitHub** (`github.com`) to download `yt-dlp` when an age-restricted song is played on an account without Premium, and to refresh it weekly after that. Automatic update checks are off in 1.0.0.
+- **GitHub** (`github.com`) to download `yt-dlp` when an age-restricted song is played on an account without Premium, and to refresh it weekly after that. Automatic update checks are off until Auralis has its own release feed.
 - **Discord**, through the Discord app on your PC, when the "Show what I'm playing on Discord" setting is on.
 - **Last.fm** when scrobbling is on, and **Spotify** when you use the playlist transfer.
 - A custom proxy, if you set one in Settings, carries all of the above.

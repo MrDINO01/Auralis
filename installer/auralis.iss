@@ -5,14 +5,14 @@
 ;   $env:AURALIS_INNO_SETUP = (Resolve-Path installer\Output\auralis-payload-<version>.exe).Path
 ;   rustc --edition 2024 -O installer\launcher.rs -o installer\Output\auralis-setup-<version>.exe
 ; The version comes from Cargo.toml by default; the release workflow stamps its own:
-;   iscc /DAppVersion="1.0.0" installer\auralis.iss
+;   iscc /DAppVersion="1.0.1" installer\auralis.iss
 ; ARM64: cargo build --release --target aarch64-pc-windows-msvc, then
 ;   iscc /DArm64 installer\auralis.iss
 ; Add -arm64 to both filenames and --target aarch64-pc-windows-msvc to rustc.
 
 #define AppName "Auralis"
 #ifndef AppVersion
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 #endif
 #define AppExe "auralis.exe"
 #ifdef Arm64

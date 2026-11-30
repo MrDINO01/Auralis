@@ -92,7 +92,7 @@ rustPlatform.buildRustPackage {
 
   meta = {
     description = "Native Auralis music client";
-    homepage = "https://github.com/LoserDenji/Auralis";
+    homepage = "https://github.com/MrDINO01/Auralis";
     license = lib.licenses.gpl3Only;
     mainProgram = "auralis";
     platforms = lib.platforms.linux;

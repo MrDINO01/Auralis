@@ -9,8 +9,8 @@
 set -euo pipefail
 
 version="${1:?usage: bash linux/arch.sh <version>}"
-# pkgver can't have a hyphen. A nightly (1.0.0-nightly.20261114) becomes
-# 1.0.0.nightly.20261114, which pacman puts after 1.0.0 and before the next version,
+# pkgver can't have a hyphen. A nightly (1.0.1-nightly.20261114) becomes
+# 1.0.1.nightly.20261114, which pacman puts after 1.0.1 and before the next version,
 # as in the app's own updater. The app looks for this name in the release.
 pkg_version="${version//-/.}"
 
@@ -38,7 +38,7 @@ pkgver=0.0.0
 pkgrel=1
 pkgdesc='Native Auralis music client'
 arch=('x86_64')
-url='https://github.com/LoserDenji/Auralis'
+url='https://github.com/MrDINO01/Auralis'
 license=('GPL-3.0-only')
 # The libraries it links. The tray's appindicator is loaded at run time.
 # desktop-file-utils builds the MIME cache that `auralis://` links are found through.
