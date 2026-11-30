@@ -548,6 +548,7 @@ pub mod icon {
     pub const PIN_OFF: char = '\u{e2b6}';
     pub const MAXIMIZE_2: char = '\u{e113}';
     pub const PICTURE_IN_PICTURE: char = '\u{e3af}';
+    pub const GITHUB: char = '\u{f09b}';
 }
 
 /// Inter (SIL OFL 1.1), the default face: regular / semibold / extra bold, subset to
@@ -559,6 +560,8 @@ const INTER: [&[u8]; 3] = [
     include_bytes!("../assets/fonts/Inter-ExtraBold.ttf"),
 ];
 const LUCIDE: &[u8] = include_bytes!("../assets/fonts/lucide.ttf");
+/// The bundled Nerd Font carries the brand marks Lucide's subset leaves out (GitHub).
+const NERD_ICONS: &[u8] = include_bytes!("../assets/fonts/JetBrainsMonoNerdFont-Regular.ttf");
 
 /// Lyric typefaces used by theme presets, as static regular / semibold / bold
 /// instances. They cover Latin only (their upstream has no Vietnamese, Greek or
@@ -954,7 +957,8 @@ pub fn install_fonts(ctx: &egui::Context, ui_font: &str) {
     let mut defs = FontDefinitions::default();
     let egui_default = defs.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     defs.font_data.insert("lucide".into(), Arc::new(FontData::from_static(LUCIDE).tweak(egui::FontTweak { y_offset_factor: 0.0, ..Default::default() })));
-    defs.families.insert(FontFamily::Name("icons".into()), vec!["lucide".to_owned()]);
+    defs.font_data.insert("nerd-icons".into(), Arc::new(FontData::from_static(NERD_ICONS).tweak(egui::FontTweak { y_offset_factor: 0.0, ..Default::default() })));
+    defs.families.insert(FontFamily::Name("icons".into()), vec!["lucide".to_owned(), "nerd-icons".to_owned()]);
 
     // Mapped once for the life of the process, however often fonts are installed:
     // the fallback list at each weight.

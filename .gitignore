@@ -1,4 +1,5 @@
 /target
+/release-exes/
 
 installer/Output/
 .claude/

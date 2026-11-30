@@ -30,7 +30,7 @@ const SECRET: &str = match option_env!("AURALIS_LASTFM_SECRET") {
 /// Whether this build can talk to Last.fm as itself.
 const CONFIGURED: bool = !API_KEY.is_empty() && !SECRET.is_empty();
 
-/// Whether this build has Auralis's own Last.fm credentials (off in 1.0.0).
+/// Whether this build has Auralis's own Last.fm credentials.
 pub const fn configured() -> bool {
     CONFIGURED
 }

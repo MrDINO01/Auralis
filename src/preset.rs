@@ -356,7 +356,7 @@ pub struct AppStyle {
 impl Default for AppStyle {
     fn default() -> Self {
         Self {
-            font: "inter".into(),
+            font: "".into(),
             page_bg: PageBg::Same,
             page_dim: None,
             sidebar: SidebarStyle::Glass,

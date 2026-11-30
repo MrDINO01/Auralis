@@ -42,6 +42,7 @@ mod recommend;
 mod shader;
 mod sources;
 mod sponsorblock;
+mod splash;
 mod stream;
 mod theme;
 mod transfer;
@@ -60,6 +61,9 @@ mod ytmapi;
 use std::sync::{Arc, OnceLock};
 
 use crossbeam_channel::unbounded;
+
+#[cfg(windows)]
+use splash::{run_splash, set_main_window_ready, close_splash};
 
 /// Window size on first launch, and the smallest it may be (points).
 pub const DEFAULT_SIZE: [f32; 2] = [1200.0, 780.0];
@@ -158,6 +162,16 @@ fn main() -> eframe::Result {
     stream::init_dev_hooks();
     proxy::init(&data_dir());
 
+    // Start native splash screen IMMEDIATELY on Windows (before eframe initializes)
+    #[cfg(windows)]
+    let _splash_handle = {
+        if !std::env::var_os("YTM_BACKGROUND").is_some() {
+            Some(run_splash())
+        } else {
+            None
+        }
+    };
+
     // Dev hook: YTM_BACKGROUND opens the window off-screen, unfocused and off the
     // taskbar, so automated test runs don't pop up over whatever the user is doing.
     let background = std::env::var_os("YTM_BACKGROUND").is_some();
@@ -210,7 +224,8 @@ fn main() -> eframe::Result {
         Box::new(|cc| {
             let ctx = cc.egui_ctx.clone();
             theme::install_style(&ctx);
-            theme::install_fonts(&ctx, "inter");
+            theme::install_fonts(&ctx, "");
+            egui_extras::install_image_loaders(&ctx);
 
             // Background threads wake the UI through this; set once the context exists.
             static CTX: OnceLock<egui::Context> = OnceLock::new();
@@ -223,7 +238,7 @@ fn main() -> eframe::Result {
 
             // Jam links from later launches arrive over the channel claimed at startup:
             // this is where their wake-up meets the UI.
-            deeplink::set_wake(Arc::new(move || wake()));
+            deeplink::set_wake(Arc::new(wake));
             // Before the first frame, which then draws in the desktop's light or dark style.
             #[cfg(target_os = "linux")]
             theme::follow_system_scheme(wake);
@@ -235,31 +250,25 @@ fn main() -> eframe::Result {
                 deeplink::register_protocol();
             }
 
-            let volume = cc
-                .storage
-                .and_then(|s| s.get_string("volume"))
-                .and_then(|v| v.parse().ok())
-                .unwrap_or(0.8f32);
+            let data_dir = data_dir();
+            // eframe's storage can't outlive this closure, and the backend now comes up
+            // on a worker; the settings the app reads at startup are kept here.
+            let settings = saved_settings(&data_dir);
+            let volume = settings.get("volume").and_then(|v| v.parse().ok()).unwrap_or(0.8f32);
             // The slider is logarithmic unless turned off. A volume saved before that
             // existed was linear: move it to where it sounds the same.
-            let log_setting = cc.storage.and_then(|s| s.get_string("log_volume"));
-            let log_volume = log_setting.as_deref().is_none_or(|v| v == "1");
+            let log_setting = settings.get("log_volume");
+            let log_volume = log_setting.is_none_or(|v| v == "1");
             let volume = if log_setting.is_none() { volume.cbrt() } else { volume };
             // Dev hook: YTM_MUTE starts silent and never persists the volume.
             let volume = if std::env::var_os("YTM_MUTE").is_some() { 0.0 } else { volume };
 
-            let device = cc.storage.and_then(|s| s.get_string("output_device")).filter(|d| !d.is_empty());
+            let device = settings.get("output_device").filter(|d| !d.is_empty()).cloned();
 
             let (audio_tx, audio_rx) = unbounded();
             let audio = audio::spawn(volume, log_volume, device, audio_tx, wake);
 
-            let data_dir = data_dir();
             let (resp_tx, resp_rx) = unbounded();
-            let backend = backend::Backend::new(data_dir, resp_tx, audio.clone(), Arc::new(wake))?;
-
-            egui_extras::install_image_loaders(&ctx);
-            ctx.add_bytes_loader(Arc::new(images::HttpImages::new(backend.clone())));
-
             let (media_tx, media_rx) = unbounded();
             if let Some(h) = hwnd(cc) {
                 appicon::set_hwnd(h);
@@ -267,7 +276,10 @@ fn main() -> eframe::Result {
                 ui::set_titlebar_hwnd(h);
                 ui::set_mini_hwnd(h);
                 // eframe sets only the small icon; the taskbar button wants the big one.
-                appicon::set_window_icon(appicon::get(appicon::load(backend.data_dir())));
+                appicon::set_window_icon(appicon::get(appicon::load(&data_dir)));
+                // Signal native splash that main window is ready for handoff
+                #[cfg(windows)]
+                splash::set_main_window_ready();
             }
             #[cfg(target_os = "macos")]
             if let Ok(h) = raw_window_handle::HasWindowHandle::window_handle(cc)
@@ -298,19 +310,26 @@ fn main() -> eframe::Result {
                 _ => None,
             };
 
-            Ok(Box::new(ui::App::new(
-                backend,
-                audio,
+            Ok(Box::new(ui::Boot::new(
+                &ctx,
+                data_dir,
+                settings,
+                resp_tx,
                 ui::Channels { resp_rx, audio_rx, media_rx },
+                audio,
                 media,
                 bg,
                 // `--no-tray`: a session with "Close to tray" off, so × quits for real
                 // (for when the tray icon can't be trusted).
                 std::env::args_os().skip(1).any(|a| a == deeplink::NO_TRAY_FLAG),
-                cc.storage,
+                Arc::new(wake),
             )))
         }),
     );
+    // Close native splash screen once main window is up
+    #[cfg(windows)]
+    splash::close_splash();
+
     // A wgpu window that won't open would fail the same way at every launch: go back
     // to OpenGL for the next one.
     if run.is_err() && renderer == renderer::Renderer::Wgpu {
@@ -344,6 +363,16 @@ fn data_dir() -> std::path::PathBuf {
         return dir.join("data");
     }
     directories::ProjectDirs::from("", "", "auralis").expect("no home directory").data_dir().to_path_buf()
+}
+
+/// The settings eframe will load, read once before the splash: the backend is built on
+/// a worker now, and eframe's own storage can't outlive the creator or cross threads.
+fn saved_settings(dir: &std::path::Path) -> std::collections::HashMap<String, String> {
+    use std::io::BufReader;
+    std::fs::File::open(dir.join("app.ron"))
+        .ok()
+        .and_then(|f| ron::de::from_reader(BufReader::new(f)).ok())
+        .unwrap_or_default()
 }
 
 /// eframe reads an unparsable `app.ron` as no settings at all, and its next save

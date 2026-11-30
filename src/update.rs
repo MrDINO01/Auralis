@@ -1,6 +1,6 @@
 //! Automatic updates from GitHub releases.
 //!
-//! Auralis 1.0.0 has no release repository yet, so [`ENABLED`] is false: no check
+//! Auralis has no release repository yet, so [`ENABLED`] is false: no check
 //! runs at launch, and Settings says updates are off. The machinery below stays
 //! intact for 1.1, when a feed exists; a dev build can still point
 //! `YTM_UPDATE_FEED` at a release list to exercise it.

@@ -4,14 +4,14 @@
   <p>Built with egui and rodio. No Electron, no embedded browser player, and light on memory while playing.</p>
 
 <p>
-    <a href="https://github.com/LoserDenji/Auralis/releases/latest"><img src="https://img.shields.io/github/v/release/LoserDenji/Auralis?style=flat-square&color=a855f7&labelColor=0d1117" alt="Latest release"></a>
-    <a href="https://github.com/LoserDenji/Auralis/releases"><img src="https://img.shields.io/github/downloads/LoserDenji/Auralis/total?style=flat-square&color=a855f7&labelColor=0d1117" alt="Downloads"></a>
+    <a href="https://github.com/MrDINO01/Auralis/releases/latest"><img src="https://img.shields.io/github/v/release/MrDINO01/Auralis?style=flat-square&color=a855f7&labelColor=0d1117" alt="Latest release"></a>
+    <a href="https://github.com/MrDINO01/Auralis/releases"><img src="https://img.shields.io/github/downloads/MrDINO01/Auralis/total?style=flat-square&color=a855f7&labelColor=0d1117" alt="Downloads"></a>
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-333?style=flat-square&labelColor=0d1117" alt="Platforms">
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/LoserDenji/Auralis?style=flat-square&color=333&labelColor=0d1117" alt="License: GPL-3.0"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/MrDINO01/Auralis?style=flat-square&color=333&labelColor=0d1117" alt="License: GPL-3.0"></a>
   </p>
 
   <p>
-    <a href="https://github.com/LoserDenji/Auralis/releases/latest">Download</a> ·
+    <a href="https://github.com/MrDINO01/Auralis/releases/latest">Download</a> ·
     <a href="#features">Features</a> ·
     <a href="#installation">Installation</a> ·
     <a href="#building-from-source">Build from source</a>
@@ -55,6 +55,7 @@
 **Lyrics and interface**
 - **Synced lyrics** — timed lyrics with provider fallbacks, timing controls, romanization and translation options.
 - **Native Rust desktop UI** — a fast egui/rodio interface with system media controls, tray integration, song notifications while the window is in the background, and keyboard-friendly navigation.
+- **Instant native startup splash** — on Windows a true native splash appears the moment the app launches, before the main window: the Auralis icon springs in on pure black and "AURALIS" reveals letter by letter, then hands off seamlessly to the app.
 - **Themes** — 26 presets, from minimal to animated, plus a theme editor.
 - **Command palette** — jump to any page, song or action from the keyboard.
 
@@ -64,11 +65,11 @@
 - **Listen Together / jams** — start or join a shared listening session through the existing relay.
 - **Spotify transfer** — bring playlists and liked music over from Spotify.
 
-**Off in 1.0.0:** automatic updates (until Auralis has its own release feed), Discord Rich Presence and account linking, and Last.fm scrobbling (until Auralis has its own application credentials). Nothing here uses BitChord's Discord application or API keys. The settings pages say so rather than showing a failed check.
+**Off until Auralis has its own release feed:** automatic updates. **Off until Auralis has its own application credentials:** Last.fm scrobbling and Discord account linking. Discord Rich Presence itself works with your own Application ID in Settings › Discord, through the Discord desktop app. Nothing here uses BitChord's Discord application or API keys. The settings pages say so rather than showing a failed check.
 
 ## Installation
 
-Download the latest build from [Releases](https://github.com/LoserDenji/Auralis/releases/latest).
+Download the latest build from [Releases](https://github.com/MrDINO01/Auralis/releases/latest).
 
 - **Windows** — download `auralis-setup-<version>.exe` (or `-arm64` on ARM, or `auralis-portable-<version>.zip`), install or extract it, and run `auralis.exe`.
 
@@ -87,7 +88,7 @@ Download the latest build from [Releases](https://github.com/LoserDenji/Auralis/
 - **Linux** —
 
   ```sh
-  curl -fsSL https://raw.githubusercontent.com/LoserDenji/Auralis/main/linux/install.sh | sh
+  curl -fsSL https://raw.githubusercontent.com/MrDINO01/Auralis/main/linux/install.sh | sh
   ```
 
   This installs Auralis for your user (no root) in `~/.local/lib/auralis`, with an `auralis` command and an app menu entry. If WebKitGTK, other required libraries or desktop-file-utils (which lets the browser open party links in the app) are missing, it installs them too (that step asks for your password). You can also download `auralis-<version>-linux-x86_64.tar.gz`, extract it and run `./install.sh`.
@@ -103,7 +104,7 @@ Download the latest build from [Releases](https://github.com/LoserDenji/Auralis/
 You need the [Rust toolchain](https://rustup.rs/).
 
 ```sh
-git clone https://github.com/LoserDenji/Auralis.git
+git clone https://github.com/MrDINO01/Auralis.git
 cd Auralis
 cargo build --release
 ```

@@ -5,6 +5,7 @@
 
 mod account;
 mod actions;
+mod boot;
 mod collections;
 mod comments;
 mod dev;
@@ -33,6 +34,7 @@ mod shell;
 mod sorts;
 mod storage;
 mod titlebar;
+pub use boot::Boot;
 pub use mini::set_hwnd as set_mini_hwnd;
 pub use titlebar::{custom as custom_titlebar, init as init_titlebar, inset as titlebar_inset, set_hwnd as set_titlebar_hwnd};
 #[cfg(target_os = "macos")]
@@ -444,7 +446,14 @@ pub struct App {
     ch: Channels,
     media: Option<Media>,
     discord: Option<crate::discord::Discord>,
+    /// The Auralis application the IPC card connects as (Settings › Discord).
+    discord_client_id: String,
+    /// The ID the IPC path was last reconciled for; empty when it isn't the carrier.
+    discord_ipc_id: String,
+    /// Rich Presence is actually on: the listener wants it and something can carry it.
     discord_enabled: bool,
+    /// The listener's switch, kept even while no valid application ID makes it possible.
+    discord_wanted: bool,
     /// Last card sent to Discord, to send only real changes.
     discord_sent: Option<crate::discord::Card>,
     discord_updates: crate::discord::Updates,
@@ -1040,15 +1049,31 @@ impl App {
         media: Option<Media>,
         bg: Option<Background>,
         no_tray: bool,
-        storage: Option<&dyn eframe::Storage>,
+        settings: &HashMap<String, String>,
     ) -> Self {
-        let get = |k: &str| storage.and_then(|s| s.get_string(k));
+        let get = |k: &str| settings.get(k).cloned();
         // Dev hook: YTM_FONT=<font name> tries a font without saving it.
-        // The default font is JetBrains Mono Nerd — a developer-grade monospace that
-        // carries the Nerd Font glyph set. The listener's saved choice (or "Theme's
-        // font" if they cleared it) takes over once they pick one.
-        theme::set_font_choice(&dev_var("YTM_FONT").map(str::to_owned).or_else(|| get("font")).unwrap_or_else(|| "JetBrains Mono Nerd".to_owned()));
-        let discord_enabled = get("discord_enabled").is_none_or(|v| v == "1");
+        // No saved choice means the theme's own font: each preset brings the face its
+        // look was designed around, and the listener can still pick another.
+        theme::set_font_choice(&dev_var("YTM_FONT").map(str::to_owned).or_else(|| get("font")).unwrap_or_default());
+        let discord_client_id = crate::discord::resolve_id(get("discord_client_id").as_deref());
+        let discord_wanted = get("discord_enabled").is_none_or(|v| v == "1");
+        let discord_link_token = crate::vault::get("discord token", backend.data_dir()).and_then(|b| String::from_utf8(b).ok());
+        // Off until something can actually carry the card: a valid application ID, or
+        // the linked account's own gateway. The switch stays where the listener left it.
+        let discord = (discord_wanted && discord_link_token.is_none() && crate::discord::valid_id(&discord_client_id))
+            .then(|| crate::discord::Discord::spawn(&discord_client_id))
+            .flatten();
+        // A worker that couldn't start is not Rich Presence, and a linked account still
+        // carries the card without one.
+        let discord_enabled = discord_wanted && (discord.is_some() || discord_link_token.is_some());
+        // Set even when the worker couldn't start: one failed attempt is not retried
+        // every frame, only when the switch or the ID changes.
+        let discord_ipc_id = if discord_wanted && discord_link_token.is_none() && crate::discord::valid_id(&discord_client_id) {
+            discord_client_id.clone()
+        } else {
+            String::new()
+        };
         let discord_prefs = get("discord")
             .and_then(|s| crate::discord::Prefs::from_saved(&s))
             .unwrap_or_else(|| crate::discord::Prefs::migrated(&get("discord_options").unwrap_or_default()));
@@ -1147,13 +1172,16 @@ impl App {
             audio,
             ch,
             media,
-            discord: discord_enabled.then(crate::discord::Discord::spawn).flatten(),
+            discord,
+            discord_client_id,
+            discord_ipc_id,
             discord_link: None,
-            discord_link_token: crate::vault::get("discord token", &data_dir).and_then(|b| String::from_utf8(b).ok()),
+            discord_link_token,
             discord_link_user: get("discord_user").and_then(|s| serde_json::from_str(&s).ok()),
             discord_link_busy: false,
             discord_prefs,
             discord_enabled,
+            discord_wanted,
             discord_sent: None,
             discord_updates: Default::default(),
             discord_finished: None,
@@ -2120,7 +2148,7 @@ impl eframe::App for App {
                     if user.is_some() {
                         self.discord_link_user = user;
                     }
-                    self.set_discord_enabled(self.discord_enabled);
+                    self.apply_discord();
                     self.toast(match &self.discord_link_user {
                         Some(u) => format!("Discord connected as {}", u.name),
                         None => "Discord connected".to_owned(),
@@ -2556,7 +2584,8 @@ impl eframe::App for App {
             storage.set_string("update_seen", v.clone());
         }
         storage.set_string("update_channel", if self.update_nightly { "nightly" } else { "stable" }.to_owned());
-        storage.set_string("discord_enabled", b(self.discord_enabled));
+        storage.set_string("discord_enabled", b(self.discord_wanted));
+        storage.set_string("discord_client_id", self.discord_client_id.clone());
         storage.set_string("discord", serde_json::to_string(&self.discord_prefs).unwrap_or_default());
         storage.set_string("discord_user", self.discord_link_user.as_ref().and_then(|u| serde_json::to_string(u).ok()).unwrap_or_default());
         if dev_var("YTM_APPEARANCE").is_none() {
@@ -2870,7 +2899,7 @@ pub fn system_device_label() -> &'static str {
 fn updatable() -> bool {
     static UPDATABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *UPDATABLE.get_or_init(|| {
-        // 1.0.0 has no release feed; a dev build pointing YTM_UPDATE_FEED somewhere
+        // Auralis has no release feed yet; a dev build pointing YTM_UPDATE_FEED somewhere
         // can still exercise the updater.
         (crate::update::ENABLED || std::env::var_os("YTM_UPDATE_FEED").is_some())
             && (crate::update::installed() || crate::update::portable_dir().is_some() || crate::update::packaged())

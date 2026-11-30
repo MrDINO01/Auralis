@@ -10,7 +10,7 @@ use unicode_normalization::UnicodeNormalization;
 
 /// The name Auralis gives: the signature service and Wikimedia both refuse a
 /// request that carries no user agent.
-const USER_AGENT: &str = concat!("Auralis/", env!("CARGO_PKG_VERSION"), " (+https://github.com/LoserDenji/Auralis)");
+const USER_AGENT: &str = concat!("Auralis/", env!("CARGO_PKG_VERSION"), " (+https://github.com/MrDINO01/Auralis)");
 
 /// A signature ready to be drawn: pixels whitened, alpha kept, so it reads as ink
 /// over the artist's banner.

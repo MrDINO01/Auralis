@@ -17,7 +17,7 @@ pub struct Variant {
 pub const CLASSIC: &str = "classic";
 pub const PNG: &[u8] = include_bytes!("../assets/icon/icon.png");
 
-// The Auralis mark is the only 1.0.0 icon; the picker stays for later variants.
+// The Auralis mark is the only icon; the picker stays for later variants.
 pub static ALL: &[Variant] = &[Variant { id: CLASSIC, ico: include_bytes!("../assets/icon/icon.ico") }];
 
 pub fn get(id: &str) -> &'static Variant {
