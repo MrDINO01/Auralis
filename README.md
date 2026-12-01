@@ -116,8 +116,8 @@ No Electron. No embedded browser player. Just your music, drawn natively with eg
 | Platform | Download | Notes |
 | :-- | :-- | :-- |
 | **Windows** | `auralis-setup-<version>.exe` · `auralis-portable-<version>.zip` | x64 and ARM64. SmartScreen may warn on unsigned builds: **More info → Run anyway**. |
-| **macOS** | `auralis-<version>-macos-aarch64.dmg` · `-macos-x86_64.dmg` | macOS 11+. Not notarized yet: right-click → **Open** the first time. |
-| **Linux** | one-line installer · `.deb` · `.tar.gz` | x86_64. The installer needs no root and adds an app-menu entry. |
+| **macOS** | `auralis-setup-<version>-macos-aarch64.dmg` · `-macos-x86_64.dmg` | macOS 11+. Not notarized yet: right-click → **Open** the first time. |
+| **Linux** | one-line installer · `auralis-<version>-linux-x86_64.tar.gz` · `.deb` · Arch package | x86_64. The installer needs no root and adds an app-menu entry. |
 
 ### Windows
 
@@ -146,6 +146,8 @@ curl -fsSL https://raw.githubusercontent.com/MrDINO01/Auralis/main/linux/install
 This installs Auralis for your user (no root) in `~/.local/lib/auralis`, with an `auralis` command and an app-menu entry. If WebKitGTK, other required libraries or desktop-file-utils (which lets the browser open party links in the app) are missing, it installs them too (that step asks for your password). You can also download `auralis-<version>-linux-x86_64.tar.gz`, extract it and run `./install.sh`.
 
 On Debian, Ubuntu and their derivatives you can instead download `auralis_<version>_amd64.deb` and open it, or run `sudo apt install ./auralis_<version>_amd64.deb`. To uninstall it, run `sudo apt remove auralis`.
+
+On Arch and its derivatives, `auralis-<version>-1-x86_64.pkg.tar.zst` installs with `sudo pacman -U ./auralis-<version>-1-x86_64.pkg.tar.zst`.
 
 Sign-ins are kept in your keyring (GNOME Keyring or KWallet). To uninstall the one-line install, run `~/.local/lib/auralis/install.sh --uninstall`.
 
