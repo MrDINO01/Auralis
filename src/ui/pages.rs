@@ -3154,11 +3154,11 @@ fn settings_updates(app: &mut App, ui: &mut Ui) {
     }
 }
 
-/// Settings › General › About: the app, its creator and its source. Attribution and
-/// the license live in the README and LICENSE, where a reader looking for them goes.
+/// Settings › General › About: the app and its source. The license lives in the
+/// README and LICENSE, where a reader looking for them goes.
 fn settings_about(ui: &mut Ui) {
     settings_section(ui, "About", None, None, |ui| {
-        if !filter_show(ui, "Auralis creator Shevon Charles GitHub") {
+        if !filter_show(ui, "Auralis MrDINO01 GitHub") {
             return;
         }
         let w = ui.available_width();
@@ -3172,10 +3172,10 @@ fn settings_about(ui: &mut Ui) {
             ui.add_space(2.0);
             ui.label(RichText::new(format!("Version {}", env!("CARGO_PKG_VERSION"))).font(theme::regular(12.0)).color(theme::text_faint()));
             ui.add_space(6.0);
-            ui.label(RichText::new("Creator · Shevon Charles").font(theme::regular(13.5)).color(theme::text_dim()));
+            ui.label(RichText::new("by MrDINO01").font(theme::regular(13.5)).color(theme::text_dim()));
             ui.add_space(18.0);
         });
-        // The GitHub mark and the URL share a line, centred under the creator.
+        // The GitHub mark and the URL share a line, centred under the byline.
         let row_w = MARK + 8.0 + link_g.size().x;
         ui.horizontal(|ui| {
             ui.add_space(((w - row_w) / 2.0).max(0.0));

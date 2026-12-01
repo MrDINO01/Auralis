@@ -1,4 +1,4 @@
-User-agent: *
+﻿User-agent: *
 Allow: /
 
-Sitemap: https://loserdenji.github.io/Auralis/sitemap.xml
+Sitemap: https://mrdino01.github.io/Auralis/sitemap.xml
