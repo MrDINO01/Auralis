@@ -495,7 +495,7 @@ impl App {
     /// Keep the queue topped up so autoplay never stalls at the end; a playlist still
     /// coming in goes first. The seed drifts — the newest queue song this session
     /// hasn't grown a radio from yet, so the queue keeps moving forward instead of
-    /// orbiting one mix (Mochy's infinite queue does the same); an answer that lands
+    /// orbiting one mix (an infinite queue does the same); an answer that lands
     /// nothing cools off first, so a dead station can't become a request a frame.
     pub(super) fn top_up(&mut self) {
         if let Some(at) = self.radio_retry_at

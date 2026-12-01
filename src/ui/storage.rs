@@ -1,6 +1,6 @@
-//! Settings › General › Storage, in Mochy's shape: how much room the app takes on
+//! Settings › General › Storage: how much room the app takes on
 //! each disk and what of it is cache, songs and settings, with the buttons that cut
-//! it down. The cards, bars, legends and pills are Mochy's own design.
+//! it down. The cards, bars, legends and pills are this page's own design.
 
 use egui::{Color32, Sense, Ui, pos2, vec2};
 
@@ -9,7 +9,7 @@ use crate::theme;
 
 use super::{App, Dialog, Page, pages, widgets};
 
-// Mochy's storage palette, with light counterparts for the app's second mode: the
+// The storage palette, with light counterparts for the app's second mode: the
 // cards sit on the page's own background, so their fill is a card's rather than the
 // settings glass.
 fn card_fill() -> Color32 {
@@ -38,7 +38,7 @@ const OTHERS: Color32 = Color32::from_rgb(0x6E, 0x6E, 0x73);
 const ORANGE: Color32 = Color32::from_rgb(0xF5, 0xB2, 0x6B);
 const BLUE: Color32 = Color32::from_rgb(0x68, 0x78, 0xF0);
 
-/// The cards' roundness, as Mochy draws them.
+/// The cards' roundness.
 const CARD_RADIUS: u8 = 24;
 
 /// Settings › Storage: how much room the app takes, and the ways to give it back.
@@ -94,7 +94,7 @@ pub(super) fn settings_section(app: &mut App, ui: &mut Ui) {
         smart_hint(ui, u, count);
     }
 
-    // The things to do about it, most drastic first (Mochy's ClearButtons).
+    // The things to do about it, most drastic first.
     ui.add_space(14.0);
     let mut ask = None;
     if action_button(ui, "Remove all downloads", true, !busy && count > 0, None) {
@@ -124,7 +124,7 @@ pub(super) fn settings_section(app: &mut App, ui: &mut Ui) {
 }
 
 /// A disk's card: how much of it the app takes, against everything else on it
-/// (Mochy's OverallCard; the PC's own disk is the "Overall" one).
+/// (the PC's own disk is the "Overall" one).
 fn overall_card(ui: &mut Ui, id: egui::Id, title: &str, drive: Option<&Drive>) {
     storage_card(ui, |ui| {
         ui.label(egui::RichText::new(title).font(theme::bold(17.0)).color(theme::text()));
@@ -157,8 +157,8 @@ fn overall_card(ui: &mut Ui, id: egui::Id, title: &str, drive: Option<&Drive>) {
     });
 }
 
-/// The breakdown card: the app's room split into its three parts (Mochy's
-/// BreakdownCard, without the database it has and this app doesn't).
+/// The breakdown card: the app's room split into its three parts (without the
+/// database, which this app doesn't have).
 fn breakdown_card(ui: &mut Ui, id: egui::Id, usage: Option<&Usage>) {
     let (cache, songs, data) = match usage {
         Some(u) => (u.cache, u.downloads, u.app_data),
@@ -169,7 +169,7 @@ fn breakdown_card(ui: &mut Ui, id: egui::Id, usage: Option<&Usage>) {
         ui.add_space(14.0);
         usage_bar(ui, id.with("bar"), &[(ORANGE, cache), (GREEN, songs), (BLUE, data)], cache + songs + data);
         ui.add_space(16.0);
-        // A measure still running leaves the sizes off, as Mochy's do.
+        // A measure still running leaves the sizes off.
         let size = |bytes: u64| usage.map(|_| cache::format_size(bytes));
         legend_row(ui, id.with("cache"), ORANGE, "Cache", size(cache).as_deref());
         ui.add_space(10.0);
@@ -180,7 +180,7 @@ fn breakdown_card(ui: &mut Ui, id: egui::Id, usage: Option<&Usage>) {
 }
 
 /// One line pointing at the biggest easy win, and a nudge when the disk is nearly
-/// full (Mochy's SmartHint).
+/// full.
 fn smart_hint(ui: &mut Ui, usage: &Usage, download_count: usize) {
     let disk = &usage.drives[0];
     let nearly_full = disk.total > 0 && disk.free * 10 < disk.total;
@@ -209,15 +209,15 @@ fn smart_hint(ui: &mut Ui, usage: &Usage, download_count: usize) {
     ui.painter().galley(pos2(rect.left() + 2.0, rect.top() + 6.0), g, muted());
 }
 
-/// A heading between the cards (Mochy's SectionText).
+/// A heading between the cards.
 fn section_text(ui: &mut Ui, text: &str) {
     let g = widgets::galley_wrapped(ui, text, theme::semibold(17.0), theme::text(), ui.available_width() - 4.0, 2);
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), g.size().y + 4.0), Sense::hover());
     ui.painter().galley(pos2(rect.left() + 2.0, rect.top() + 2.0), g, theme::text());
 }
 
-/// One of the page's rounded cards (Mochy's StorageCardColumn): its own fill, not the
-/// settings glass, so it reads as a card the way Mochy's do.
+/// One of the page's rounded cards: its own fill, not the
+/// settings glass, so it reads as a card.
 fn storage_card(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
     egui::Frame::new()
         .fill(card_fill())
@@ -230,14 +230,14 @@ fn storage_card(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
         });
 }
 
-/// A rounded bar split into parts over `total` (Mochy's UsageBar): each edge eases to
+/// A rounded bar split into parts over `total`: each edge eases to
 /// where the latest numbers put it, and a part too small to see still gets a sliver,
 /// so nothing on the legend is missing.
 fn usage_bar(ui: &mut Ui, id: egui::Id, parts: &[(Color32, u64)], total: u64) {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 10.0), Sense::hover());
     let p = ui.painter();
     p.rect_filled(rect, 5.0, track());
-    // The bar grows in when the numbers first arrive: Mochy's 1100 ms at the app's
+    // The bar grows in when the numbers first arrive: 1100 ms at the app's
     // own speed, which takes a fraction of whatever it's written with.
     let grow = theme::anim(ui.ctx(), id.with("grow"), u8::from(total > 0) as f32, 1.7);
     let drawn_parts = parts.iter().filter(|(_, b)| *b > 0).count();
@@ -266,8 +266,7 @@ fn usage_bar(ui: &mut Ui, id: egui::Id, parts: &[(Color32, u64)], total: u64) {
     }
 }
 
-/// A legend line under a bar: the colour, what it is, and how big it is on the right
-/// (Mochy's LegendRow).
+/// A legend line under a bar: the colour, what it is, and how big it is on the right.
 fn legend_row(ui: &mut Ui, id: egui::Id, color: Color32, label: &str, size: Option<&str>) {
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 20.0), Sense::hover());
     let p = ui.painter();
@@ -279,8 +278,7 @@ fn legend_row(ui: &mut Ui, id: egui::Id, color: Color32, label: &str, size: Opti
     }
 }
 
-/// A number on the right of a legend line, sliding up when a new one replaces it
-/// (Mochy's AnimatedContent legend).
+/// A number on the right of a legend line, sliding up when a new one replaces it.
 fn value_slide(ui: &mut Ui, id: egui::Id, text: &str, row: egui::Rect) {
     let (prev, step) = ui.ctx().data_mut(|d| {
         let e = d.get_temp_mut_or_default::<(String, String, u32)>(id);
@@ -307,8 +305,8 @@ fn value_slide(ui: &mut Ui, id: egui::Id, text: &str, row: egui::Rect) {
     p.galley(pos2(row.right() - cur.size().x, top + 9.0 * (1.0 - k)), cur, muted());
 }
 
-/// A full-width pill with its label in the middle, danger ones written in red
-/// (Mochy's StorageActionButton). `detail` is a smaller line under the label.
+/// A full-width pill with its label in the middle, danger ones written in red.
+/// `detail` is a smaller line under the label.
 fn action_button(ui: &mut Ui, label: &str, danger: bool, enabled: bool, detail: Option<&str>) -> bool {
     let color = if danger { danger_color() } else { theme::text() };
     let a = if enabled { 1.0 } else { 0.45 };
@@ -323,7 +321,7 @@ fn action_button(ui: &mut Ui, label: &str, danger: bool, enabled: bool, detail: 
     let r = rect.shrink(if resp.is_pointer_button_down_on() && enabled { 1.0 } else { 0.0 });
     let p = ui.painter();
     p.rect_filled(r, r.height() / 2.0, card_fill());
-    // A hover wash, the desktop part Mochy's touch screen never needed.
+    // A hover wash, since a desktop pointer needs one.
     if h > 0.0 {
         p.rect_filled(r, r.height() / 2.0, theme::glass(0.05 * h));
     }
@@ -335,8 +333,7 @@ fn action_button(ui: &mut Ui, label: &str, danger: bool, enabled: bool, detail: 
     enabled && resp.clicked()
 }
 
-/// Like 1.4%, or <0.1% for a sliver, so a small app never reads as using nothing
-/// (Mochy's percentOf).
+/// Like 1.4%, or <0.1% for a sliver, so a small app never reads as using nothing.
 fn percent_of(part: u64, total: u64) -> String {
     if total == 0 {
         return "0%".to_owned();

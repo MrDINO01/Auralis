@@ -1,5 +1,5 @@
 //! Launch at login, the way the tray's "Launch at login" item (and Settings' own
-//! switch) toggle it. Like ForkChord's, the OS keeps the state and nothing is stored
+//! switch) toggle it. The OS keeps the state and nothing is stored
 //! in the app's settings: the registry holds it on Windows, an XDG autostart entry
 //! on Linux, and a launch agent on macOS — so any launcher that looks shows the truth.
 

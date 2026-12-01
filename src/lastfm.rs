@@ -75,7 +75,7 @@ pub fn init(data_dir: &Path) {
         let name = lines.next()?.to_owned();
         let key = lines.next()?.to_owned();
         // The key the session was linked under: a session belongs to the API key that
-        // made it, so one saved under another project's key (before 2.0.3, ytm-rs's)
+        // made it, so one saved under another project's key
         // only fails server-side — it has to be linked again.
         if !CONFIGURED {
             return None;

@@ -1,4 +1,4 @@
-//! Auralis's own icon set, drawn from the BitChord Android app's `BitChordIcons` path data.
+//! Auralis's own icon set.
 //!
 //! The paths come from the desktop app's shared icon file and are baked to PNG at
 //! 256px (Chromium's own rasteriser, so the arcs and the two-contour outlines are

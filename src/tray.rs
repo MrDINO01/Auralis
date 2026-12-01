@@ -1,4 +1,4 @@
-//! System tray icon, always up from the first frame (ForkChord's tray: the song,
+//! System tray icon, always up from the first frame (the song,
 //! Open, transport buttons, Launch at login, Quit). Its Play/Pause label follows the
 //! player like a real desktop player's would, the menu shows what's playing, and it
 //! keeps working while the window is hidden behind it — the music goes on after a
@@ -202,7 +202,7 @@ fn cut(s: &str, max: usize, len: impl Fn(&str) -> usize) -> String {
     out
 }
 
-/// The tray menu, ForkChord's: the song, Open, transport (Play/Pause named for the state
+/// The tray menu: the song, Open, transport (Play/Pause named for the state
 /// it would switch to, like every desktop player's), Launch at login, Quit.
 struct TrayMenu {
     menu: Menu,

@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 use egui::Color32;
 use serde::Deserialize;
 
-/// Id of the built-in look (the app's own design, not a Better Lyrics theme). A
+/// Id of the built-in look (the app's own design, not a translated theme). A
 /// setting saved as `bitchord` or the pre-2.0.3 id (`ytm-rs`) lands here too: unknown
 /// ids read as this preset, and it's the same look.
 pub const DEFAULT_ID: &str = "auralis";
@@ -19,7 +19,7 @@ pub const DEFAULT_ID: &str = "auralis";
 pub enum BgMode {
     /// Animated warped, blurred cover.
     #[default]
-    Kawarp,
+    Warp,
     /// Blurred cover, no motion.
     CoverStatic,
     /// Flat dark with a soft gradient in the cover's colour.
@@ -34,7 +34,7 @@ impl BgMode {
     /// The mode's snake_case name, as a theme file writes it.
     pub fn name(self) -> &'static str {
         match self {
-            Self::Kawarp => "kawarp",
+            Self::Warp => "kawarp",
             Self::CoverStatic => "cover_static",
             Self::AccentGradient => "accent_gradient",
             Self::Solid => "solid",
@@ -45,7 +45,7 @@ impl BgMode {
     /// The mode a theme file names, or `None` for one this build doesn't know.
     pub fn from_name(name: &str) -> Option<Self> {
         Some(match name {
-            "kawarp" => Self::Kawarp,
+            "kawarp" => Self::Warp,
             "cover_static" => Self::CoverStatic,
             "accent_gradient" => Self::AccentGradient,
             "solid" => Self::Solid,
@@ -74,7 +74,7 @@ pub struct Background {
 impl Default for Background {
     fn default() -> Self {
         Self {
-            mode: BgMode::Kawarp,
+            mode: BgMode::Warp,
             solid: "#0c0a0e".into(),
             intensity: 1.0,
             saturation: 1.5,
@@ -156,7 +156,7 @@ pub struct LyricStyle {
     pub css: Option<ThemeCss>,
 }
 
-/// A Better Lyrics theme's own CSS, for the parts of it the lyrics renderer reads.
+/// A theme's own CSS, for the parts of it the lyrics renderer reads.
 #[derive(Clone, Default, Deserialize)]
 #[serde(default)]
 pub struct ThemeCss {

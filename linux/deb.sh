@@ -51,7 +51,7 @@ cat > "$pkg/DEBIAN/control" <<EOF
 Package: auralis
 Version: $debver
 Architecture: $arch
-Maintainer: LoserDenji <loserdenji@proton.me>
+Maintainer: MrDINO01 <mrdino01@users.noreply.github.com>
 Installed-Size: $(du -sk "$pkg/usr" | cut -f1)
 Depends: $depends
 Section: sound

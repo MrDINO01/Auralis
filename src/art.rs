@@ -1,7 +1,7 @@
 //! Album-art processing for the animated background and accent colours.
 //!
-//! Follows Kawarp's pipeline (MIT, Better Lyrics, used by better-lyrics-shaders):
-//! tint the dark areas, then blur heavily. Kawarp does this on the GPU every frame;
+//! The same pipeline as the animated background shader:
+//! tint the dark areas, then blur heavily. The shader does this on the GPU every frame;
 //! here it runs once per track on a 64×64 image, so the per-frame shader is cheap.
 //!
 //! The palette pass reads the sleeve the way it looks, not the way its pixels
@@ -16,7 +16,7 @@ use egui::Color32;
 
 pub const SIZE: u32 = 64;
 
-/// How far dark pixels are pulled toward the accent, at full colour (Kawarp's 45%).
+/// How far dark pixels are pulled toward the accent, at full colour (45%).
 const TINT: f32 = 0.45;
 /// The tint aims at the accent dimmed to this luma: the UI accent is lifted to read
 /// on dark surfaces, and pulling the backdrop toward that bright a colour glows
@@ -84,7 +84,7 @@ pub fn from_cover_frame(frame: &egui::ColorImage) -> Option<Art> {
 
 /// The backdrop from SIZE×SIZE pixels (0–255): tinted toward the accent, then blurred.
 fn backdrop(mut px: Vec<[f32; 3]>, look: &Look) -> Art {
-    // Kawarp's tint pass: pull near-black regions toward the accent so dark covers
+    // The tint pass: pull near-black regions toward the accent so dark covers
     // still produce a coloured backdrop instead of a black one. Two guards keep the
     // wash honest to the sleeve: it scales with how much colour the cover carries
     // (a greyscale one stays greyscale), and it aims at a dimmed accent.
@@ -104,7 +104,7 @@ fn backdrop(mut px: Vec<[f32; 3]>, look: &Look) -> Art {
             p[c] += (tint[c] - p[c]) * pull;
         }
     }
-    // Three box-blur passes approximate a wide Gaussian (Kawarp runs 8 Kawase passes).
+    // Three box-blur passes approximate a wide Gaussian (the shader runs 8 Kawase passes).
     for _ in 0..3 {
         px = box_blur(&px, SIZE as usize, 6);
     }

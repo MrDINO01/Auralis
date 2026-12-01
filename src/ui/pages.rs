@@ -235,7 +235,7 @@ fn card_row(ui: &mut Ui, id: &str, title: &str, cards: &[Card], acts: &mut Vec<A
     });
 }
 
-/// A shelf of Mochy's concert cards: video frames a little wider than tall, the
+/// A shelf of concert cards: video frames a little wider than tall, the
 /// title and who it's by over a scrim at the top. Empty shelves leave no gap.
 fn video_row(ui: &mut Ui, id: &str, title: &str, cards: &[Card], acts: &mut Vec<Action>) {
     if cards.is_empty() {
@@ -261,9 +261,8 @@ fn video_row(ui: &mut Ui, id: &str, title: &str, cards: &[Card], acts: &mut Vec<
     });
 }
 
-/// A shelf's first appearance on screen: it fades in over half a second, the way
-/// Mochy's TV rows reveal as the list carries them in — rows rise out of the page
-/// instead of sitting there. Once it's played, it stays.
+/// A shelf's first appearance on screen: it fades in over half a second — rows rise
+/// out of the page instead of sitting there. Once it's played, it stays.
 fn reveal(ui: &mut Ui, id: &str, body: impl FnOnce(&mut Ui)) {
     let vid = egui::Id::unique(("shelf-reveal", id));
     let now = ui.ctx().input(|i| i.time);
@@ -544,8 +543,7 @@ fn selection_bar(app: &mut App, ctx: &egui::Context, page: &Page, area: Rect) {
 // ------------------------------------------------------------------ home
 
 fn home(app: &mut App, ui: &mut Ui, now: f64) {
-    // No title of its own: the hero opens the page, the way Mochy's phone and TV
-    // homes both do — the stage is the greeting.
+    // No title of its own: the hero opens the page — the stage is the greeting.
     // A refresh keeps showing the current feed; the skeleton is only for an empty one.
     if app.home.as_ref().is_none_or(|h| app.home_loading && h.shelves.is_empty()) {
         placeholder(app, ui, now, 3, CARD);
@@ -555,9 +553,8 @@ fn home(app: &mut App, ui: &mut Ui, now: f64) {
     // The hero that opens the page: what's playing, a roll, discoveries, playlists.
     super::hero::draw(app, ui, now);
     // The local rows and the recommendation rows, grown from what you play here,
-    // dealt one against the other the way Mochy's home deals its categories between
-    // its own rows — two of its own first, the releases after the first round of
-    // recommendation rows.
+    // dealt one against the other — two of its own first, the releases after the
+    // first round of recommendation rows.
     let reco: Vec<crate::recommend::Row> = app.reco.rows.clone();
     let new_from = app.reco.new_from.clone();
     if app.home.as_ref().is_none_or(|h| h.shelves.is_empty()) && reco.is_empty() && new_from.is_empty() && app.home_rows.is_empty() {
@@ -584,7 +581,7 @@ fn home(app: &mut App, ui: &mut Ui, now: f64) {
         card_row(ui, "reco-new", "New from your artists", &new_from, &mut app.actions);
     }
     // From the community — playlists off the artists you play that aren't YouTube's
-    // own — and the live shows and music videos of theirs, as Mochy's concert cards:
+    // own — and the live shows and music videos of theirs, as wide concert cards:
     // wide frames with the words laid over the top
     video_row(ui, "local-community", "From the community", &app.community, &mut app.actions);
     video_row(ui, "local-live", "Live shows", &app.live_shows, &mut app.actions);
@@ -592,7 +589,7 @@ fn home(app: &mut App, ui: &mut Ui, now: f64) {
     let Some(h) = &app.home else { return };
     let mut more_picks = None;
     for (i, s) in h.shelves.iter().enumerate() {
-        // "All time hits" after the first feed shelf, the way Mochy slots the charts in
+        // "All time hits" after the first feed shelf
         if i == 1 {
             card_row(ui, "local-hits", "All time hits", &app.all_time_hits, &mut app.actions);
         }
@@ -660,7 +657,7 @@ fn draw_local_row(hr: &HomeRows, which: usize, ui: &mut Ui, rows_ctx: &Rows, lik
     which + 1
 }
 
-/// "Most played", each song with its rank in front of it — Mochy's HomeTrackGrid.
+/// "Most played", each song with its rank in front of it.
 fn ranked_grid(ui: &mut Ui, rows_ctx: &Rows, liked: &HashSet<String>, acts: &mut Vec<Action>, id: &str, title: &str, tracks: &[Track]) {
     reveal(ui, id, |ui| {
         let (l, r) = shelf_header(ui, title, None, None, widgets::shelf_overflows(ui, id));
@@ -2747,7 +2744,7 @@ fn live_sources(app: &App) -> String {
     }).map(|(_, s)| s.trim()).collect::<Vec<_>>().join("\n")
 }
 
-/// Settings › Music sources: the providers ported from Mochy-Music. When one has the
+/// Settings › Music sources: the provider sources. When one has the
 /// song, its copy plays instead of YouTube's, and its quality shows in the player.
 /// The page reads one way: how a song plays, then the sources in the order they're
 /// asked — each with its own settings under its row, like every other — then the
@@ -2879,7 +2876,7 @@ fn settings_sources(app: &mut App, ui: &mut Ui) {
 /// One source's row: what it is and what turning it off means.
 fn source_blurb(kind: crate::backend::MusicSource) -> &'static str {
     match kind {
-        crate::backend::MusicSource::Addons => "The addon servers below: links that serve hi-res copies of songs, in the BitChord addon format.",
+        crate::backend::MusicSource::Addons => "The addon servers below: links that serve hi-res copies of songs, in the addon format.",
         crate::backend::MusicSource::MonoServers => "Monochrome-format servers you've added below. A link's kind is found when its first search runs.",
         crate::backend::MusicSource::Monochrome => "Monochrome's own track streamer: lossless FLAC, no account needed, no setup.",
         crate::backend::MusicSource::JioSaavn => "JioSaavn's catalog in AAC up to 320 kbps, no account needed. Strongest on Indian music; it misses many big international labels.",
@@ -2888,13 +2885,13 @@ fn source_blurb(kind: crate::backend::MusicSource) -> &'static str {
 }
 
 /// Adding a custom provider, one button for both formats: whatever is pasted is asked in
-/// the BitChord addon protocol and in the Monochrome protocol at the same time, and the
+/// the addon protocol and in the Monochrome protocol at the same time, and the
 /// link is added wherever it answered — both, if both speak it — with each format's
 /// verdict (its Test, which asks for real search results) on its own line. Which of them
 /// wins for a song is the priority list's say.
 fn settings_provider_add(app: &mut App, ui: &mut Ui) {
     settings_section(ui, "Add a custom provider", None, None, |ui| {
-        let desc = "Paste an addon server's link and Auralis tries it as a BitChord-format addon and as a Monochrome server at the same time, adding it to the formats that answer. Each verdict tells you whether search really works there.";
+        let desc = "Paste an addon server's link and Auralis tries it as a standard-format addon and as a Monochrome server at the same time, adding it to the formats that answer. Each verdict tells you whether search really works there.";
         let adding_text = format!("One link, both formats {desc}");
         setting_row(ui, "One link, both formats", Some(desc), |ui| {
             if !app.provider_adding && pill(ui, "+  Add a custom provider", None, false).clicked() {
@@ -3013,7 +3010,7 @@ fn provider_verdicts(app: &mut App, ui: &mut Ui, typed: &str, state: &Option<Opt
 /// row with its Test and its switch; removing is the ×. New ones come from the one
 /// button above, which asks both formats at once.
 fn settings_sources_lists(app: &mut App, ui: &mut Ui) {
-    settings_section(ui, "Addon servers", None, Some("Addon servers that serve hi-res copies of songs in the BitChord addon format. A switched-off addon keeps its place in the list, but no song is looked up on it."), |ui| {
+    settings_section(ui, "Addon servers", None, Some("Addon servers that serve hi-res copies of songs in the addon format. A switched-off addon keeps its place in the list, but no song is looked up on it."), |ui| {
         bitchord_addons_editor(app, ui);
     });
     settings_section(ui, "Monochrome servers", None, Some("Monochrome-format servers you've added, tried before Monochrome's own streamer — they were added for a reason. A site's link is read for the server it plays from. New servers come from \"Add a custom provider\" above, which asks both formats at once."), |ui| {
@@ -3205,7 +3202,7 @@ fn settings_downloads(ui: &mut Ui) {
     });
 }
 
-/// Settings › Lyrics: the better-lyrics extension's options.
+/// Settings › Lyrics: the app's lyrics options.
 fn settings_lyrics(app: &mut App, ui: &mut Ui) {
     settings_section(ui, "Lyrics", None, None, |ui| {
         setting_row(ui, "Romanization", Some("Japanese, Korean, Chinese, Cyrillic and other scripts in Latin letters. Timed with the lyrics when the source has it."), |ui| {
@@ -3429,7 +3426,7 @@ fn settings_appearance(app: &mut App, ui: &mut Ui) {
             let label = |m: Option<BgMode>| match m {
                 None => "Theme default".to_owned(),
                 Some(m) => match m {
-                    BgMode::Kawarp => "Animated warp".to_owned(),
+                    BgMode::Warp => "Animated warp".to_owned(),
                     BgMode::CoverStatic => "Blurred cover".to_owned(),
                     BgMode::AccentGradient => "Flat accent".to_owned(),
                     BgMode::Solid => "Solid colour".to_owned(),
@@ -3442,7 +3439,7 @@ fn settings_appearance(app: &mut App, ui: &mut Ui) {
                 ui.set_width(220.0);
                 ui.spacing_mut().item_spacing = vec2(0.0, 0.0);
                 ui.add_space(4.0);
-                for option in [None, Some(BgMode::Kawarp), Some(BgMode::CoverStatic), Some(BgMode::AccentGradient), Some(BgMode::Solid), Some(BgMode::CoverFullbleed)] {
+                for option in [None, Some(BgMode::Warp), Some(BgMode::CoverStatic), Some(BgMode::AccentGradient), Some(BgMode::Solid), Some(BgMode::CoverFullbleed)] {
                     if option_row(ui, &label(option), option == app.np_bg).clicked() {
                         pick = Some(option);
                         ui.close();
@@ -3498,7 +3495,7 @@ fn settings_appearance(app: &mut App, ui: &mut Ui) {
             });
         }
         divider(ui);
-        setting_row(ui, "Lyrics renderer", Some("How the synced lyrics are drawn. Full is every per-letter animation; Light, ported from Sonora, draws whole words with a plain clipped sweep and one eased scroll — much the same look for a fraction of the work each frame. It gives up the letter waves, the words' sideways pop and the line's swell; Barebones uses it."), |ui| {
+        setting_row(ui, "Lyrics renderer", Some("How the synced lyrics are drawn. Full is every per-letter animation; Light draws whole words with a plain clipped sweep and one eased scroll — much the same look for a fraction of the work each frame. It gives up the letter waves, the words' sideways pop and the line's swell; Barebones uses it."), |ui| {
             let mut pick = None;
             let btn = dropdown_button(ui, if app.lyric_light { "Light" } else { "Full" }, 160.0, "Lyrics renderer");
             egui::Popup::menu(&btn).show(|ui| {

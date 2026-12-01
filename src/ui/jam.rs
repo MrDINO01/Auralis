@@ -7,8 +7,8 @@
 //! in reverse and moves the player. Nothing is "sent to the host": the host is a member
 //! like anyone else, and what one device announces, that device follows too.
 //!
-//! This fork keeps two room kinds on the one page: the relay jam (`crate::jam`, the
-//! parties the BitChord phones and this app share) and the web app's Listen Together
+//! This app keeps two room kinds on the one page: the relay jam (`crate::jam`, the
+//! parties phones and this app share) and the party page's Listen Together
 //! (`ui/party.rs`). Only one is live at a time: starting either stands the other down.
 
 use std::hash::{Hash, Hasher};

@@ -321,8 +321,8 @@ impl Reco {
     }
 }
 
-/// Home's local rows, straight off the listening history — Mochy's local half,
-/// with its songs and albums (this fork keeps no playlists of its own to show
+/// Home's local rows, straight off the listening history,
+/// with its songs and albums (this app keeps no playlists of its own to show
 /// there, and artists' cards would come without covers).
 #[derive(Default)]
 pub struct HomeRows {
@@ -361,7 +361,7 @@ type SourceTest = Option<Option<(bool, String)>>;
 /// once its probe answers (`None` while it runs), so both show on their own lines.
 #[derive(Clone, Debug, Default)]
 pub(super) struct ProviderVerdicts {
-    /// The BitChord addon format (manifest + search + stream).
+    /// The addon format (manifest + search + stream).
     pub bitchord: Option<(bool, String)>,
     /// The Monochrome protocol (search + track streamer or relay).
     pub mono: Option<(bool, String)>,
@@ -712,7 +712,7 @@ pub struct App {
     signature_missed: std::collections::HashMap<String, std::time::Instant>,
     /// Signature lookups already in flight.
     signature_waiting: std::collections::HashSet<String>,
-    /// Settings › Music sources: the listener's BitChord addon links, in the order given.
+    /// Settings › Music sources: the listener's addon links, in the order given.
     hires_sources: Vec<String>,
     /// Each addon's on/off switch, parallel to [`Self::hires_sources`].
     hires_enabled: Vec<bool>,
@@ -728,15 +728,15 @@ pub struct App {
     hires_tests: HashMap<String, Arc<std::sync::Mutex<SourceTest>>>,
     /// Ask the addons for Dolby Atmos renditions.
     prefer_atmos: bool,
-    /// Settings › Music sources: whether the whole BitChord addons row is on, and the
-    /// providers ported from Mochy-Music. Monochrome's built-in streamer and the servers
+    /// Settings › Music sources: whether the whole addons row is on, and the
+    /// provider sources. Monochrome's built-in streamer and the servers
     /// the listener added are separate rows in the sources' priority list.
     addons_on: bool,
     mono_servers_on: bool,
     youtube_on: bool,
     /// The sources' priority: which is tried before which, as the rows list them.
     source_order: Vec<crate::backend::MusicSource>,
-    /// Settings › Music sources: the providers ported from Mochy-Music are on, and the
+    /// Settings › Music sources: the provider sources are on, and the
     /// stream quality JioSaavn's row picked.
     jiosaavn: bool,
     jiosaavn_quality: crate::providers::SaavnQuality,
@@ -858,7 +858,7 @@ pub struct App {
     cover_fx: bool,
     /// Settings › Appearance: the theme's blur and glow on the lyrics in Now playing.
     lyric_fx: bool,
-    /// Settings › Appearance: the light lyrics renderer (Sonora's) — whole words, a
+    /// Settings › Appearance: the light lyrics renderer — whole words, a
     /// clipped sweep, one eased scroll, no per-letter work. Barebones sets it.
     lyric_light: bool,
     /// The active preset's lyrics with the effects off (see `lyric_fx`): kept here so
@@ -954,7 +954,7 @@ pub struct App {
     pub(super) wgpu_renderer: bool,
     /// The app icon (`appicon::ALL` id) shown on the window and in the tray.
     app_icon: &'static str,
-    /// The tray icon, up from the first frame (ForkChord's tray: Open, transport,
+    /// The tray icon, up from the first frame (Open, transport,
     /// Launch at login, Quit). None when it couldn't be had, or the session is --no-tray.
     tray: Option<crate::tray::Tray>,
     /// When the tray icon was last registered (Windows re-registers it now and then).

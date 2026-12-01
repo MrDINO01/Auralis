@@ -32,9 +32,7 @@ No Electron. No embedded browser player. Just your music, drawn natively with eg
 
 ---
 
-> Auralis is an independent, unofficial client. It is not affiliated with, endorsed by, or connected to YouTube, Google, Apple, or BitChord.
-
-> **Auralis is a rebrand of [BitChord Desktop Revived](https://github.com/LoserDenji/Bitchord-Desktop-Revived)**, which is itself a fork of [ytm-rs](https://github.com/grapedjuice/ytm-rs) by [grapedjuice](https://github.com/grapedjuice). Most of the code it runs, from the playback engine and UI to the jam sync and installers, comes from ytm-rs, and the desktop fork line continues [BitChord-PC-Continued](https://github.com/jackychan4891/BitChord-PC-Continued) by [jackychan4891](https://github.com/jackychan4891), in the style of the [BitChord Android app](https://github.com/kushagrasinghx/BitChord) by kushagrasinghx. See [Acknowledgements](#acknowledgements) for the full credits.
+> Auralis is an independent, unofficial client. It is not affiliated with, endorsed by, or connected to YouTube or Google.
 
 ## What's new
 
@@ -82,7 +80,7 @@ No Electron. No embedded browser player. Just your music, drawn natively with eg
 </tr>
 </table>
 
-**Off until Auralis has its own release feed:** automatic updates. **Off until Auralis has its own application credentials:** Last.fm scrobbling and Discord account linking. Discord Rich Presence itself works with your own Application ID in *Settings › Discord*, through the Discord desktop app. Nothing here uses BitChord's Discord application or API keys. The settings pages say so rather than showing a failed check.
+**Off until Auralis has its own release feed:** automatic updates. **Off until Auralis has its own application credentials:** Last.fm scrobbling and Discord account linking. Discord Rich Presence itself works with your own Application ID in *Settings › Discord*, through the Discord desktop app. Auralis ships no third-party application credentials. The settings pages say so rather than showing a failed check.
 
 ## Screenshots
 
@@ -151,7 +149,7 @@ On Debian, Ubuntu and their derivatives you can instead download `auralis_<versi
 
 Sign-ins are kept in your keyring (GNOME Keyring or KWallet). To uninstall the one-line install, run `~/.local/lib/auralis/install.sh --uninstall`.
 
-> **Auralis installs side by side with BitChord.** It uses `%APPDATA%\auralis` (or `~/.local/share/auralis`, or `~/Library/Application Support/auralis`) and never reads, moves, overwrites or deletes BitChord's data, install, uninstaller, credentials or `bitchord://` / `ytm-rs://` registrations.
+> **Auralis keeps its data to itself.** It uses `%APPDATA%\auralis` (or `~/.local/share/auralis`, or `~/Library/Application Support/auralis`) and never reads, moves, overwrites or deletes another app's data, install, credentials or link registrations.
 
 ## Building from source
 
@@ -195,21 +193,6 @@ Bug reports and pull requests are welcome. Please open an issue with clear repro
 
 ## License
 
-Auralis is licensed under [GPL-3.0](LICENSE), like the projects it is built on.
+Auralis is licensed under [GPL-3.0](LICENSE).
 
-## Acknowledgements
-
-Auralis stands on the work of others:
-
-- **[BitChord Desktop Revived](https://github.com/LoserDenji/Bitchord-Desktop-Revived)** — the fork this project is rebranded from; its features and compatibility work are the foundation of 1.0.x.
-- **[ytm-rs](https://github.com/grapedjuice/ytm-rs) by [grapedjuice](https://github.com/grapedjuice)** — the app most of this code comes from (playback, UI, jam sync, installers, updater), ported forward and built upon here. The jam relay in `server/` is built on ytm-rs's jam server design.
-- **[BitChord-PC-Continued](https://github.com/jackychan4891/BitChord-PC-Continued) by [jackychan4891](https://github.com/jackychan4891)** — the desktop fork line this project continues, which brought the ytm-rs app to BitChord's feature set.
-- **[BitChord for Android](https://github.com/kushagrasinghx/BitChord) by kushagrasinghx** — the Listen Together relay that parties run on (`api.bitchord.kushagrasingh.in`), the wire protocol its backend speaks, and the addon format Auralis stays compatible with.
-- **[nxfu](https://github.com/nxfu)** — the customizable Discord Rich Presence card ([PR #6](https://github.com/LoserDenji/Bitchord-Desktop-Revived/pull/6)).
-- **[unwrten](https://github.com/unwrten)** — the screenshots in `docs/readme`.
-- **ForkChord** — the extra lyrics sources, the tray and the artist-page hero follow its providers and layout.
-- **[Sonora](https://github.com/sonorahq/sonora)** and **[Mochy-Music](https://github.com/realidkroo/Mochy-Music)** — optimization and feature inspirations, and the recommendation and gacha systems.
-- **[egui](https://github.com/emilk/egui)** for the interface, **[rodio](https://github.com/RustAudio/rodio)** and Symphonia for audio playback and decoding, and the maintainers of every crate in `Cargo.toml`.
-- A Linux CI fix came from GitHub Copilot ([PR #3](https://github.com/LoserDenji/Bitchord-Desktop-Revived/pull/3)); CodeRabbit reviewed pull requests.
-
-Lyrics, metadata, playback, and integrations depend on the upstream libraries and third-party services used by this project.
+Lyrics, metadata, playback, and integrations depend on the third-party services this project uses.

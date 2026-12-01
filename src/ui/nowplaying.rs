@@ -1,6 +1,6 @@
 //! Now-playing overlay: big art + synced lyrics / up next, over the full-strength
-//! animated background. The lyrics themselves are drawn by `karaoke` (a port of the
-//! better-lyrics renderer); this adds their toolbar and the plain-text fallback.
+//! animated background. The lyrics themselves are drawn by `karaoke`;
+//! this adds their toolbar and the plain-text fallback.
 
 use egui::{Color32, Pos2, Rect, Sense, Ui, Vec2, pos2, vec2};
 
@@ -53,7 +53,7 @@ pub fn overlay(app: &mut App, ctx: &egui::Context, now: f64) {
             }
             let painter = ui.painter_at(rect);
             let mode = app.np_bg.unwrap_or(b.mode);
-            let art = matches!(mode, BgMode::Kawarp | BgMode::CoverStatic);
+            let art = matches!(mode, BgMode::Warp | BgMode::CoverStatic);
             if mode == BgMode::CoverFullbleed {
                 // The cover itself fills the screen behind a scrim. With the lyrics-only
                 // layout on a wide window it fills the height on the left instead and

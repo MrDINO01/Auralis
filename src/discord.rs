@@ -1,7 +1,7 @@
 //! Discord Rich Presence: "Listening to <song>" with cover art and a progress bar, laid
-//! out as the listener sets it in Settings › Discord. A port of
-//! ytm-rs's card model, with the fork's own two additions kept: the audio-quality line
-//! BitChord-PC-Continued shows on the cover (the hi-res pipeline), and the project
+//! out as the listener sets it in Settings › Discord. Built on the card model, with
+//! two additions of its own: the audio-quality line
+//! shown on the cover (the hi-res pipeline), and the project
 //! button that opens the Auralis page once there is one.
 //!
 //! A worker thread owns the IPC pipe so a missing or restarting Discord never blocks the
@@ -23,7 +23,7 @@ use crate::discord_artwork::{ImagePrefs, Picture};
 /// Application ID from the Discord Developer Portal. Its name is what Discord shows
 /// as "Listening to <name>" in the profile card. Set at build time
 /// (`AURALIS_DISCORD_CLIENT_ID`) once Auralis has its own application; a build
-/// without one (empty here) keeps the card off rather than borrow BitChord's.
+/// without one (empty here) keeps the card off rather than borrow another app's.
 const CLIENT_ID: &str = match option_env!("AURALIS_DISCORD_CLIENT_ID") {
     Some(id) if !id.is_empty() => id,
     _ => "",
@@ -80,7 +80,7 @@ pub enum Show {
     Artist,
     Album,
     /// The audio quality the fork plays the song at ("Hi-Res Lossless · FLAC · 1641 kbps
-    /// · 24-bit · Stereo", "High"): the mark BitChord-PC-Continued put beside the cover.
+    /// · 24-bit · Stereo", "High"): the mark this app puts beside the cover.
     Quality,
     Nothing,
     Template,

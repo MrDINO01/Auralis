@@ -1,4 +1,4 @@
-//! Cloudflare Turnstile for the Better Lyrics API, completed the same way the browser
+//! Cloudflare Turnstile for the lyrics API, completed the same way the browser
 //! extension does: the API's own challenge page runs in a real browser engine
 //! (WebView2) and its widget reports the token. The widget uses
 //! `appearance: interaction-only`, so it normally passes invisibly; if Cloudflare wants

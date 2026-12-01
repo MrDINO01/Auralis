@@ -51,7 +51,7 @@ fn page_mode(look: &crate::preset::Preset) -> crate::preset::BgMode {
 pub fn pages_bg_moves(look: &crate::preset::Preset) -> bool {
     use crate::preset::BgMode;
     let b = &look.background;
-    matches!(page_mode(look), BgMode::Kawarp | BgMode::CoverFullbleed) && b.speed > 0.0 && b.intensity > 0.0
+    matches!(page_mode(look), BgMode::Warp | BgMode::CoverFullbleed) && b.speed > 0.0 && b.intensity > 0.0
 }
 
 /// `only`: paint just this part (the rest is covered by now playing).
@@ -71,7 +71,7 @@ pub fn background(app: &mut App, ui: &mut Ui, screen: Rect, now: f64, only: Opti
     let light = theme::light();
     let dim = if light { 1.0 } else { look.app.page_dim.unwrap_or(b.page_dim).clamp(0.02, 1.0) };
     // Now playing animates the shader itself, so keep the clock running for it too.
-    let animated = matches!(b.mode, BgMode::Kawarp | BgMode::CoverFullbleed) && b.speed > 0.0;
+    let animated = matches!(b.mode, BgMode::Warp | BgMode::CoverFullbleed) && b.speed > 0.0;
     let moving = app.anim_bg && animated && app.playing();
     if moving {
         app.bg_time += dt * b.speed as f64;
@@ -81,7 +81,7 @@ pub fn background(app: &mut App, ui: &mut Ui, screen: Rect, now: f64, only: Opti
         None => ui.painter().clone(),
     };
     painter.rect_filled(screen, 0.0, base_color(app));
-    let art = matches!(mode, BgMode::Kawarp | BgMode::CoverStatic | BgMode::CoverFullbleed);
+    let art = matches!(mode, BgMode::Warp | BgMode::CoverStatic | BgMode::CoverFullbleed);
     if let Some(bg) = app.bg.as_ref().filter(|_| art && !app.disable_blur) {
         let blend = theme::ease_in_out(((now - app.art_changed) / 1.4) as f32);
         if blend < 1.0 {

@@ -1,5 +1,5 @@
-//! Romanization and translation of lyric lines, the way the better-lyrics extension gets
-//! them (translation.ts): Unison's translate endpoint first, which answers both at once,
+//! Romanization and translation of lyric lines: Unison's translate endpoint first,
+//! which answers both at once,
 //! then Google Translate's keyless `gtx` endpoint for whatever is still missing. Lyrics
 //! that ship their own (Apple-style TTML) use those instead; see the renderer.
 //! Results are cached on disk per song, source and target language.

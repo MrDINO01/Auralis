@@ -30,7 +30,7 @@ pub(super) fn settings(app: &mut App, ui: &mut Ui) {
     // Where `section_label` puts the heading, for Reset at its right end.
     let heading = Rect::from_min_size(ui.cursor().min + vec2(0.0, 30.0), vec2(ui.available_width(), 20.0));
     let detail = if !valid && !linked {
-        "Off until a valid Application ID is set. Auralis uses its own Discord application, never BitChord's."
+        "Off until a valid Application ID is set. Auralis uses its own Discord application."
     } else if linked {
         if enabled {
             "On. The card shows on the linked account's profile."

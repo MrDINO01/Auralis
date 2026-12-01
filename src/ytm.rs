@@ -1071,7 +1071,7 @@ pub async fn radio_playlist(api: &Api, playlist_id: &str, auth: bool, limit: usi
 
 /// The mix YouTube itself lines up after `video_id` — the watch page's up-next
 /// panel, not a radio asked of it: the second source when a radio comes back
-/// thin or not at all, the way Mochy's infinite queue falls through to related
+/// thin or not at all, as an infinite queue falls through to related
 /// songs. A signed-out session sometimes answers with an empty panel; that is
 /// the next source's cue.
 pub async fn up_next(api: &Api, video_id: &str, auth: bool, limit: usize) -> anyhow::Result<Vec<Track>> {
@@ -2209,8 +2209,8 @@ fn upload_page(run: &Value) -> Option<&'static str> {
 
 // ------------------------------------------------------------- the playing video's own lyrics
 //
-// The two YouTube sources, fetched from the playing video itself like ForkChord's
-// do (YouTubeLyrics.kt): its captions, timed; and the plain text of its Lyrics tab.
+// The two YouTube sources, fetched from the playing video itself: its captions,
+// timed; and the plain text of its Lyrics tab.
 
 /// Timed captions for the exact playing video. `get_transcript` is asked with the
 /// tiny protobuf that names the video (field 1, its length, the id), and its cue

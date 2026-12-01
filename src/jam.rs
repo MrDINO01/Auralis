@@ -1,5 +1,5 @@
-//! Listen together: a party on BitChord's own relay, so this app and BitChord on a phone
-//! end up in the same room.
+//! Listen together: a party on the public relay, so every device
+//! ends up in the same room.
 //!
 //! The relay — not any one device — is the authority. It holds the party's queue, the
 //! playing song and the position within it, and tells every member the same thing; each
@@ -9,8 +9,8 @@
 //!
 //! The position is a playhead, not a snapshot: `positionMs` was where the room was at
 //! `anchorMs` *in the server's clock*, so the two clocks are lined up by pinging the
-//! server and keeping the quickest round trip. `api.bitchord.kushagrasingh.in` answers the
-//! same wire protocol as `BitChord-main/backend`, which the phone apps speak.
+//! server and keeping the quickest round trip. The default host answers the
+//! same wire protocol the mobile apps speak.
 //!
 //! The socket lives on the backend's tokio runtime; the UI talks to it through channels
 //! and is woken when something arrives.
@@ -31,7 +31,7 @@ use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
 use crate::model::{Link, Thumb, Track};
 
-/// BitChord's relay. `YTM_JAM_SERVER` or the address in Settings replaces it.
+/// The default relay. `YTM_JAM_SERVER` or the address in Settings replaces it.
 pub const SERVER: &str = "https://api.bitchord.kushagrasingh.in";
 /// The website invite links point at. The API host answers JSON, not the page.
 const INVITE: &str = "https://bitchord.kushagrasingh.in";
@@ -49,7 +49,7 @@ pub const DEFAULT_MEMBERS: usize = 5;
 pub const MAX_UPCOMING: usize = 25;
 
 /// The relay's API root: the environment's, then the address typed in Settings, then
-/// BitChord's own. A bare host name is enough.
+/// the default one. A bare host name is enough.
 pub fn server_url(saved: &str) -> String {
     let saved = std::env::var("YTM_JAM_SERVER").unwrap_or_else(|_| saved.trim().to_owned());
     if saved.is_empty() {
@@ -67,7 +67,7 @@ pub fn server_url(saved: &str) -> String {
     }
 }
 
-/// The link to share: BitChord's invite page, which opens the app on a device that has it
+/// The link to share: the invite page, which opens the app on a device that has it
 /// and shows the code on one that hasn't.
 pub fn share_link(saved: &str, code: &str) -> String {
     let api = server_url(saved);
@@ -211,7 +211,7 @@ impl Party {
         if self.duration_ms > 0 { pos.min(self.duration_ms) } else { pos }
     }
 
-    /// Where `vid` stands in `queue`, read the way every BitChord device reads it.
+    /// Where `vid` stands in `queue`.
     ///
     /// A party queue keeps its history, so the same song can sit in it twice: once played,
     /// once now. The state frame's own index is the freshest word, so it wins whenever it
@@ -296,7 +296,7 @@ pub struct Jam {
 
 impl Jam {
     /// Ask the relay for a room: `create` starts one — the code is the server's to pick —
-    /// otherwise join `code`. `server` is what's typed in Settings, empty for BitChord's.
+    /// otherwise join `code`. `server` is what's typed in Settings, empty for the default.
     pub fn start(backend: &crate::backend::Backend, create: bool, code: String, name: String, server: String, ids: Ids) -> Jam {
         let (out_tx, out_rx) = mpsc::unbounded_channel();
         let (ev_tx, ev_rx) = unbounded();

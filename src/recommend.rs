@@ -1,5 +1,5 @@
 //! The taste every one of Home's recommendation rows grows from, and the shape of
-//! the rows themselves — the port of Mochy's `HomeRecommender`: rows from a song
+//! the rows themselves — rows from a song
 //! ("Because you like …"), from an artist ("More like …"), from a genre, and the
 //! picking and arranging that keep them fresh (mostly-unheard songs, a few you
 //! know, spread across artists, never anything you skipped).
@@ -105,7 +105,7 @@ pub struct TasteLite {
     pub hide_explicit: bool,
 }
 
-/// The taste, read once per load and shared by every row (Mochy's `TasteProfile`).
+/// The taste, read once per load and shared by every row.
 #[derive(Clone, Debug)]
 pub struct Taste {
     /// Songs played in the last three months.
@@ -206,8 +206,7 @@ impl Taste {
 
         let mut top_artists: Vec<(Link, u64)> = l.top_artists(30, 14).into_iter().filter(|(a, _)| !avoid_artists.contains(&a.name.to_lowercase())).collect();
         if top_artists.is_empty() {
-            // nothing played yet: the library's subscribed artists stand in, the way
-            // Mochy's onboarding picks do
+            // nothing played yet: the library's subscribed artists stand in
             top_artists = library_artists
                 .into_iter()
                 .filter(|(_, id)| !id.is_empty())
@@ -219,7 +218,7 @@ impl Taste {
     }
 }
 
-/// Mochy's weighted sample (Efraimidis–Spirakis): the strongest are likelier to
+/// The weighted sample (Efraimidis–Spirakis): the strongest are likelier to
 /// make the cut but never certain to.
 fn weighted_sample(rng: &mut Rng, candidates: &[(Track, f64)], count: usize) -> Vec<Track> {
     let mut keyed: Vec<(f64, &Track)> = candidates.iter().map(|(t, w)| (rng.unit().ln() / w.max(1e-6), t)).collect();
@@ -227,7 +226,7 @@ fn weighted_sample(rng: &mut Rng, candidates: &[(Track, f64)], count: usize) -> 
     keyed.into_iter().take(count).map(|(_, t)| t.clone()).collect()
 }
 
-/// The hero's discovery seeds (Mochy's `getDailyDiscover`): something you liked,
+/// The hero's discovery seeds: something you liked,
 /// something you play all the time, something you played just now, one per artist,
 /// up to five.
 pub fn discover_seeds(l: &Listening, rng: &mut Rng) -> Vec<Track> {
@@ -270,7 +269,7 @@ pub fn discover_seeds(l: &Listening, rng: &mut Rng) -> Vec<Track> {
 /// The picking every row shares: mostly songs you haven't heard, plus a few you
 /// have so the row still feels like you; nothing you skipped, no videos, no
 /// banned songs, nothing autoplay served lately, and only `per_artist` from any
-/// one artist (Mochy's `pick`).
+/// one artist.
 pub fn pick(tracks: Vec<Track>, taste: &Taste, hide_explicit: bool, limit: usize, per_artist: usize, rng: &mut Rng) -> Vec<Track> {
     let mut seen = HashSet::new();
     let usable: Vec<Track> = tracks
@@ -304,7 +303,7 @@ pub fn pick(tracks: Vec<Track>, taste: &Taste, hide_explicit: bool, limit: usize
 /// count the radio asks for, so an autoplay never grows shallower than it was.
 const RADIO_DEPTH: usize = 50;
 
-/// A radio the listener asked for themselves (Mochy's radio-queue filter): what
+/// A radio the listener asked for themselves (the radio-queue filter): what
 /// YouTube lined up around their song with the taste's rulings taken out — the
 /// curation order kept, it's theirs to read. The song itself plays regardless of
 /// any of this; only what YouTube adds around it goes.
@@ -338,8 +337,7 @@ pub fn queue_radio(tracks: Vec<Track>, taste: &TasteLite, per_artist: usize, rng
 /// The rows in the order Home shows them: a song row, an artist row and a genre
 /// row in turn, the new genres last (the new-releases card row slots in after the
 /// first round, where the page draws it). A song only shows up in the first row
-/// that has it, and a row left with fewer than four songs is dropped (Mochy's
-/// `arrange`).
+/// that has it, and a row left with fewer than four songs is dropped.
 pub fn arrange(because: Vec<Row>, more_like: Vec<Row>, your_genres: Vec<Row>, new_genres: Vec<Row>) -> Vec<Row> {
     let mut rounds = [VecDeque::from(because), VecDeque::from(more_like), VecDeque::from(your_genres)];
     let mut ordered = Vec::new();
@@ -366,7 +364,7 @@ pub fn arrange(because: Vec<Row>, more_like: Vec<Row>, your_genres: Vec<Row>, ne
 /// Latino"), Alternative before Rock and Pop, Metal before Rock. The iTunes stems
 /// name what an artist is filed under; the YouTube ones match that onto the genre
 /// tiles, which come in the user's language, so they read the same in most of them
-/// ("pop", "hip", "r&b", "electr"/"elektr"…). From Mochy's `ListeningGenres`.
+/// ("pop", "hip", "r&b", "electr"/"elektr"…).
 const FAMILIES: &[(&[&str], &[&str])] = &[
     (&["k-pop"], &["k-pop", "kpop"]),
     (&["j-pop", "anime"], &["j-pop", "jpop"]),

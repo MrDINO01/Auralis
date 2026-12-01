@@ -3,7 +3,7 @@ name = "auralis"
 version = "1.0.1"
 edition = "2024"
 license = "GPL-3.0-only"
-authors = ["LoserDenji"]
+authors = ["MrDINO01"]
 description = "Native Auralis client"
 
 [dependencies]
@@ -35,7 +35,7 @@ reqwest = { version = "0.12", default-features = false, features = ["default-tls
 ron = "0.12"
 rodio = { version = "0.22.2", default-features = false, features = ["playback", "symphonia-aac", "symphonia-isomp4", "symphonia-flac", "symphonia-alac", "symphonia-wav", "symphonia-mp3", "symphonia-vorbis"] }
 # The music providers (providers.rs): JioSaavn's links hide behind DES-ECB, and the
-# TrackMatcher port reads the patterns Mochy's modules match with. "alloc" turns on
+# track matcher reads the patterns the source modules match with. "alloc" turns on
 # cipher's Vec-based padded helpers, which nothing outside Linux was guaranteeing.
 regex = "1"
 des = "0.8"

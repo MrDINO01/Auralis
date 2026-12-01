@@ -101,9 +101,8 @@ impl Media {
         wake: impl Fn() + Send + Sync + 'static,
     ) -> Option<Self> {
         let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(wake);
-        // This app's own name on the desktop's media controls: until 2.0.3 it
-        // registered as ytm-rs's `ytm_rs`, and only one of the two apps could ever
-        // hold the media keys.
+        // This app's own name on the desktop's media controls: only one app can ever
+        // hold the media keys, so the name must be its own.
         let config = PlatformConfig { display_name: "Auralis", dbus_name: "auralis", desktop_entry: Some("auralis"), hwnd };
         let mut controls = MediaControls::new(config)
             .map_err(|e| log::warn!("media controls unavailable: {e:?}"))

@@ -8,15 +8,15 @@ and pick **Open** the first time (see the README's installation steps).
 
 ## Team
 
-- Committer and reviewer: [LoserDenji](https://github.com/LoserDenji)
-- Approvers: [LoserDenji](https://github.com/LoserDenji), [nxfu](https://github.com/nxfu)
+- Committer and reviewer: [MrDINO01](https://github.com/MrDINO01)
+- Approvers: [MrDINO01](https://github.com/MrDINO01)
 
 ## Build-time credentials of the project's own
 
 Auralis has no Discord or Last.fm credentials of its own yet, so both integrations
 ship off by default. Discord Rich Presence can use an Application ID entered in
 Settings; account linking and Last.fm need build-time credentials. Nothing falls
-back to BitChord's Discord application or API keys. When Auralis registers its own,
+back to another project's Discord application or API keys. When Auralis registers its own,
 the build takes them from:
 
 - **Discord** — the application behind Rich Presence, from the
@@ -35,7 +35,7 @@ ships with both features disabled.
 Auralis only talks to the services it needs to play your music:
 
 - **YouTube Music and Google** (`music.youtube.com`, `youtube.com`, `googlevideo.com`, `accounts.google.com`) for browsing, playback, likes, playlists and sign-in. Your sign-in cookie stays on your PC.
-- **Music sources you configure** — JioSaavn and Monochrome providers, BitChord-format addons and any custom provider URL — for the hi-res, lossless and Atmos copies they carry.
+- **Music sources you configure** — JioSaavn and Monochrome providers, standard-format addons and any custom provider URL — for the hi-res, lossless and Atmos copies they carry.
 - **Lyrics providers** (`lyrics.api.dacubeking.com`, `unison.betterlyrics.org`, `lrc.red`, `lyrics.paxsenix.org`, the LyricsPlus mirrors, `genius.com`) receive the song's title, artist and IDs to find synced lyrics.
 - **Apple Music's catalog** (`music.apple.com`, `amp-api.music.apple.com`) is queried for a song's animated cover.
 - **The jam relay** (`api.bitchord.kushagrasingh.in`, or the server you set in Settings) relays Listen Together control messages — song IDs and positions, never audio, and only while you're in a room.

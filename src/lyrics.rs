@@ -1,13 +1,12 @@
-//! Time-synced lyrics from every source the Better Lyrics extension uses, parsed the way
-//! its parsers (`@braccato/parsers`) parse them, so any of them can be shown and the
-//! listener can switch between them.
+//! Time-synced lyrics from every source the provider list offers, parsed the same way,
+//! so any of them can be shown and the listener can switch between them.
 //!
-//! - The Better Lyrics API streams its providers as server-sent events: Better Lyrics
-//!   (Apple-style TTML), BiniLyrics (TTML), Musixmatch (word-by-word and line LRC), LRCLib
+//! - The lyrics API streams its providers as server-sent events: Apple-style TTML,
+//!   BiniLyrics (TTML), Musixmatch (word-by-word and line LRC), LRCLib
 //!   (LRC and plain), Legato (KuGou LRC) and Portato (QQ QRC).
 //! - Unison, the community lyrics service, answers a plain GET.
 //! - lrc.red answers a plain GET of its own.
-//! - The app's own, fetched like ForkChord's do: PaxSenix (Apple Music's timings),
+//! - The app's own: PaxSenix (Apple Music's timings),
 //!   LyricsPlus (community mirrors) and Genius (plain text fallback), plus the two
 //!   YouTube sources read straight off the playing video (its captions and its
 //!   Lyrics tab, see `ytm.rs`).
@@ -30,9 +29,8 @@ const LRCRED_API: &str = "https://lrc.red/";
 /// lrc.red's free API asks callers to identify themselves with a link.
 const LRCRED_UA: &str = concat!("Auralis/", env!("CARGO_PKG_VERSION"), " (+https://github.com/MrDINO01/Auralis)");
 
-/// One source of lyrics, in the extension's default priority order (its
-/// `PROVIDER_CONFIGS`, without the two YouTube sources; the ones past the stream
-/// are fetched by the app itself, like ForkChord's own providers fetch them).
+/// One source of lyrics, in the default priority order (the two YouTube sources
+/// are separate; the ones past the stream are fetched by the app itself).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Provider {
     BLyricsRich,
@@ -520,8 +518,7 @@ fn jwt_seconds_left(jwt: &str) -> i64 {
 
 // ------------------------------------------------------------------- the app's own providers
 //
-// The sources past the Better Lyrics stream, fetched the way ForkChord's providers
-// fetch them (PaxSenix.kt, LyricsPlus.kt, Genius.kt): Apple's timings through
+// The sources past the stream: Apple's timings through
 // PaxSenix's keyless API, LyricsPlus's community mirrors, and Genius as the plain
 // fallback. Each answers at most one Lyrics, or nothing.
 
@@ -533,7 +530,7 @@ const APPLE_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/53
 static APPLE_TOKEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+").unwrap());
 
 /// LyricsPlus's mirrors (atomix.one, prjktla.workers.dev and two vercel.app
-/// deployments died on 2026-10-17, like ForkChord's list says).
+/// deployments died on 2026-10-17).
 const LYRICSPLUS_MIRRORS: &[&str] = &["https://lyricsplus.prjktla.my.id", "https://lyricsplus.binimum.org"];
 
 /// A YouTube title as the lyrics databases indexed it: credits and packaging off,
@@ -662,7 +659,7 @@ impl Client {
     }
 
     /// Genius: plain text from the biggest catalogue there is, as the last resort.
-    /// Its web search is scored like ForkChord's (translations and tracklists down),
+    /// Its web search is scored (translations and tracklists down),
     /// then the song page's lyrics container is read out of its HTML.
     async fn fetch_genius(&self, q: &Query<'_>) -> Vec<Lyrics> {
         if q.song.trim().is_empty() {
@@ -859,8 +856,8 @@ fn find_timed_rows(v: &Value) -> Option<&Vec<Value>> {
     o.values().find_map(find_timed_rows)
 }
 
-/// Whatever a provider answered that isn't its structured form, shaped like
-/// ForkChord's `parseProvider`: TTML when it looks like it, QQ's karaoke LRC when
+/// Whatever a provider answered that isn't its structured form, shaped the way
+/// the provider parsers read it: TTML when it looks like it, QQ's karaoke LRC when
 /// it's stamped like it, then enhanced LRC / LRC, then plain text.
 fn parse_provider_any(raw: &str, dur_ms: i32) -> Option<Vec<Line>> {
     static TTML: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<tt(\s|>)").unwrap());

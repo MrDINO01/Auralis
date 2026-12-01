@@ -1,4 +1,4 @@
-//! The hero that opens Home — Mochy's TV hero stood on a desktop: a wide stage
+//! The hero that opens Home — a wide stage
 //! washed in the card's own art, the cover square at the left instead of cropped
 //! across the screen, its text block beside it, and a grid of the songs around
 //! it (the rest of the discoveries, the other playlists, the pool) filling the
@@ -13,7 +13,7 @@ use super::{Action, App};
 use crate::model::{Card, Target, Track};
 use crate::theme::{self, icon};
 
-/// How long a card holds before the next wipes in (Mochy's `HeroAdvanceMillis`).
+/// How long a card holds before the next wipes in.
 const ADVANCE: f64 = 5.5;
 /// A gacha page holds double: the roll shouldn't be walked away from mid-spin.
 const GACHA_ADVANCE: f64 = 11.0;
@@ -496,7 +496,7 @@ pub(super) fn draw(app: &mut App, ui: &mut Ui, now: f64) {
             app.hero_at = now;
             ui.ctx().animate_value_with_time(slide_id(ui), cover, 0.0);
         }
-        // Mochy's TV dots: the lit one stretched, so more cards a click away read at a glance
+        // The card dots: the lit one stretched, so more cards a click away read at a glance
         let dot_y = band.bottom() - 16.0;
         let mut x = band.right() - 26.0;
         for p in (0..pages).rev() {

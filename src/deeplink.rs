@@ -1,6 +1,6 @@
 //! Jam deep links: `bitchord://party/CODE` and the invite pages (`…/invite/<CODE>`),
-//! plus `ytm-rs://jam/CODE` — read when a link arrives (an install from before 2.0.3
-//! could be handed one), but never registered: that scheme is ytm-rs's, and this app
+//! plus `ytm-rs://jam/CODE` — read when a link arrives (an older install
+//! could be handed one), but never registered: that scheme belongs to another app, and this app
 //! gives back any claim on it (see `register_protocol`). The same channel carries the
 //! single-instance hand-off.
 //!
@@ -184,7 +184,7 @@ fn channel_id() -> String {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
         .collect();
-    // Auralis's own channel: a running BitChord must not take its launches.
+    // Auralis's own channel: a running copy of another app must not take its launches.
     let mut name = format!("auralis-jam-{}", if user.is_empty() { "default".to_owned() } else { user });
     if let Some(dir) = std::env::var_os("YTM_DATA_DIR") {
         use std::hash::{Hash, Hasher};
@@ -603,8 +603,8 @@ mod win {
 
 /// Register the `auralis:` URL protocol for this user, pointing at this exe. The
 /// party's invite links (`auralis://party/CODE`) need it. Call only from an
-/// installed copy, so dev builds don't take the protocol over. BitChord's and
-/// ytm-rs's own classes are never touched: they belong to those apps.
+/// installed copy, so dev builds don't take the protocol over. Other apps'
+/// own classes are never touched: they belong to those apps.
 #[cfg(windows)]
 pub fn register_protocol() {
     match std::env::current_exe() {

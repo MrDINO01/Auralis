@@ -689,8 +689,8 @@ pub fn card(ui: &mut Ui, c: &Card, width: f32, liked: bool, pin: Option<bool>, a
 }
 
 /// A video/live-show card: the frame cropped wide with its title and who it's
-/// by laid over a scrim at the top — Mochy's HomeVideoCard, which knows a video
-/// is a picture with words on it, not an album cover.
+/// by laid over a scrim at the top — a video is a picture with words on it, not
+/// an album cover.
 pub fn video_card(ui: &mut Ui, c: &Card, width: f32, acts: &mut Vec<Action>) {
     // the Figma "Concert" card: 314 x 247
     let height = width * 247.0 / 314.0;
@@ -1098,7 +1098,7 @@ pub fn equalizer_shown(ctx: &egui::Context) -> bool {
 pub struct RowOpts {
     pub number: Option<usize>,
     /// The number is a rank, not a track number: big and bold in front of the
-    /// song, the way Mochy's Most played counts its rows down.
+    /// song, the way the Most played shelf counts its rows down.
     pub rank: bool,
     pub show_album: bool,
     pub current: bool,

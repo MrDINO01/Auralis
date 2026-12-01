@@ -36,8 +36,8 @@ use std::sync::{Arc, Mutex};
 /// its own; `YTM_UPDATE_FEED` turns the checks on for a dev build.
 pub const ENABLED: bool = false;
 
-/// The release feed. Empty until the Auralis repository exists: nothing here may
-/// point at BitChord's releases.
+/// The release feed. Empty until Auralis has its own release pipeline: nothing here may
+/// point at another project's releases.
 const LATEST: &str = "";
 const ALL_RELEASES: &str = "";
 const BY_TAG: &str = "";

@@ -129,7 +129,7 @@ fn reset_matches_only_default_credential_targets() {
         r"spotify sp_dc (D:\alt.profile #2) #3.auralis",
         "proxy #1.auralis", "proxy #02.auralis", "proxy #x.auralis",
         "unrelated.auralis", "lastfm.ytm-rs",
-        // BitChord's credentials are a different service: a reset must leave them.
+        // Other apps' credentials are a different service: a reset must leave them.
         "google session.bitchord", "spotify sp_dc #2.BITCHORD", "lastfm.bitchord",
     ] {
         assert!(!is_default_credential(target), "{target}");

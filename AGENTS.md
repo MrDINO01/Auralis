@@ -4,41 +4,33 @@
 
 Auralis (`auralis`) is a native desktop music client in Rust — `egui`/`eframe`
 0.37 for the UI, `rodio`/`symphonia` for audio, an opt-in `wgpu` renderer,
-embedded `wry` WebViews for sign-ins. It plays from YouTube Music and the
-fork's own sources (JioSaavn, MonoServers, addons), Dolby Atmos from hi-res
-addons, and has Listen Together / jam sync through the BitChord relay.
+embedded `wry` WebViews for sign-ins. It plays from YouTube Music and its own
+sources (JioSaavn, MonoServers, addons), Dolby Atmos from hi-res addons, and
+has Listen Together / jam sync through the project's relay.
 
-It is a rebrand of **BitChord Desktop Revived**, itself a **daughter fork of
-[ytm-rs](https://github.com/grapedjuice/ytm-rs)** and a sister fork of
-[BitChord-PC-Continued](https://github.com/jackychan4891/BitChord-PC-Continued).
-The style of the fork has to match BitChord-PC-Continued rather than ytm-rs.
-
-Most code comes from upstream, and new upstream commits get ported in
-regularly. The fork's own features sit on top and must never be lost.
+Features already shipped sit on top of the codebase and must never be lost.
 
 ## Brand and compatibility
 
 - Data lives in the `auralis` `ProjectDirs` (`%APPDATA%\auralis`,
   `~/.local/share/auralis`, `~/Library/Application Support/auralis`). Never
-  import, move, overwrite or delete a `bitchord` or `ytm-rs` profile; Auralis
-  installs side by side with BitChord.
+  import, move, overwrite or delete another app's profile; Auralis installs
+  side by side with everything else.
 - 1.0.0 ships with automatic updates off (`update::ENABLED = false`) and
   Discord / Last.fm off until Auralis has its own credentials. Never fall
-  back to BitChord's Discord application ID or API keys.
+  back to a third-party Discord application ID or API keys.
 - These are protocol or compatibility identifiers and must not be renamed:
   `bitchordAuth`, `bitchord_auth`, `RELEASE_AGENT = "BitChord/v1.9"`,
-  `bitchord.v1`, `bitchord.token.*`, the relay hosts
-  (`api.bitchord.kushagrasingh.in`, `bitchord.kushagrasingh.in`), legacy
-  `bitchord://` / `ytm-rs://` parsing, and the Fluent preset's `BitChord`
-  creator credit. Register only `auralis://`.
+  `bitchord.v1`, `bitchord.token.*`, the relay hosts in `src/jam.rs` and
+  `src/party.rs`, and legacy `bitchord://` / `ytm-rs://` parsing. Register
+  only `auralis://`.
 
-**Commit as:** `LoserDenji <loserdenji@proton.me>`
+**Commit as:** `MrDINO01 <mrdino01@users.noreply.github.com>`
 
 Work is handed over as patches: commit on top of the branch, then
 `git format-patch -1 <sha>` (applied on the receiving end with `git am`).
 One logical change per commit; the repo's message style is
-`feat:`/`fix:`/`perf:`/`port:` lowercase prefixes, ported commits titled
-`Port ytm-rs <sha>…`.
+`feat:`/`fix:`/`perf:`/`port:` lowercase prefixes.
 
 ---
 
@@ -296,11 +288,11 @@ checklist; it fails naming exactly what's missing.
 
 ---
 
-## Porting from upstream ytm-rs
+## Porting from an upstream branch
 
-1. Read the upstream diff: `git -C <ytm-rs> show <commit> -- src/`.
-2. Never copy a whole file over the fork's version — the fork's files carry
-   Auralis/BitChord features upstream doesn't have. Apply the change surgically.
+1. Read the upstream diff: `git -C <upstream> show <commit> -- src/`.
+2. Never copy a whole file over this repo's version — the files carry Auralis
+   features upstream doesn't have. Apply the change surgically.
 3. A cherry-pick's conflicts resolved to the upstream side is the classic
    way features get silently lost; when in doubt, keep the fork's hunk and
    re-apply upstream's change on top of it.

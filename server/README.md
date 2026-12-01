@@ -1,9 +1,7 @@
-# BitChord Jam server
+# Auralis Jam server
 
-The relay behind BitChord's "Listen together" (jams and parties). It's a Cloudflare Worker
-written in Rust with [workers-rs](https://github.com/cloudflare/workers-rs), on the jam
-server design inherited from [ytm-rs](https://github.com/grapedjuice/ytm-rs) — the desktop
-app this project forked from, and where this protocol comes from. Each room is one
+The relay behind Auralis's "Listen Together" (jams and parties). It's a Cloudflare Worker
+written in Rust with [workers-rs](https://github.com/cloudflare/workers-rs). Each room is one
 SQLite-backed Durable Object, which means it runs on the Workers free plan. Audio never
 passes through it. Every client streams from YouTube itself, and the server only relays
 small JSON control messages. It also keeps the host's last state so late joiners can

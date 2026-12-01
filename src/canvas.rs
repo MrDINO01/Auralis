@@ -1,7 +1,6 @@
 //! Animated covers: the short looping clips Apple Music shows in place of some albums'
 //! covers. Found by searching Apple Music's catalogue for the song, played by
-//! [`crate::motion`]. Nothing is asked unless the listener turned them on. A port of
-//! ytm-rs's `canvas.rs`, which found the ones that were missed before: it matches songs
+//! [`crate::motion`]. Nothing is asked unless the listener turned them on. It matches songs
 //! the way their credits read (feat. lines, remaster tags, accented names), falls back
 //! from the song to its album in one pass, and remembers what it found on disk, so a
 //! song asks Apple once and not once a session.

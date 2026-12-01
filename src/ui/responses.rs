@@ -759,7 +759,7 @@ impl App {
 
     /// Home's local rows, rebuilt from the listening history: recently played,
     /// most played, the favourites drifted from, and what to pick back up — the
-    /// local half of Mochy's home, with its offsets that keep each row off the
+    /// local half of Home, with its offsets that keep each row off the
     /// others' heels (Keep listening past Most played's head, its albums past
     /// the songs').
     pub(super) fn rebuild_home_rows(&mut self) {
@@ -793,7 +793,7 @@ impl App {
         self.rebuild_gacha_pool();
     }
 
-    /// The songs a gacha rolls from (Mochy's pool): the most played, the forgotten
+    /// The songs a gacha rolls from (the pool): the most played, the forgotten
     /// favourites, the discoveries, the recently played and what to pick back up,
     /// with covers, no doubles.
     fn rebuild_gacha_pool(&mut self) {
@@ -815,8 +815,8 @@ impl App {
 
     /// The home feed, replacing the one shown.
     fn on_home(&mut self, page: HomePage) {
-        // The listener's bans reach the feed's own shelves (Mochy filters its home
-        // feed the same way); what lands here is what shows and what the cache keeps.
+        // The listener's bans reach the feed's own shelves; what lands here is what
+        // shows and what the cache keeps.
         let page = HomePage { shelves: drop_banned_shelves(page.shelves, &self.listening.banned), ..page };
         // Until the account menu answers (Req::Account).
         if self.account_avatar.is_none() {
@@ -1085,7 +1085,7 @@ pub(super) fn song_card(t: &Track) -> Card {
 
 /// YouTube's own shelves drop the songs the listener banned — the ban is a promise
 /// everywhere a recommendation appears, not only where one grows from the listening
-/// (Mochy filters its feed the same way). A shelf left with nothing leaves the page.
+/// (the same rule filters the feed too). A shelf left with nothing leaves the page.
 pub(super) fn drop_banned_shelves(shelves: Vec<crate::model::Shelf>, banned: &[String]) -> Vec<crate::model::Shelf> {
     shelves
         .into_iter()

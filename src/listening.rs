@@ -1,7 +1,6 @@
 //! What you listen to, kept on this computer: one event per song played, the songs
 //! you skip, the ones you've asked out of recommendations, and your liked songs.
-//! Home's local rows and the recommendation rows grow from these — the port of
-//! Mochy's listening history (its `event` table and `ListeningSignals`).
+//! Home's local rows and the recommendation rows grow from these.
 //!
 //! Recording lives on the UI thread (`App::watch_listening`): the player already
 //! tells it what's current and playing, so what a song got of actual listening
@@ -37,8 +36,8 @@ pub struct Skip {
 /// other caches, written off the UI thread the way `HomeCache` is.
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Listening {
-    /// Every play, oldest first; the cap keeps the file small (Mochy's table grows,
-    /// but forgotten favorites only reach a few months back anyway).
+    /// Every play, oldest first; the cap keeps the file small (forgotten
+    /// favorites only reach a few months back anyway).
     pub events: VecDeque<Event>,
     /// The newest `MAX_SKIPS` skips.
     #[serde(default, skip_serializing_if = "VecDeque::is_empty")]
@@ -73,7 +72,7 @@ const MAX_SKIPS: usize = 200;
 /// less often than it plays through its picks, so a handful of landings covers it.
 const MAX_RECENT_RECO: usize = 60;
 
-/// The skip test, as Mochy's `onTrackLeft` runs it: a song dropped in its first
+/// The skip test: a song dropped in its first
 /// half and half a minute. Queued but never heard (<0.3 s), and anything too short
 /// to say something about (a jingle), count for neither a skip nor a play.
 fn noted(listened: f32, duration: Option<u32>) -> Option<bool> {
@@ -163,7 +162,7 @@ impl Listening {
     /// skips the very top, so "Keep listening" doesn't repeat Most played's head.
     pub fn most_played(&self, days: u64, offset: usize, limit: usize) -> Vec<Track> {
         let since = unix_now() - days * 86_400;
-        // Seconds listened is the weight: the way Mochy's play-count query sums playTime.
+        // Seconds listened is the weight: the play-count query sums playTime.
         let mut sums: Vec<(&Track, u64)> = Default::default();
         let mut by_id: std::collections::HashMap<&str, usize> = Default::default();
         for e in self.events.iter().filter(|e| e.at >= since) {
@@ -214,7 +213,7 @@ impl Listening {
     }
 
     /// Old favourites drifted from: what you played a lot of before the last month
-    /// is five times what you've played of it since. Mochy's forgotten-favourites query.
+    /// is five times what you've played of it since.
     pub fn forgotten_favorites(&self) -> Vec<Track> {
         let month_ago = unix_now() - 30 * 86_400;
         let mut old: std::collections::HashMap<&str, u64> = Default::default();

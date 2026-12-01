@@ -8,7 +8,7 @@
 <meta name="keywords" content="YouTube Music desktop app, YouTube Music client, YouTube Music Windows, YouTube Music Mac, YouTube Music Linux, native YouTube Music player, Rust music player, egui, synced lyrics, romanized lyrics, Electron alternative, open source">
 <link rel="canonical" href="https://mrdino01.github.io/Auralis/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="author" content="LoserDenji">
+<meta name="author" content="MrDINO01">
 <meta name="theme-color" content="#0b0707">
 <meta name="color-scheme" content="dark">
 
@@ -65,7 +65,7 @@
         "https://mrdino01.github.io/Auralis/img/app/spinning-record-1600.webp"
       ],
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "author": { "@type": "Person", "name": "LoserDenji", "url": "https://github.com/LoserDenji" },
+      "author": { "@type": "Person", "name": "MrDINO01", "url": "https://github.com/MrDINO01" },
       "sameAs": ["https://github.com/MrDINO01/Auralis"]
     },
     {
@@ -88,7 +88,7 @@
         { "@type": "Question", "name": "Is Auralis an official YouTube Music app?", "acceptedAnswer": { "@type": "Answer", "text": "No. Auralis is an unofficial client built by an independent developer. It talks to the same services music.youtube.com uses, so changes on YouTube's side can occasionally affect playback, sign-in or lyrics." } },
         { "@type": "Question", "name": "Do I need YouTube Premium to use Auralis?", "acceptedAnswer": { "@type": "Answer", "text": "No. You can browse, search and play without signing in. Signing in unlocks your home feed, library, likes and history. If your account has Premium, Premium-only songs play natively and everything plays at 256 kbps." } },
         { "@type": "Question", "name": "Does Auralis run on macOS or Linux?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every release has a Windows installer, a macOS disk image for Apple silicon and Intel (macOS 11 or later), and a Linux build with a one-line installer. Each platform also has a portable download." } },
-        { "@type": "Question", "name": "Where do the synced lyrics come from?", "acceptedAnswer": { "@type": "Answer", "text": "Synced lyrics come from every source the Better Lyrics extension uses, including Better Lyrics, Unison, Musixmatch and LRCLib. If one has nothing for a song, the next takes over. Romanization and translations for Japanese, Korean, Chinese and other non-Latin lyrics come from the lyrics when they include them, otherwise from Unison or Google Translate." } },
+        { "@type": "Question", "name": "Where do the synced lyrics come from?", "acceptedAnswer": { "@type": "Answer", "text": "Synced lyrics come from several providers, including Unison, Musixmatch and LRCLib. If one has nothing for a song, the next takes over. Romanization and translations for Japanese, Korean, Chinese and other non-Latin lyrics come from the lyrics when they include them, otherwise from Unison or Google Translate." } },
         { "@type": "Question", "name": "How does Auralis update?", "acceptedAnswer": { "@type": "Answer", "text": "Auralis has automatic updates turned off until it has its own release feed. The updater is still built in, so updates can return without a reinstall." } }
       ]
     }
@@ -252,7 +252,7 @@
         <h3>Read along, even when you can't read it.</h3>
         <p>Japanese, Korean, Chinese and other non-Latin lyrics get romanization and a translation in their own rows under every line, filling in word by word as they're sung.</p>
         <ul class="feat__list">
-          <li><b>Every Better Lyrics source,</b> with the next one taking over when a source has nothing.</li>
+          <li><b>Every lyrics source,</b> with the next one taking over when a source has nothing.</li>
           <li><b>Click a line</b> to jump there, or nudge the timing per song.</li>
         </ul>
       </div>
@@ -283,7 +283,7 @@
   <div class="section__head">
     <p class="eyebrow">Synced lyrics</p>
     <h2 id="lyrics-title">Lyrics that keep up with you.</h2>
-    <p class="lede">Words fill in as they're sung, the way the Better Lyrics extension draws them. Try it below with six of the app's lyric styles, using the same numbers as its theme presets.</p>
+    <p class="lede">Words fill in as they're sung, the way the app draws them. Try it below with six of the app's lyric styles, using the same numbers as its theme presets.</p>
   </div>
 
   <div class="player" data-player data-theme="classic">
@@ -327,7 +327,7 @@
     <button type="button" role="radio" aria-checked="false" data-style="karaoke"><b>Opacity Karaoke</b><span>semicolonhope</span></button>
     <button type="button" role="radio" aria-checked="false" data-style="spotlight"><b>Spotlight</b><span>boidushya</span></button>
   </div>
-  <p class="fineprint">The demo plays the lyrics of さくら さくら (Sakura Sakura), a traditional Japanese folk song in the public domain. In the app, lyrics come from every source Better Lyrics uses, with the next one taking over when a source has nothing. Translations come from the lyrics when included, otherwise from Unison or Google Translate. Source, romanization, translation and timing controls sit next to Lyrics in the now-playing view.</p>
+  <p class="fineprint">The demo plays the lyrics of さくら さくら (Sakura Sakura), a traditional Japanese folk song in the public domain. In the app, lyrics come from several sources, with the next one taking over when a source has nothing. Translations come from the lyrics when included, otherwise from Unison or Google Translate. Source, romanization, translation and timing controls sit next to Lyrics in the now-playing view.</p>
 </section>
 
 <!-- ============ THEMES ============ -->
@@ -524,7 +524,7 @@
     </svg>
     <div class="beams__col">
       <div class="node" data-node="in"><span class="node__dot"></span><div><b>YouTube Music</b><small>innertube API</small></div></div>
-      <div class="node" data-node="in"><span class="node__dot"></span><div><b>Better Lyrics</b><small>every lyrics source</small></div></div>
+      <div class="node" data-node="in"><span class="node__dot"></span><div><b>Lyrics</b><small>every lyrics source</small></div></div>
       <div class="node" data-node="in"><span class="node__dot"></span><div><b>Unison + Google</b><small>romaji + translation</small></div></div>
     </div>
     <div class="beams__hub" data-node="hub">
@@ -620,8 +620,8 @@
     <details><summary>Do I need YouTube Premium?</summary><div class="faq__a"><p>No. You can browse, search and play without signing in. Signing in unlocks your home feed, library, likes and history. If your account has Premium, Premium-only songs play natively and everything plays at 256 kbps.</p></div></details>
     <details><summary>Does it run on macOS or Linux?</summary><div class="faq__a"><p>Yes. Every release has a Windows installer, a macOS disk image for Apple silicon and Intel (macOS 11 or later), and a Linux build with a one-line installer. Each platform also has a portable download. The macOS app isn't notarized yet, so the first time, right-click it and choose Open.</p></div></details>
     <details><summary>How does signing in work?</summary><div class="faq__a"><p>Open Settings → Sign in with Google. Google's own sign-in page opens in a temporary system webview window (WebView2 on Windows), and the session stays on your computer, in Credential Manager, the Keychain or your keyring. The player itself never runs in a webview.</p></div></details>
-    <details><summary>Where do the lyrics come from?</summary><div class="faq__a"><p>Synced lyrics come from every source the Better Lyrics extension uses: Better Lyrics, Unison, Musixmatch, LRCLib and others. If one has nothing for a song, the next takes over. Romanization and translations come from the lyrics when they include them, otherwise from Unison or Google Translate. Machine translations can have rough spots.</p></div></details>
-    <details><summary>How does it update?</summary><div class="faq__a"><p>It doesn't yet. Auralis has no release feed of its own yet, so automatic updates are off rather than pointed at BitChord's releases. The updater is still in the app, and Settings says updates are off for this release. Until then, download new versions from the releases page.</p></div></details>
+    <details><summary>Where do the lyrics come from?</summary><div class="faq__a"><p>Synced lyrics come from several providers: Unison, Musixmatch, LRCLib and others. If one has nothing for a song, the next takes over. Romanization and translations come from the lyrics when they include them, otherwise from Unison or Google Translate. Machine translations can have rough spots.</p></div></details>
+    <details><summary>How does it update?</summary><div class="faq__a"><p>It doesn't yet. Auralis has no release feed of its own yet, so automatic updates are off. The updater is still in the app, and Settings says updates are off for this release. Until then, download new versions from the releases page.</p></div></details>
   </div>
 </section>
 
@@ -639,7 +639,7 @@
       <a href="https://github.com/MrDINO01/Auralis/issues" rel="noopener">Report a bug</a>
       <a href="https://github.com/MrDINO01/Auralis/blob/main/LICENSE" rel="noopener">GPL-3.0</a>
     </nav>
-    <p class="footer__fine">Auralis is an independent, unofficial client. It isn't affiliated with or endorsed by YouTube, Google, Apple, or BitChord. Themes are adapted from the <a href="https://github.com/better-lyrics/themes" rel="noopener">Better Lyrics theme store</a>, with credit to each creator. Album art in screenshots belongs to its owners.</p>
+    <p class="footer__fine">Auralis is an independent, unofficial client. It isn't affiliated with or endorsed by YouTube, Google, or Apple. Each theme preset credits its designer in the app. Album art in screenshots belongs to its owners.</p>
   </div>
 </footer>
 

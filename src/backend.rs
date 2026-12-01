@@ -844,8 +844,8 @@ const EARLY_VIDEO_AFTER: std::time::Duration = std::time::Duration::from_millis(
 const PREFETCH_SONG_WAIT: std::time::Duration = std::time::Duration::from_secs(20);
 /// How deep one radio fetch goes; the queue's own pick keeps pace with it.
 const RADIO_FETCH: usize = 50;
-/// Fewer usable songs than this from a source, and the next one is asked (Mochy's
-/// rows drop under four; a shorter queue than that barely tops anything up).
+/// Fewer usable songs than this from a source, and the next one is asked (a
+/// row drops under four; a shorter queue than that barely tops anything up).
 const RADIO_MIN: usize = 4;
 /// How long playback waits for the hi-res sources before falling back to YouTube. Every
 /// source is asked at once and a miss is quick (the addon answers its search fast); this
@@ -881,7 +881,7 @@ pub struct Backend {
     visionos_hls: Arc<std::sync::atomic::AtomicBool>,
     /// The listener's hi-res addons, in the order their links were given.
     hires: Arc<std::sync::RwLock<Vec<Arc<hires::Client>>>>,
-    /// Music providers, ported from Mochy-Music: Monochrome's FLAC and JioSaavn's AAC.
+    /// Music providers: Monochrome's FLAC and JioSaavn's AAC.
     monochrome: Arc<providers::Monochrome>,
     jiosaavn: Arc<providers::JioSaavn>,
     /// The sources before YouTube, in the order Settings › Music sources lists them,
@@ -1616,7 +1616,7 @@ impl Backend {
     }
 
     /// A radio for `seed`, asked by the listener (`autoplay` false) or by the queue
-    /// topping itself up: the sources Mochy's infinite queue falls through — the
+    /// topping itself up: the sources the infinite queue falls through — the
     /// song's radio, the watch page's own up-next mix, the artist's songs — first
     /// one that isn't thin wins, and nothing the taste has ruled out survives any
     /// of them. The listener's keeps YouTube's order; the queue's is picked the way
@@ -1926,7 +1926,7 @@ impl Backend {
     async fn lyrics_for(&self, t: &Track) -> std::sync::Arc<LyricsSet> {
         let artist = t.artist_line();
         // The playing video's own sources, alongside the outside ones: its captions
-        // and its Lyrics tab, straight from YouTube (ForkChord's YouTubeLyrics.kt).
+        // and its Lyrics tab, straight from YouTube.
         // A replay's cached copy already carries them (they're folded in below), so
         // the two API calls are skipped.
         let cached = self.lyrics.cached_for(&t.id);
@@ -1975,7 +1975,7 @@ impl Backend {
     }
 
     /// The song's length from its stream, for a track listed without one (some home,
-    /// radio and queue rows). Without a duration Better Lyrics only finds plain lyrics,
+    /// radio and queue rows). Without a duration the lyrics providers only find plain lyrics,
     /// so wait for playback to resolve the stream, up to 15 s. The player's own duration
     /// counts too: starting a song clears it, and a restored session sets it.
     async fn stream_duration(&self, video_id: &str) -> Option<u32> {
@@ -3298,7 +3298,7 @@ enum Found {
 /// YouTube plays as usual.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MusicSource {
-    /// The listener's addon servers (BitChord format), shared as links (see `hires`).
+    /// The listener's addon servers (addon format), shared as links (see `hires`).
     Addons,
     /// Monochrome-format servers the listener added (see `providers::Monochrome`).
     MonoServers,
@@ -3430,8 +3430,7 @@ fn popular_new_albums(albums: &[Card], ranked_artists: &[String], preferred_arti
         .collect()
 }
 
-/// iTunes' main genre for an artist, the way Mochy's `ListeningGenres` finds it:
-/// the same name first, otherwise the top hit. YouTube never says what genre
+/// iTunes' main genre for an artist: the same name first, otherwise the top hit. YouTube never says what genre
 /// anything is; Apple does.
 async fn itunes_genre(http: &reqwest::Client, name: &str) -> Option<String> {
     let query = url::form_urlencoded::Serializer::new(String::new())
@@ -3472,7 +3471,7 @@ fn authors_matches(artists: &[(String, String)], author: &str) -> bool {
 }
 
 /// Lists dealt out one item at a time — an artist at a time — up to `limit`, with
-/// no doubles. Mochy's `ArtistVideos.interleave`.
+/// no doubles.
 fn interleave<I: Iterator<Item = Card>>(lists: Vec<I>, limit: usize) -> Vec<Card> {
     let mut rows: Vec<std::collections::VecDeque<Card>> = lists.into_iter().map(|l| l.collect()).collect();
     let mut seen = std::collections::HashSet::new();

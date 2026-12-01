@@ -1,8 +1,7 @@
 //! Listen Together: the party-server half of the "Listen together" page, and the
-//! binding between the party and the player — a port of ForkChord's
-//! `partySync.ts` + `ListenTogetherPage.tsx`.
+//! binding between the party and the player.
 //!
-//! The two directions come through different doors, as they do there:
+//! The two directions come through different doors:
 //! - outbound, `publish`, runs when something in the player changed (an intent, or
 //!   the queue moving on by itself) and sends the new truth to the server;
 //! - inbound, `reconcile`, runs every 700 ms and writes the party's playhead

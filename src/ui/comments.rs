@@ -20,7 +20,7 @@ use crate::theme;
 const THUMBS_UP: char = '\u{e18a}';
 const INDENT: f32 = 44.0;
 
-/// The rows' look, standing in for ytm-rs's themeable `row_look` (BitChord's rows have
+/// The rows' look, standing in for a themeable `row_look` (these rows have
 /// no settings of their own): the padding, the rounded hover, and the hairline between.
 #[derive(Clone, Copy)]
 struct RowLook {

@@ -1,5 +1,4 @@
-//! BitChord's Jam relay (listen together), on the jam server inherited from ytm-rs
-//! (github.com/grapedjuice/ytm-rs). One Durable Object per room relays small JSON control
+//! Auralis's Jam relay (listen together). One Durable Object per room relays small JSON control
 //! messages between a host and its guests; audio never passes through here.
 //! See README.md for the protocol.
 

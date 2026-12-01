@@ -1,4 +1,4 @@
-//! The listener's lyrics settings, the same ones the better-lyrics extension keeps:
+//! The listener's lyrics settings:
 //! source order (some switched off) with a per-song pick, translation language, and
 //! timing offsets. Also the smoothed clock the lyrics follow.
 

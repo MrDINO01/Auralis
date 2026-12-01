@@ -1,11 +1,8 @@
 //! Discord Rich Presence through the account itself ("Discord via link"): the
 //! gateway is opened with the account's own token, so the card shows on the
 //! user's real profile, with working buttons and artwork pulled in from any
-//! https image. A port of ForkChord's `core/src/discord.rs` (which ports
-//! `com.my.kizzy.gateway.DiscordWebSocket` and `DiscordRPC.updateSong`).
-//!
-//! This is user-token automation, as on the phone: there is no API for a
-//! third-party app to set a user's presence, so the token is read from a
+//! https image. This is user-token automation, as on the phone: there is no API
+//! for a third-party app to set a user's presence, so the token is read from a
 //! discord.com page in the sign-in window (login.rs, the fresh-iframe trick)
 //! only when the user clicks Connect. The token lives in the vault, never in
 //! the settings file.
@@ -28,7 +25,7 @@ use tokio_tungstenite::tungstenite::Message;
 
 /// Auralis's own Discord application: what buttons and the external-artwork mirror
 /// are filed under. Empty until the app exists; a build without one keeps account
-/// linking off rather than file Auralis's cards under BitChord's application.
+/// linking off rather than file Auralis's cards under another application.
 pub const APPLICATION_ID: &str = match option_env!("AURALIS_DISCORD_APPLICATION_ID") {
     Some(id) if !id.is_empty() => id,
     _ => "",

@@ -1,11 +1,10 @@
-//! Music providers, ported from Mochy-Music's source modules (modules/jiosaavn and
-//! modules/monochrome): catalogs that can stand in for YouTube's stream.
+//! Music providers: catalogs that can stand in for YouTube's stream.
 //!
 //! Like the hi-res addons, a provider that has the song plays its own copy — Monochrome
 //! as lossless FLAC from its track streamer (or a relay a fork runs), JioSaavn as AAC up
 //! to 320 kbps straight off its public API, no account for either. When neither has the
-//! song, playback falls through to YouTube exactly as before. Matching is Mochy's own
-//! TrackMatcher: the same recording, or nothing.
+//! song, playback falls through to YouTube exactly as before. Matching is strict: the
+//! same recording, or nothing.
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
@@ -51,7 +50,7 @@ pub struct Found {
     pub user_agent: &'static str,
 }
 
-/// A song in a provider's catalog, as its search returns it (Mochy's `CatalogTrack`).
+/// A song in a provider's catalog, as its search returns it.
 #[derive(Clone, Debug)]
 pub struct Catalog {
     pub id: String,
@@ -87,7 +86,7 @@ impl<'a> Query<'a> {
     }
 }
 
-// ── Matching (a port of Mochy's TrackMatcher) ────────────────────────────────────
+// ── Matching ────────────────────────────────────────────────────────────────────
 
 /// Finds the catalog song that is the same recording as the one playing, best first.
 /// The same recording often sits in a catalog several times (the single, the album, a
@@ -440,7 +439,7 @@ async fn head_bytes(http: &reqwest::Client, url: &str, headers: &[(&str, &str)])
 
 /// JioSaavn's catalog as plain AAC files up to 320 kbps, no account and no DRM; it has
 /// no lossless and misses many big international labels, and is strongest on Indian
-/// music. (Ported from Mochy's `JioSaavnModule`.)
+/// music.
 pub struct JioSaavn {
     inner: Mutex<SaavnInner>,
     quality: Mutex<SaavnQuality>,
@@ -468,7 +467,7 @@ impl SaavnInner {
     }
 }
 
-/// The stream quality picked in Settings (Mochy's module choices).
+/// The stream quality picked in Settings.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum SaavnQuality {
     /// JioSaavn's best, 160 for the songs that don't have it.
@@ -710,7 +709,7 @@ async fn sized(http: &reqwest::Client, url: &str, ua: &str, known: Option<u64>) 
 
 /// Lossless FLAC for every song Monochrome has, no account needed — from its own track
 /// streamer, and from any server a listener adds (a Monochrome site's, or a relay some
-/// forks run). (Ported from Mochy's `MonochromeModule`.)
+/// forks run).
 pub struct Monochrome {
     inner: Mutex<MonoInner>,
 }
@@ -814,7 +813,7 @@ impl Monochrome {
 
     /// Same as `find`, but without outage checks or per-server miss caching — used by
     /// addons that *might* speak the Monochrome protocol so a single bad minute doesn't
-    /// poison the BitChord addon cache. If this also returns `None`, the caller falls
+    /// poison the addon cache. If this also returns `None`, the caller falls
     /// through to the addon protocol (search + `/stream`).
     pub async fn resolve_addon_as_mono(http: &reqwest::Client, server: &Server, query: &Query<'_>) -> Option<Found> {
         // The kind is remembered after the first ask (a failure falls back as before,

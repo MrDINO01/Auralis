@@ -1,8 +1,6 @@
 //! Listen Together, the client half: membership, the REST calls, the socket, the
-//! clock, and the controls any member may send — a port of ForkChord's
-//! `party/listenTogether.ts` + `models.ts` + `clock.ts` + `invite.ts` (which port
-//! the phone's ListenTogether.kt). It connects to the same public party server the
-//! BitChord web app and the phone use, so the desktop joins their parties.
+//! clock, and the controls any member may send. It connects to the same public party server
+//! the mobile apps use, so the desktop joins their parties.
 //!
 //! It doesn't touch the player: what it publishes is the party's playhead
 //! (`position_now`), and `ui/party.rs` binds that to playback, the way
@@ -227,7 +225,7 @@ pub fn sanitize_server_url(raw: &str) -> Option<String> {
     (!url.host_str().unwrap_or_default().is_empty()).then(|| with_scheme)
 }
 
-/// The server parties are made on: the custom one if set, else BitChord's.
+/// The server parties are made on: the custom one if set, else the default.
 pub fn idle_server(custom: &str) -> String {
     sanitize_server_url(custom).unwrap_or_else(|| DEFAULT_SERVER.to_owned())
 }

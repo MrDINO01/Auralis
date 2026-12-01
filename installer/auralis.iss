@@ -26,12 +26,12 @@
 #endif
 
 [Setup]
-; Auralis's own ID: a new product, installed side by side with BitChord. It never
-; upgrades, uninstalls or wipes a BitChord install, and BitChord never sees it.
+; Auralis's own ID: a new product that installs side by side with other apps. It
+; never upgrades, uninstalls or wipes another install, and they never see it.
 AppId={{6307B4EB-164A-4153-B97B-74FBA9C4953D}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=LoserDenji
+AppPublisher=MrDINO01
 ; AppPublisherURL and AppSupportURL are filled in once the Auralis repository exists.
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
@@ -69,7 +69,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 [Registry]
 ; auralis:// links (jam and party invites). HKA is HKCU for per-user installs, HKLM
 ; for all-users. The installed app also re-registers itself under HKCU on launch.
-; BitChord's and ytm-rs's schemes are not touched.
+; Other apps' URL schemes are not touched.
 Root: HKA; Subkey: "Software\Classes\auralis"; ValueType: string; ValueName: ""; ValueData: "URL:auralis Protocol"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\auralis"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\auralis\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"",0"

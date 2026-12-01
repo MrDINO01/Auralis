@@ -91,8 +91,8 @@ impl Drive {
     }
 }
 
-/// How much room the app takes, in the parts the Storage page shows (Mochy's
-/// `StorageUsage`, without the database it has and this app doesn't).
+/// How much room the app takes, in the parts the Storage page shows (without
+/// the database, which this app doesn't have).
 #[derive(Clone)]
 pub struct Usage {
     /// Every disk the parts sit on.
@@ -163,7 +163,7 @@ fn read_usage(data_dir: &Path, downloads: &Path) -> Usage {
 }
 
 /// `bytes` the way Android's own storage screen writes them: powers of 1000, one
-/// decimal past 10 (Mochy's `formatSize`).
+/// decimal past 10.
 pub fn format_size(bytes: u64) -> String {
     const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
     let (mut value, mut unit) = (bytes as f64, 0);

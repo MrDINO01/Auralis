@@ -24,7 +24,7 @@ pub enum Site {
     /// open.spotify.com, for the Spotify transfer.
     Spotify,
     /// discord.com, for Rich Presence through the linked account (fresh-iframe
-    /// token capture, like ForkChord's agent shim).
+    /// token capture).
     Discord,
 }
 
@@ -343,8 +343,7 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
 
 /// The token grab, run in the page: Discord takes `localStorage` away from its own
 /// window, so a fresh same-origin iframe reads it every two seconds until it's there
-/// and posts it to the IPC handler (DiscordLoginScreen's TOKEN_SNIPPET, and the same
-/// trick ForkChord's agent shim plays).
+/// and posts it to the IPC handler.
 const DISCORD_TOKEN_SCRIPT: &str = concat!(
     "(function(){var grab=function(){try{var f=document.createElement('iframe');",
     "f.style.display='none';(document.body||document.documentElement).appendChild(f);",
@@ -356,7 +355,7 @@ const DISCORD_TOKEN_SCRIPT: &str = concat!(
 /// The Discord window: there's no cookie to catch — the account token hides behind a
 /// fresh same-origin iframe once the app has booted (Discord takes `localStorage`
 /// away from its own window), so the page itself reads it back every two seconds and
-/// posts it through the webview's IPC channel, as ForkChord's agent shim does.
+/// posts it through the webview's IPC channel.
 fn run_discord(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
     let mut event_loop = EventLoopBuilder::<String>::with_user_event().build();
     let window = WindowBuilder::new()

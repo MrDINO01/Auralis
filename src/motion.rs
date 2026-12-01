@@ -1,6 +1,6 @@
 //! Animated covers, played locally and on every platform.
 //!
-//! The clip is found by [`crate::canvas`] (a port of ytm-rs's lookup). It is HLS, but
+//! The clip is found by [`crate::canvas`]. It is HLS, but
 //! each variant's media playlist is a fragmented MP4, so it downloads as one file.
 //! That file's H.264 is decoded on the CPU with OpenH264 — no system video api
 //! involved, so the same code runs on Windows, macOS and Linux. Only the newest frame
@@ -190,7 +190,7 @@ pub(crate) async fn cache_mp4(http: &reqwest::Client, data_dir: &std::path::Path
 }
 
 /// Pick a rendition and save the clip to the cache; a saved copy is reused. The
-/// download is ytm-rs's [`crate::canvas::load`]: it picks the H.264 rendition for
+/// download is [`crate::canvas::load`]: it picks the H.264 rendition for
 /// `max_width` out of the master playlist and hands over the clip's init segment and
 /// media segments, which together are one fragmented MP4.
 fn fetch(master: &str, max_width: u32) -> Option<PathBuf> {

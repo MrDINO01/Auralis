@@ -827,7 +827,7 @@ pub struct View {
     /// Scratch for the words' glyph quads, so a frame doesn't allocate a Vec per word.
     glyphs: Vec<GlyphQuad>,
     /// The light renderer's scroll: one eased offset, where the full renderer staggers
-    /// every line's move (Sonora's single spring to its per-line ones).
+    /// every line's move (one spring for the whole scroll, where the full renderer has per-line ones).
     light_scroll: Trans,
     /// The look as last resolved, and what it was resolved from: it's only built again
     /// when one of those changes, not on every frame.
@@ -868,7 +868,7 @@ pub struct Frame<'a> {
     pub scale: f32,
     /// The listener's intensive glow strength, 0 when the toggle is off.
     pub glow_boost: f32,
-    /// The light renderer (Settings › Appearance): Sonora's lyrics — whole words, a
+    /// The light renderer (Settings › Appearance): whole words, a
     /// clipped sweep and one eased scroll, nothing per glyph.
     pub light: bool,
 }
@@ -1084,8 +1084,8 @@ impl View {
         }
         let active_line = active.last().copied();
 
-        // The light renderer (Settings › Appearance › Lyrics renderer): Sonora's way,
-        // for older computers — whole words, a clipped sweep, one eased scroll.
+        // The light renderer (Settings › Appearance › Lyrics renderer), for older
+        // computers: whole words, a clipped sweep, one eased scroll.
         if f.light {
             let (seek, moving) = light_paint(ui, &f, &cfg, layout, &mut self.states, &mut self.glow, &self.light_scroll, t, active_line, credits_focused, user);
             animating |= moving || self.light_scroll.moving(f.now) || f.playing;
@@ -1245,7 +1245,7 @@ impl View {
                     let r = (blur * 2.0).round() / 2.0;
                     // What the image shows besides the radius and scale `blurred_line` checks:
                     // the line's wrap and text size. The fade is applied when the image is
-                    // drawn, never baked into it — Sonora's way — so a line dimming or
+                    // drawn, never baked into it — so a line dimming or
                     // sharpening keeps its picture instead of being blurred again per step.
                     let line_key = (hash((f.key, ppp.to_bits())), i);
                     // What goes in the image is only gathered when it has to be made.
@@ -1415,7 +1415,7 @@ impl View {
 
 /// The light renderer's sweep over one word: the full renderer's per-glyph gradient as
 /// at most three clipped draws of the same galley — solid up to the edge, then the ramp
-/// in two steps. Sonora clips a plain overlay the same way; a clip is O(1) where
+/// in two steps. A plain overlay clipped the same way does it in O(1) where
 /// meshing every glyph was the frame's work.
 fn light_sweep(painter: &egui::Painter, w: &Word, at: Pos2, look: &WordLook, color: Color32, view: Rect) {
     let (left, right) = (at.x, at.x + w.w);
@@ -1450,8 +1450,8 @@ fn light_sweep(painter: &egui::Painter, w: &Word, at: Pos2, look: &WordLook, col
     }
 }
 
-/// The light renderer (Settings › Appearance › Lyrics renderer): Sonora's lyrics over
-/// this app's layout — whole words drawn as they were laid out, the sweep a clip over
+/// The light renderer (Settings › Appearance › Lyrics renderer): whole words over
+/// this app's layout — drawn as they were laid out, the sweep a clip over
 /// the line being sung, the scroll one eased offset, and a line's blur a stepped,
 /// cached picture. Nothing is done per glyph: no letter waves, no wobble, no line
 /// swell, no word glows — a frame costs a fraction of the full renderer's, for much
@@ -1523,7 +1523,7 @@ fn light_paint(
             let xf = Xf { origin: pos2(0.0, 0.0), scale: 1.0, content };
             paint_instrumental(&painter, cfg, b, &xf, t, line_w - cfg.size * 0.5);
         } else {
-            // Sonora's haze: the blur is stepped, never animated — a line holds its
+            // The haze: the blur is stepped, never animated — a line holds its
             // picture and snaps to the next radius, so each blurs once per distance
             // it's shown at, not once per frame of a fade.
             let blur_on = match cfg.blur_scope {
@@ -2685,7 +2685,7 @@ fn gap_times(start: f64, dur: f64) -> (f64, f64, f64) {
 /// breathe once per bead, then puff out and vanish before the next line.
 fn paint_instrumental(painter: &egui::Painter, cfg: &Cfg, b: &Block, xf: &Xf, t: f64, content_w: f32) {
     let em = cfg.size;
-    // The beads' proportions are the BitChord player's: 13 dp across with 5 dp between
+    // The beads' proportions are the player's own: 13 dp across with 5 dp between
     // them at a 34 sp lyric size.
     let dot = em * 13.0 / 34.0;
     let gap = em * 5.0 / 34.0;
@@ -3037,7 +3037,7 @@ mod tests {
         assert!((len - 0.35).abs() < 1e-9);
     }
 
-    /// The light renderer (Sonora's) plays a whole song: every frame of the sweep, the
+    /// The light renderer plays a whole song: every frame of the sweep, the
     /// scrolls between lines, and the lines' blur pictures. It must keep moving while
     /// it plays, never light a word glow, and a line's blurred picture must be made
     /// once per radius it's shown at — the cache holds a handful of entries for three

@@ -4,10 +4,10 @@
 //! `{base}/search?q=…&quality=LOSSLESS` and `{base}/stream/{trackId}?quality=LOSSLESS`.
 //! A track found there plays from the addon's own URL instead of YouTube Music; when
 //! the addon has no copy, or the answer isn't playable, playback falls back to YouTube.
-//! This is the same protocol the BitChord Android app's module sources speak, so a
-//! link shared for the phone works here too — except for addons that turn on
+//! This is the same protocol the mobile app's module sources speak, so a
+//! link shared for a phone works here too — except for addons that turn on
 //! `"bitchordAuth": true`: those verify every request against a hardware-backed key
-//! only the official Android app can hold, and this client detects that and says so
+//! only the official mobile app can hold, and this client detects that and says so
 //! instead of failing mysteriously. A base URL may carry a query of its own — install
 //! links like `…/quality/manifest.json?sources=tidal` normalize to one — and every
 //! endpoint is built so the path lands before that query, not after it.
@@ -22,7 +22,7 @@ use serde_json::Value;
 use crate::stream::Format;
 
 /// What the addon server is asked to recognise us as. Addons allow-list the desktop
-/// release line's agent (`BitChord/v1.x`) and answer `403 UA_BLOCKED` to anything else,
+/// release line's agent and answer `403 UA_BLOCKED` to anything else,
 /// so this build's own name goes first and the release line's is what a refusal falls
 /// back to.
 pub const USER_AGENT: &str = concat!("Auralis/", env!("CARGO_PKG_VERSION"));
@@ -121,8 +121,8 @@ impl Info {
 
 }
 
-/// What a source's Test says, ported from BitChord's `SourceHealth`
-/// (`AddonSource.health()`): the manifest answers reachable, well-formed and useful
+/// What a source's Test says (`AddonSource.health()`): the manifest answers reachable,
+/// well-formed and useful
 /// all at once, so the three ways a link can be stand out on the editor's Test line.
 /// `Rejected` is the addon (or the address) being wrong in a way no amount of
 /// retrying fixes; `Unreachable` is a server having a bad minute, worth trying again.
@@ -172,7 +172,7 @@ struct Manifest {
     name: Option<String>,
     defaults: Vec<(String, String)>,
     quality: String,
-    /// The addon asks for BitChord's Android-only authentication
+    /// The addon asks for the mobile app's authentication
     /// (`"bitchordAuth": true`), which a desktop client can't provide.
     auth: bool,
 }
@@ -426,8 +426,7 @@ impl Client {
     }
 
     /// The editor's Test: health-checks a link whether or not it's been saved, so a
-    /// typed one reports on itself rather than on a stored source (BitChord's
-    /// `SourceRegistry::probeCandidate`). The manifest answers reachable, well-formed
+    /// typed one reports on itself rather than on a stored source (`SourceRegistry::probeCandidate`). The manifest answers reachable, well-formed
     /// and useful in one read; an addon that never published one may still answer a
     /// search, and is healthy the moment it does — which is why a failed manifest read
     /// is given the second opinion before it's called a fault.
@@ -484,14 +483,14 @@ impl Client {
 /// What the search probe asks for. Deliberately an ordinary word rather than a
 /// nonsense string: an addon is entitled to nothing for a query nobody could match,
 /// and a probe that reliably comes back empty proves less than one that usually
-/// comes back full (BitChord's `PROBE_QUERY`).
+/// comes back full (`PROBE_QUERY`).
 const PROBE_QUERY: &str = "music";
 
-/// What an addon that turned on BitChord's Android-only authentication means for a
+/// What an addon that turned on the mobile app's authentication means for a
 /// desktop listener, worded once and reused everywhere (the Test line and the
-/// playback log). BitChord addon auth checks a hardware-backed key only the official
-/// BitChord Android app can hold, so no desktop client can pass it.
-const AUTH_DESKTOP_MSG: &str = "requires BitChord Android authentication (only the official BitChord Android app can answer it)";
+/// playback log). The check needs a hardware-backed key only the official
+/// mobile app can hold, so no desktop client can pass it.
+const AUTH_DESKTOP_MSG: &str = "requires the mobile app's hardware-key authentication (only the official mobile app can answer it)";
 
 /// One `/search`, counted. Zero is a success — an addon holding nothing for one query
 /// is answering correctly — so callers read the count, not emptiness.
@@ -697,7 +696,7 @@ fn host_of(url: &str) -> String {
     url::Url::parse(url).ok().and_then(|u| u.host_str().map(str::to_owned)).unwrap_or_default()
 }
 
-/// Whether the manifest turns on BitChord's addon authentication. The Android app
+/// Whether the manifest turns on the addon's authentication. The mobile app
 /// accepts `true`, `1`, `"true"` and `"1"`; anything else (or nothing) means the
 /// addon works without it.
 fn manifest_auth(json: &Value) -> bool {
@@ -1141,7 +1140,7 @@ async fn get_json(http: &reqwest::Client, url: &str, timeout: Duration) -> anyho
                 }
                 anyhow::bail!("the addon doesn't answer this app");
             }
-            // BitChord addon auth answers 401 (503 while its verifier can't load keys)
+            // The addon's auth answers 401 (503 while its verifier can't load keys)
             // with a JSON body naming itself; say what that means rather than "HTTP 401".
             let body = response.text().await.unwrap_or_default();
             if let Some(msg) = auth_answer(&body) {
@@ -1189,7 +1188,7 @@ fn auth_answer(body: &str) -> Option<String> {
     let code = json.get("code").and_then(Value::as_str).unwrap_or("");
     Some(match code {
         "expired" | "stale_proof" => "the addon's proof went stale".to_owned(),
-        "unavailable" => "the addon's verifier couldn't load BitChord's keys".to_owned(),
+        "unavailable" => "the addon's verifier couldn't load its keys".to_owned(),
         _ => "the addon refused this client".to_owned(),
     })
 }
@@ -1403,7 +1402,7 @@ mod tests {
     fn an_auth_answer_is_named_for_what_it_is() {
         let body = r#"{"error":"bitchord_auth","code":"missing","message":"no credentials"}"#;
         assert_eq!(auth_answer(body).as_deref(), Some("the addon refused this client"));
-        assert_eq!(auth_answer(r#"{"error":"bitchord_auth","code":"unavailable"}"#).as_deref(), Some("the addon's verifier couldn't load BitChord's keys"));
+        assert_eq!(auth_answer(r#"{"error":"bitchord_auth","code":"unavailable"}"#).as_deref(), Some("the addon's verifier couldn't load its keys"));
         assert!(auth_answer(r#"{"error":"other"}"#).is_none());
         assert!(auth_answer("not json").is_none());
     }
